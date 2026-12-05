@@ -24,6 +24,7 @@ export const GET = handle(async (req: Request) => {
         ? {
             OR: [
               { title: like(text) },
+              { accessionNo: like(text) },
               { author: like(text) },
               { isbn: like(text.replace(/[\s-]/g, "")) },
             ],

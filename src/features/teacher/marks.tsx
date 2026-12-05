@@ -141,7 +141,11 @@ function ExamPicker({
           <Field id="mt-name" label="Name" hint="For example: Mid-term 1">
             {(a) => <Input {...a} value={name} onChange={(e) => setName(e.target.value)} />}
           </Field>
-          <Field id="mt-full" label="Full marks" hint="Teachers will enter marks out of this, like 0/25.">
+          <Field
+            id="mt-full"
+            label="Full marks"
+            hint="Teachers will enter marks out of this, like 0/25."
+          >
             {(a) => (
               <Input
                 {...a}
@@ -191,7 +195,9 @@ export function MarksPick() {
   const data = useAsync(async () => {
     if (live && !exams.data) return [];
     const classes = await s.teacher.classes();
-    const sheets = await Promise.all(classes.map((c) => s.marks.getSheet(c.id, examId || undefined)));
+    const sheets = await Promise.all(
+      classes.map((c) => s.marks.getSheet(c.id, examId || undefined)),
+    );
     return classes.map((c, i) => ({ ...c, sheet: sheets[i] }));
   }, [s, examId, exams.data]);
   const pick = (id: string) => router.replace(`/teacher/marks?exam=${id}`);
@@ -324,7 +330,10 @@ function MarksEditor({ data }: { data: MarksSheet }) {
     }
     setConfirm(true);
   };
-  const back = () => (dirty ? setLeave(true) : router.push(`/teacher/marks${data.examId ? `?exam=${data.examId}` : ""}`));
+  const back = () =>
+    dirty
+      ? setLeave(true)
+      : router.push(`/teacher/marks${data.examId ? `?exam=${data.examId}` : ""}`);
 
   return (
     <>

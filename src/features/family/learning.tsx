@@ -112,28 +112,71 @@ function WorkList({ childId }: { childId: string }) {
   ]);
   if (d.error) return <ErrorState message={d.error.message} onRetry={d.reload} />;
   if (!d.data) return <LoadingBlock rows={3} />;
-  if (!d.data.length) return <EmptyState title="No homework to answer" />;
+  if (!d.data.length) return <EmptyState title="No homework right now" />;
+  const today = todayIso();
+  const groups: { title: string; hint: string; rows: Work[] }[] = [
+    {
+      title: "To do",
+      hint: "Write your answer and send it to the teacher.",
+      rows: d.data.filter((w) => !w.submittedOn && !w.checked),
+    },
+    {
+      title: "Sent, waiting for the teacher",
+      hint: "You can still change an answer until it is checked.",
+      rows: d.data.filter((w) => w.submittedOn && !w.checked),
+    },
+    {
+      title: "Checked",
+      hint: "The teacher’s feedback is shown.",
+      rows: d.data.filter((w) => w.checked),
+    },
+  ];
   return (
-    <ul className="grid max-w-3xl gap-3">
-      {d.data.map((w) => (
-        <li key={w.id}>
-          <WorkCard
-            w={w}
-            busy={d.busy}
-            onSend={(text, link) =>
-              d.send(
-                "POST",
-                path,
-                { homeworkId: w.id, text, link },
-                (l) =>
-                  l.map((x) => (x.id === w.id ? { ...x, text, link, submittedOn: todayIso() } : x)),
-                "Sent to the teacher",
-              )
-            }
-          />
-        </li>
-      ))}
-    </ul>
+    <div className="grid max-w-3xl gap-6">
+      {groups
+        .filter((g) => g.rows.length)
+        .map((g) => (
+          <section key={g.title}>
+            <h2 className="text-sm font-semibold tracking-wider uppercase">
+              {g.title} <span className="text-muted font-normal">({g.rows.length})</span>
+            </h2>
+            <p className="text-muted mb-2 text-xs">{g.hint}</p>
+            <ul className="grid gap-3">
+              {g.rows.map((w) => (
+                <li key={w.id}>
+                  {!w.submittedOn && !w.checked && w.due < today ? (
+                    <p className="text-bad mb-1 text-xs font-medium">Past the due date</p>
+                  ) : null}
+                  <WorkCard
+                    w={w}
+                    busy={d.busy}
+                    onSend={(text, link) =>
+                      d.send(
+                        "POST",
+                        path,
+                        { homeworkId: w.id, text, link },
+                        (l) =>
+                          l.map((x) =>
+                            x.id === w.id ? { ...x, text, link, submittedOn: todayIso() } : x,
+                          ),
+                        "Sent to the teacher",
+                      )
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+    </div>
+  );
+}
+
+export function FamilyHomeworkDesk() {
+  return (
+    <ChildPage title="Homework" description="Homework, your answers and the teacher’s feedback for">
+      {(id) => <WorkList key={id} childId={id} />}
+    </ChildPage>
   );
 }
 

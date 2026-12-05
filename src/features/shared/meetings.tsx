@@ -58,7 +58,15 @@ function useAnswer(reload: () => void) {
   return { send, busy };
 }
 
-function StaffRow({ m, send, busy }: { m: Meeting; send: ReturnType<typeof useAnswer>["send"]; busy: boolean }) {
+function StaffRow({
+  m,
+  send,
+  busy,
+}: {
+  m: Meeting;
+  send: ReturnType<typeof useAnswer>["send"];
+  busy: boolean;
+}) {
   const [suggest, setSuggest] = useState(false);
   const [date, setDate] = useState(todayIso());
   const [time, setTime] = useState("");
@@ -108,12 +116,23 @@ function StaffRow({ m, send, busy }: { m: Meeting; send: ReturnType<typeof useAn
             <div className="grid gap-3 sm:grid-cols-[10rem_10rem_1fr_auto] sm:items-end">
               <Field id={`ms-d-${m.id}`} label="I am free on">
                 {(a) => (
-                  <Input {...a} type="date" min={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} />
+                  <Input
+                    {...a}
+                    type="date"
+                    min={todayIso()}
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                  />
                 )}
               </Field>
               <Field id={`ms-t-${m.id}`} label="At">
                 {(a) => (
-                  <Input {...a} placeholder="11:30 am" value={time} onChange={(e) => setTime(e.target.value)} />
+                  <Input
+                    {...a}
+                    placeholder="11:30 am"
+                    value={time}
+                    onChange={(e) => setTime(e.target.value)}
+                  />
                 )}
               </Field>
               <Field id={`ms-n-${m.id}`} label="Note (optional)">
@@ -144,7 +163,10 @@ export function MeetingInbox({ standalone = false }: { standalone?: boolean }) {
   ) : !d.data ? (
     <LoadingBlock />
   ) : d.data.items.length === 0 ? (
-    <EmptyState title="No meeting requests" hint="When a parent asks to meet you, it appears here." />
+    <EmptyState
+      title="No meeting requests"
+      hint="When a parent asks to meet you, it appears here."
+    />
   ) : (
     <ul className="grid max-w-3xl gap-3">
       {d.data.items.map((m) => (
@@ -250,18 +272,34 @@ export function ParentMeetingRequests() {
           ) : null}
           <Field id="mr-date" label="Day you can come">
             {(a) => (
-              <Input {...a} type="date" min={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} />
+              <Input
+                {...a}
+                type="date"
+                min={todayIso()}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
             )}
           </Field>
           <Field id="mr-time" label="Time">
             {(a) => (
-              <Input {...a} placeholder="10:30 am" value={time} onChange={(e) => setTime(e.target.value)} />
+              <Input
+                {...a}
+                placeholder="10:30 am"
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+              />
             )}
           </Field>
         </div>
         <Field id="mr-why" label="What is it about?">
           {(a) => (
-            <Textarea {...a} className="min-h-20" value={reason} onChange={(e) => setReason(e.target.value)} />
+            <Textarea
+              {...a}
+              className="min-h-20"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
           )}
         </Field>
         <div>
@@ -298,7 +336,11 @@ export function ParentMeetingRequests() {
               </p>
               {m.status === "rescheduled" ? (
                 <div className="flex gap-2">
-                  <Button size="sm" disabled={busy} onClick={() => send(m.id, { action: "accept" })}>
+                  <Button
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => send(m.id, { action: "accept" })}
+                  >
                     Accept new time
                   </Button>
                   <Button

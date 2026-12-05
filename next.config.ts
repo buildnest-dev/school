@@ -17,6 +17,8 @@ const csp = [
   "font-src 'self' data:",
   `connect-src 'self'${dev ? " ws: wss:" : ""}`,
   "worker-src 'self'",
+  // The bus tracking page shows the bus on an OpenStreetMap map.
+  "frame-src https://www.openstreetmap.org",
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -41,7 +43,7 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+            value: "camera=(), microphone=(), geolocation=(self), payment=(), usb=()",
           },
         ],
       },

@@ -65,10 +65,19 @@ export function AskSchool() {
       <Card className="max-w-2xl">
         <form onSubmit={send} className="grid gap-4" noValidate>
           <Field id="aq-subject" label="Subject" required error={errors.subject?.[0]}>
-            {(a) => <Input {...a} autoComplete="off" value={subject} onChange={(e) => setSubject(e.target.value)} />}
+            {(a) => (
+              <Input
+                {...a}
+                autoComplete="off"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+              />
+            )}
           </Field>
           <Field id="aq-body" label="Your question" required error={errors.body?.[0]}>
-            {(a) => <Textarea {...a} rows={4} value={body} onChange={(e) => setBody(e.target.value)} />}
+            {(a) => (
+              <Textarea {...a} rows={4} value={body} onChange={(e) => setBody(e.target.value)} />
+            )}
           </Field>
           <div>
             <Button type="submit" disabled={busy}>
@@ -83,7 +92,10 @@ export function AskSchool() {
       ) : !list.data ? (
         <LoadingBlock />
       ) : list.data.length === 0 ? (
-        <EmptyState title="No questions yet" hint="Anything you send appears here with the reply." />
+        <EmptyState
+          title="No questions yet"
+          hint="Anything you send appears here with the reply."
+        />
       ) : (
         <ul className="grid max-w-2xl gap-3">
           {list.data.map((q) => (

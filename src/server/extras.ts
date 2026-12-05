@@ -21,6 +21,7 @@ export const STAFF_ROLES = [
   "accountant",
   "librarian",
   "transport",
+  "bus_helper",
   "teacher",
 ] as const;
 

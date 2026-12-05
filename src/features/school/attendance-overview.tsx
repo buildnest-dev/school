@@ -79,7 +79,9 @@ function Meter({ pct }: { pct: number | null }) {
 
 function ClassTable({ rows, onPick }: { rows: ClassRow[]; onPick?: (id: string) => void }) {
   if (!rows.length)
-    return <EmptyState title="No classes with students yet" hint="Add students to see attendance." />;
+    return (
+      <EmptyState title="No classes with students yet" hint="Add students to see attendance." />
+    );
   return (
     <Card className="overflow-x-auto p-0">
       <table className="w-full min-w-[40rem] text-left text-sm">
@@ -145,7 +147,11 @@ function StudentView() {
   return (
     <div className="grid gap-5">
       <div className="grid max-w-xl gap-3">
-        <Field id="ao-q" label="Find a student" hint="Type at least two letters of the name or class">
+        <Field
+          id="ao-q"
+          label="Find a student"
+          hint="Type at least two letters of the name or class"
+        >
           {(a) => (
             <Input
               {...a}
@@ -179,7 +185,10 @@ function StudentView() {
         ) : null}
       </div>
       {!id ? (
-        <EmptyState title="Choose a student" hint="Pick a class, then a student, to see their days." />
+        <EmptyState
+          title="Choose a student"
+          hint="Pick a class, then a student, to see their days."
+        />
       ) : d.error ? (
         <ErrorState message={d.error.message} onRetry={d.reload} />
       ) : !d.data ? (
@@ -188,7 +197,10 @@ function StudentView() {
         <>
           <StatGrid
             stats={[
-              { label: "Attendance (60 days)", value: d.data.pct === null ? "—" : `${d.data.pct}%` },
+              {
+                label: "Attendance (60 days)",
+                value: d.data.pct === null ? "—" : `${d.data.pct}%`,
+              },
               { label: "Present", value: String(d.data.present) },
               { label: "Late", value: String(d.data.late) },
               { label: "Absent", value: String(d.data.absent) },
@@ -220,7 +232,10 @@ export function LiveAttendanceOverview() {
   const [view, setView] = useState<(typeof VIEWS)[number][0]>("school");
   const [date, setDate] = useState(todayIso());
   const [section, setSection] = useState("");
-  const d = useAsync(() => apiRequest<Overview>("/attendance/overview", { query: { date } }), [date]);
+  const d = useAsync(
+    () => apiRequest<Overview>("/attendance/overview", { query: { date } }),
+    [date],
+  );
   const rows = (d.data?.classes ?? []).filter((c) => !section || c.sectionId === section);
   return (
     <>
@@ -296,7 +311,14 @@ export function LiveAttendanceOverview() {
           ) : null}
           <ClassTable
             rows={view === "class" ? rows : d.data.classes}
-            onPick={view === "school" ? (id) => { setSection(id); setView("class"); } : undefined}
+            onPick={
+              view === "school"
+                ? (id) => {
+                    setSection(id);
+                    setView("class");
+                  }
+                : undefined
+            }
           />
         </div>
       )}

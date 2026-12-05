@@ -38,7 +38,10 @@ export function AttendancePick() {
       ) : !data.data ? (
         <LoadingBlock />
       ) : data.data.length === 0 ? (
-        <EmptyState title="No class to take attendance for" hint="Attendance is taken by the class teacher and by the teacher of the first period of a class." />
+        <EmptyState
+          title="No class to take attendance for"
+          hint="Attendance is taken by the class teacher and by the teacher of the first period of a class."
+        />
       ) : (
         <ul className="grid gap-3">
           {data.data.map((c) => (

@@ -16,6 +16,7 @@ export type Role =
   | "accountant"
   | "librarian"
   | "transport"
+  | "bus_helper"
   | "parent"
   | "student";
 

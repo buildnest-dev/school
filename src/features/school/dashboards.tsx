@@ -85,9 +85,11 @@ const QUICK: Record<string, { href: string; label: string }[]> = {
     { href: "/school/library/loans", label: "Issues & returns" },
   ],
   transport: [
+    { href: "/school/transport/live", label: "Live buses" },
     { href: "/school/transport", label: "Vehicles" },
     { href: "/school/transport/routes", label: "Routes" },
   ],
+  bus_helper: [{ href: "/school/bus", label: "Start a bus trip" }],
 };
 
 export function SchoolHome() {

@@ -19,6 +19,7 @@ const ROLE_FOR: Record<
   | "admission_officer"
   | "hr"
   | "reception"
+  | "bus_helper"
 > = {
   principal: "principal",
   teacher: "teacher",
@@ -29,6 +30,7 @@ const ROLE_FOR: Record<
   admission_officer: "admission_officer",
   hr: "hr",
   reception: "reception",
+  helper: "bus_helper",
 };
 
 /**

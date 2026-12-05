@@ -121,6 +121,7 @@ model Tenant {
   salaryStructures SalaryStructure[]
   payslips Payslip[]
   meetingRequests MeetingRequest[]
+  busTrips        BusTrip[]
 }
 
 model TenantBoard {
@@ -290,6 +291,7 @@ model Student {
   homeworkRows  HomeworkStatus[]
   loans         Loan[]
   transport     StudentTransport?
+  busRides      BusTripRider[]
   certificates  Certificate[]
 
   @@unique([tenantId, admissionNo])
@@ -669,6 +671,7 @@ model TransportRoute {
   driver          Staff?             @relation(fields: [driverId], references: [id], onDelete: SetNull)
   stops           RouteStop[]
   riders          StudentTransport[]
+  trips           BusTrip[]
 
   @@unique([tenantId, name])
   @@unique([tenantId, vehicleId])
@@ -688,6 +691,47 @@ model RouteStop {
 
   @@unique([routeId, name])
   @@index([tenantId])
+}
+
+// One run of a bus: the morning pick-up or the evening drop. The helper who is on the bus starts
+// it by choosing the bus; the phone shares its position while the trip runs.
+model BusTrip {
+  id           String         @id @default(cuid())
+  tenantId     String
+  routeId      String
+  date         DateTime
+  direction    String // to_school | to_home
+  helperUserId String
+  helperName   String
+  status       String         @default("running") // running | ended
+  startedAt    DateTime       @default(now())
+  endedAt      DateTime?
+  lat          Float?
+  lng          Float?
+  locAt        DateTime?
+  tenant       Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  route        TransportRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  riders       BusTripRider[]
+
+  @@unique([routeId, date, direction])
+  @@index([tenantId, date])
+}
+
+// Where one child is on one trip.
+model BusTripRider {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tripId    String
+  studentId String
+  stopName  String?
+  status    String   @default("waiting") // waiting | boarded | at_school | dropped | left_midway | absent
+  note      String?
+  at        DateTime?
+  trip      BusTrip  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, studentId])
+  @@index([tenantId, studentId])
 }
 
 // A student uses at most one route and stop.

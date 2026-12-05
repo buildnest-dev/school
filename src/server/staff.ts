@@ -14,6 +14,7 @@ export const STAFF_ROLES = [
   "hr",
   "reception",
   "driver",
+  "helper",
   "other",
 ] as const;
 

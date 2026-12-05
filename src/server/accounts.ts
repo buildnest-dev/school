@@ -103,6 +103,7 @@ export const loginRoles = [
   "accountant",
   "librarian",
   "transport",
+  "bus_helper",
   "vice_principal",
   "admission_officer",
   "hr",

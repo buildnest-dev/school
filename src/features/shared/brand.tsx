@@ -52,8 +52,18 @@ export function LogoMark({ brand, size = 64 }: { brand: Brand; size?: number }) 
 }
 
 /** Letterhead printed at the top of every bill, report card and certificate. */
-export function Letterhead({ brand, title, subtitle }: { brand: Brand; title?: string; subtitle?: string }) {
-  const lines = [brand.address, [brand.phone, brand.email].filter(Boolean).join(" · ")].filter(Boolean);
+export function Letterhead({
+  brand,
+  title,
+  subtitle,
+}: {
+  brand: Brand;
+  title?: string;
+  subtitle?: string;
+}) {
+  const lines = [brand.address, [brand.phone, brand.email].filter(Boolean).join(" · ")].filter(
+    Boolean,
+  );
   return (
     <header className="border-ink border-b-2 pb-3">
       <div className="flex items-center gap-4">

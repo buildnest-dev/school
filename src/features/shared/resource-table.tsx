@@ -72,6 +72,7 @@ const WITH_LOGIN = [
   "accountant",
   "librarian",
   "admin",
+  "helper",
 ];
 const STAFF_LOGIN_ROLES = [
   { value: "principal", label: "Principal" },
@@ -83,6 +84,7 @@ const STAFF_LOGIN_ROLES = [
   { value: "accountant", label: "Accountant" },
   { value: "librarian", label: "Librarian" },
   { value: "admin", label: "Transport in-charge" },
+  { value: "helper", label: "Bus helper" },
   { value: "driver", label: "Driver (no login)" },
   { value: "other", label: "Other (no login)" },
 ];
@@ -809,3 +811,6 @@ export function ResourceTableScreen({ screen }: ScreenProps) {
     </>
   );
 }
+
+// In sample mode the library desk shows the loans list; the live app replaces it with the desk.
+TABLES["school-library-desk"] = TABLES["school-library-loans"]!;

@@ -54,7 +54,9 @@ function Choice<T extends string>({
               value === i.v ? "border-ink bg-paper ring-ink ring-1" : "border-line bg-surface",
             )}
           >
-            {i.dot ? <span className={cn("size-3 rounded-full", i.dot)} aria-hidden="true" /> : null}
+            {i.dot ? (
+              <span className={cn("size-3 rounded-full", i.dot)} aria-hidden="true" />
+            ) : null}
             <span>
               <span className="block font-semibold">{i.label}</span>
               {i.hint ? <span className="text-muted block text-xs">{i.hint}</span> : null}
@@ -131,11 +133,19 @@ export function AddCalendarEvent({ onCreated }: { onCreated: () => void }) {
           <Choice legend="Kind" value={kind} onChange={setKind} items={KINDS} />
           <div className="grid gap-3 sm:grid-cols-2">
             <Field id="ce-from" label="From" required>
-              {(a) => <Input {...a} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />}
+              {(a) => (
+                <Input {...a} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              )}
             </Field>
             <Field id="ce-to" label="Until (if it runs for days)">
               {(a) => (
-                <Input {...a} type="date" min={from} value={to} onChange={(e) => setTo(e.target.value)} />
+                <Input
+                  {...a}
+                  type="date"
+                  min={from}
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                />
               )}
             </Field>
           </div>

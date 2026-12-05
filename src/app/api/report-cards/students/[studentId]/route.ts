@@ -14,6 +14,7 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ studentI
     "principal",
     "teacher",
     "parent",
+    "student",
   ]);
   const { studentId } = await ctx.params;
   const student = await prisma.student.findFirst({
@@ -21,8 +22,11 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ studentI
     include: { guardian: true, section: { include: { class: true } } },
   });
   if (!student || !student.sectionId) throw new HttpError(404, "not_found", "Student not found.");
-  const isParent = user.role === "parent";
-  if (isParent && student.guardian?.userId !== user.id)
+  // A parent or a student sees only published results, and only their own.
+  const isParent = user.role === "parent" || user.role === "student";
+  if (user.role === "parent" && student.guardian?.userId !== user.id)
+    throw new HttpError(404, "not_found", "Student not found.");
+  if (user.role === "student" && student.userId !== user.id)
     throw new HttpError(404, "not_found", "Student not found.");
 
   const examId = new URL(req.url).searchParams.get("examId");
@@ -32,7 +36,7 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ studentI
       ...(examId ? { id: examId } : {}),
       ...(isParent ? { published: true } : {}),
     },
-    orderBy: { name: "asc" },
+    orderBy: [{ kind: "asc" }, { name: "asc" }],
   });
   if (examId && exams.length === 0) throw new HttpError(404, "not_found", "Report card not found.");
 
@@ -67,9 +71,8 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ studentI
       dob: student.dob ? student.dob.toISOString().slice(0, 10) : null,
       guardian: student.guardian?.name ?? null,
     },
-    academicYear: (
-      await prisma.academicYear.findFirst({ where: { tenantId, current: true } })
-    )?.label ?? null,
+    academicYear:
+      (await prisma.academicYear.findFirst({ where: { tenantId, current: true } }))?.label ?? null,
     cards,
   });
 });

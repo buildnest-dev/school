@@ -72,6 +72,7 @@ async function demoSchool() {
     ["accountant@demo.test", "Vikram Singh", "accountant"],
     ["librarian@demo.test", "Meena Kulkarni", "librarian"],
     ["transport@demo.test", "Dinesh Patil", "transport"],
+    ["helper@demo.test", "Ganesh Yadav", "bus_helper"],
     ["parent@demo.test", "Suresh Patel", "parent"],
   ];
   for (const [email, name, role] of people) {

@@ -70,7 +70,7 @@ export function IdCard({ d, brand }: { d: IdCardData; brand: Brand }) {
   return (
     <div className="flex flex-wrap items-start justify-center gap-6">
       {/* Front */}
-      <div className="border-ink aspect-[54/86] w-[17rem] overflow-hidden rounded-2xl border-2 bg-white shadow-md break-inside-avoid">
+      <div className="border-ink aspect-[54/86] w-[17rem] break-inside-avoid overflow-hidden rounded-2xl border-2 bg-white shadow-md">
         <div className="bg-ink flex items-center gap-2 px-3 py-2 text-white">
           <span className="rounded-full bg-white p-0.5">
             <LogoMark brand={brand} size={34} />
@@ -116,7 +116,7 @@ export function IdCard({ d, brand }: { d: IdCardData; brand: Brand }) {
         </p>
       </div>
       {/* Back */}
-      <div className="border-ink aspect-[54/86] w-[17rem] overflow-hidden rounded-2xl border-2 bg-white shadow-md break-inside-avoid">
+      <div className="border-ink aspect-[54/86] w-[17rem] break-inside-avoid overflow-hidden rounded-2xl border-2 bg-white shadow-md">
         <div className="bg-ink px-3 py-2 text-center text-[11px] font-semibold tracking-wider text-white uppercase">
           If found, please return to the school
         </div>
@@ -155,7 +155,9 @@ export function IdCard({ d, brand }: { d: IdCardData; brand: Brand }) {
 }
 
 const pathFor = (role: string | undefined, id: string) =>
-  role === "parent" || role === "student" ? `/me/children/${id}/id-card` : `/students/${id}/id-card`;
+  role === "parent" || role === "student"
+    ? `/me/children/${id}/id-card`
+    : `/students/${id}/id-card`;
 
 /** The card on its own page, ready to print. */
 export function IdCardSheet({ id }: { id: string }) {

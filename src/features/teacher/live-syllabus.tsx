@@ -67,10 +67,7 @@ export function LiveSyllabus() {
       ) : !d.data ? (
         <LoadingBlock rows={2} />
       ) : d.data.length === 0 ? (
-        <EmptyState
-          title="No classes yet"
-          hint="Classes you teach in the timetable appear here."
-        />
+        <EmptyState title="No classes yet" hint="Classes you teach in the timetable appear here." />
       ) : (
         <Card className="max-w-2xl">
           <ul className="grid gap-4">

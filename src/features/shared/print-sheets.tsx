@@ -33,7 +33,7 @@ interface ReportCard {
   };
   academicYear?: string | null;
   cards: {
-    exam: { name: string };
+    exam: { name: string; kind?: string };
     midTerms?: { id: string; name: string; weight: number; maxMarks: number }[];
     parts?: Record<string, { name: string; kind: string; score: number | null; max: number }[]>;
     subjects: { subject: string; score: number | null; max: number; grade: string | null }[];
@@ -201,7 +201,8 @@ function CertificateSheet({ id }: { id: string }) {
             </table>
             <SignRow brand={brand} left="Class teacher" right="Principal" />
             <p className="text-muted text-center text-[10px]">
-              This certificate can be checked with its number on the school&apos;s verification page.
+              This certificate can be checked with its number on the school&apos;s verification
+              page.
             </p>
           </div>
         );
@@ -431,139 +432,156 @@ function ReportCardSheet({ id }: { id: string }) {
           },
         ],
       }}
-      render={(r) => (
-        <div className="grid gap-5">
-          <Letterhead
-            brand={brand}
-            title="Progress report card"
-            subtitle={r.academicYear ? `Academic year ${r.academicYear}` : undefined}
-          />
-          <table className="w-full text-sm">
-            <tbody>
-              <tr>
-                <td className="py-1">
-                  Name: <b>{r.student.name}</b>
-                </td>
-                <td className="py-1">
-                  Class: <b>{r.student.classSection}</b>
-                </td>
-              </tr>
-              <tr>
-                <td className="py-1">
-                  Admission no.: <b>{r.student.admissionNo}</b>
-                </td>
-                <td className="py-1">
-                  Date of birth: <b>{r.student.dob ? fmtDate(r.student.dob) : "-"}</b>
-                </td>
-              </tr>
-              {r.student.guardian ? (
-                <tr>
-                  <td className="py-1" colSpan={2}>
-                    Parent / guardian: <b>{r.student.guardian}</b>
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-          {!r.cards.length ? <p>No published result yet.</p> : null}
-          {r.cards.map((c) => {
-            const mids = c.midTerms ?? [];
-            return (
-              <section key={c.exam.name} className="break-inside-avoid">
-                <h3 className="bg-ink rounded-t px-3 py-1.5 text-sm font-semibold tracking-wide text-white uppercase">
-                  {c.exam.name}
-                </h3>
-                <div className="overflow-x-auto">
-                  <table className="w-full border text-left text-sm">
-                    <thead>
-                      <tr className="bg-paper-2 text-xs uppercase">
-                        <th scope="col" className="border p-2">
-                          Subject
-                        </th>
-                        {mids.map((m) => (
-                          <th key={m.id} scope="col" className="border p-2 text-center">
-                            {m.name}
-                            <span className="text-muted block text-[10px] normal-case">
-                              counts {m.weight}
-                            </span>
-                          </th>
-                        ))}
-                        <th scope="col" className="border p-2 text-center">
-                          {mids.length ? "Final exam" : "Marks"}
-                        </th>
-                        <th scope="col" className="border p-2 text-center">
-                          Total
-                        </th>
-                        <th scope="col" className="border p-2 text-center">
-                          Grade
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {c.subjects.map((s) => {
-                        const parts = c.parts?.[s.subject] ?? [];
-                        const fin = parts.find((x) => x.kind !== "mid");
-                        return (
-                          <tr key={s.subject}>
-                            <td className="border p-2 font-medium">{s.subject}</td>
-                            {mids.map((m) => {
-                              const p = parts.find((x) => x.name === m.name);
-                              return (
-                                <td key={m.id} className="border p-2 text-center tabular-nums">
-                                  {p?.score ?? "-"}
-                                  <span className="text-muted text-[10px]">
-                                    {" "}
-                                    / {p?.max ?? m.weight}
-                                  </span>
-                                </td>
-                              );
-                            })}
-                            {mids.length ? (
-                              <td className="border p-2 text-center tabular-nums">
-                                {fin?.score ?? "-"}
-                                <span className="text-muted text-[10px]"> / {fin?.max ?? ""}</span>
-                              </td>
-                            ) : null}
-                            <td className="border p-2 text-center font-semibold tabular-nums">
-                              {s.score ?? "-"}
-                              <span className="text-muted text-[10px]"> / {s.max}</span>
-                            </td>
-                            <td className="border p-2 text-center">{s.grade ?? "-"}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="bg-paper-2 grid grid-cols-2 gap-2 rounded-b p-3 text-sm sm:grid-cols-4">
-                  <span>
-                    Total{" "}
-                    <b>
-                      {c.total} / {c.maxTotal}
-                    </b>
-                  </span>
-                  <span>
-                    Percentage <b>{c.percent === null ? "-" : `${c.percent}%`}</b>
-                  </span>
-                  <span>
-                    Grade <b>{c.grade ?? "-"}</b>
-                  </span>
-                  <span>
-                    Result <b>{c.result.toUpperCase()}</b>
-                  </span>
-                  {c.rank ? (
-                    <span className="col-span-2">
-                      Rank <b>{c.rank}</b> of {c.classStrength}
-                    </span>
-                  ) : null}
-                </div>
-              </section>
-            );
-          })}
-          <SignRow brand={brand} left="Class teacher" right="Principal" />
-        </div>
-      )}
+      render={(r) => <ReportCardDoc r={r} brand={brand} />}
     />
+  );
+}
+
+/** The report card as a document: details, then one table for each mid-term and final exam. */
+export type ReportCardData = ReportCard;
+export function ReportCardDoc({
+  r,
+  brand,
+  show = "all",
+}: {
+  r: ReportCard;
+  brand: Brand;
+  show?: "all" | "mid" | "final";
+}) {
+  const cards = r.cards.filter(
+    (c) => show === "all" || (show === "mid" ? c.exam.kind === "mid" : c.exam.kind !== "mid"),
+  );
+  return (
+    <div className="grid gap-5">
+      <Letterhead
+        brand={brand}
+        title="Progress report card"
+        subtitle={r.academicYear ? `Academic year ${r.academicYear}` : undefined}
+      />
+      <table className="w-full text-sm">
+        <tbody>
+          <tr>
+            <td className="py-1">
+              Name: <b>{r.student.name}</b>
+            </td>
+            <td className="py-1">
+              Class: <b>{r.student.classSection}</b>
+            </td>
+          </tr>
+          <tr>
+            <td className="py-1">
+              Admission no.: <b>{r.student.admissionNo}</b>
+            </td>
+            <td className="py-1">
+              Date of birth: <b>{r.student.dob ? fmtDate(r.student.dob) : "-"}</b>
+            </td>
+          </tr>
+          {r.student.guardian ? (
+            <tr>
+              <td className="py-1" colSpan={2}>
+                Parent / guardian: <b>{r.student.guardian}</b>
+              </td>
+            </tr>
+          ) : null}
+        </tbody>
+      </table>
+      {!cards.length ? <p>No published result yet.</p> : null}
+      {cards.map((c) => {
+        const mids = c.midTerms ?? [];
+        return (
+          <section key={c.exam.name} className="break-inside-avoid">
+            <h3 className="bg-ink rounded-t px-3 py-1.5 text-sm font-semibold tracking-wide text-white uppercase">
+              {c.exam.name}
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full border text-left text-sm">
+                <thead>
+                  <tr className="bg-paper-2 text-xs uppercase">
+                    <th scope="col" className="border p-2">
+                      Subject
+                    </th>
+                    {mids.map((m) => (
+                      <th key={m.id} scope="col" className="border p-2 text-center">
+                        {m.name}
+                        <span className="text-muted block text-[10px] normal-case">
+                          counts {m.weight}
+                        </span>
+                      </th>
+                    ))}
+                    <th scope="col" className="border p-2 text-center">
+                      {mids.length ? "Final exam" : "Marks"}
+                    </th>
+                    <th scope="col" className="border p-2 text-center">
+                      Total
+                    </th>
+                    <th scope="col" className="border p-2 text-center">
+                      Grade
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {c.subjects.map((s) => {
+                    const parts = c.parts?.[s.subject] ?? [];
+                    const fin = parts.find((x) => x.kind !== "mid");
+                    return (
+                      <tr key={s.subject}>
+                        <td className="border p-2 font-medium">{s.subject}</td>
+                        {mids.map((m) => {
+                          const p = parts.find((x) => x.name === m.name);
+                          return (
+                            <td key={m.id} className="border p-2 text-center tabular-nums">
+                              {p?.score ?? "-"}
+                              <span className="text-muted text-[10px]">
+                                {" "}
+                                / {p?.max ?? m.weight}
+                              </span>
+                            </td>
+                          );
+                        })}
+                        {mids.length ? (
+                          <td className="border p-2 text-center tabular-nums">
+                            {fin?.score ?? "-"}
+                            <span className="text-muted text-[10px]"> / {fin?.max ?? ""}</span>
+                          </td>
+                        ) : null}
+                        <td className="border p-2 text-center font-semibold tabular-nums">
+                          {s.score ?? "-"}
+                          <span className="text-muted text-[10px]"> / {s.max}</span>
+                        </td>
+                        <td className="border p-2 text-center">{s.grade ?? "-"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div className="bg-paper-2 grid grid-cols-2 gap-2 rounded-b p-3 text-sm sm:grid-cols-4">
+              <span>
+                Total{" "}
+                <b>
+                  {c.total} / {c.maxTotal}
+                </b>
+              </span>
+              <span>
+                Percentage <b>{c.percent === null ? "-" : `${c.percent}%`}</b>
+              </span>
+              <span>
+                Grade <b>{c.grade ?? "-"}</b>
+              </span>
+              <span>
+                Result <b>{c.result.toUpperCase()}</b>
+              </span>
+              {c.rank ? (
+                <span className="col-span-2">
+                  Rank <b>{c.rank}</b> of {c.classStrength}
+                </span>
+              ) : null}
+            </div>
+          </section>
+        );
+      })}
+      <SignRow brand={brand} left="Class teacher" right="Principal" />
+    </div>
   );
 }
 

@@ -64,6 +64,24 @@ export function FeeStructure() {
   const [busy, setBusy] = useState(false);
   const [cats, setCats] = useState<string[]>([]);
   const [onlyTransport, setOnlyTransport] = useState(false);
+  const [find, setFind] = useState("");
+  const [found, setFound] = useState<
+    { id: string; name: string; classSection: string; admissionNo: string }[]
+  >([]);
+  const [pick, setPick] = useState<{ id: string; name: string } | null>(null);
+  const whole = form.target === "one" || form.target === "family";
+
+  useEffect(() => {
+    if (!whole || find.trim().length < 2) return;
+    const t = setTimeout(() => {
+      apiRequest<{ items: typeof found }>(
+        `/students?q=${encodeURIComponent(find.trim())}&pageSize=8`,
+      )
+        .then((r) => setFound(r.items))
+        .catch(() => setFound([]));
+    }, 250);
+    return () => clearTimeout(t);
+  }, [find, whole]);
 
   const load = useCallback(async () => {
     try {
@@ -125,7 +143,11 @@ export function FeeStructure() {
       const r = await apiRequest<Summary & { created?: number }>("/fees/invoices/generate", {
         method: "POST",
         body: {
-          ...(kind === "c" ? { classId: id } : { sectionId: id }),
+          ...(whole
+            ? { studentId: pick?.id, withSiblings: form.target === "family" }
+            : kind === "c"
+              ? { classId: id }
+              : { sectionId: id }),
           title: form.title.trim(),
           amount: Number(form.amount),
           dueOn: form.dueOn,
@@ -162,13 +184,17 @@ export function FeeStructure() {
   };
 
   const ready =
-    form.target && form.title.trim().length >= 2 && Number(form.amount) > 0 && form.dueOn;
+    form.target &&
+    (!whole || pick) &&
+    form.title.trim().length >= 2 &&
+    Number(form.amount) > 0 &&
+    form.dueOn;
 
   return (
     <>
       <PageHeader
         title="Fee structure"
-        description="The kinds of fee your school charges, and raising a fee for a whole class or section."
+        description="The kinds of fee your school charges, and raising a fee for a class, a section, one student or a whole family."
       />
       {loadError ? (
         <p role="alert" className="text-bad text-sm font-medium">
@@ -236,9 +262,10 @@ export function FeeStructure() {
           <Card className="grid gap-4">
             <h2 className="text-lg font-semibold">Raise a fee</h2>
             <p className="text-muted text-sm">
-              Creates an invoice for every active student of the class or section you choose.
-              Students who already have a fee with the same title this year are skipped. Check the
-              totals first; nothing is saved until you press Raise fee.
+              Creates an invoice for every active student of the class or section you choose, or for
+              one student, or for one student with their brothers and sisters. Students who already
+              have a fee with the same title this year are skipped. Check the totals first; nothing
+              is saved until you press Raise fee.
             </p>
             {classes.length === 0 ? (
               <p className="text-sm">
@@ -255,7 +282,9 @@ export function FeeStructure() {
                 >
                   {(a) => (
                     <Select {...a} {...bind("target")}>
-                      <option value="">Choose a class or section</option>
+                      <option value="">Choose who to bill</option>
+                      <option value="one">One student</option>
+                      <option value="family">A student with brothers and sisters</option>
                       {classes
                         .filter((c) => c.sections.some((s) => (s.students ?? 1) > 0))
                         .map((c) => (
@@ -273,6 +302,52 @@ export function FeeStructure() {
                     </Select>
                   )}
                 </Field>
+                {whole ? (
+                  <div className="grid gap-2">
+                    <Field
+                      id="rf-find"
+                      label="Find the student"
+                      hint="Type a name or admission number."
+                      error={errors.studentId?.[0]}
+                    >
+                      {(a) => (
+                        <Input
+                          {...a}
+                          autoComplete="off"
+                          value={find}
+                          onChange={(e) => {
+                            setFind(e.target.value);
+                            setPick(null);
+                            setSummary(null);
+                          }}
+                        />
+                      )}
+                    </Field>
+                    {pick ? (
+                      <p className="text-sm font-medium">
+                        Selected: {pick.name}
+                        {form.target === "family" ? " (and brothers and sisters)" : ""}
+                      </p>
+                    ) : (
+                      <ul className="divide-line divide-y rounded-lg border text-sm">
+                        {(find.trim().length < 2 ? [] : found).map((s) => (
+                          <li key={s.id}>
+                            <button
+                              type="button"
+                              className="hover:bg-surface-2 w-full px-3 py-2 text-left"
+                              onClick={() => {
+                                setPick({ id: s.id, name: s.name });
+                                setSummary(null);
+                              }}
+                            >
+                              {s.name} · {s.classSection} · {s.admissionNo}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ) : null}
                 <Field
                   id="rf-title"
                   label="Fee title"
@@ -308,7 +383,8 @@ export function FeeStructure() {
                 </div>
                 <fieldset className="grid gap-2">
                   <legend className="mb-1 text-sm font-semibold">
-                    Which students? <span className="text-muted font-normal">(leave blank for all)</span>
+                    Which students?{" "}
+                    <span className="text-muted font-normal">(leave blank for all)</span>
                   </legend>
                   <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
                     {CATEGORIES.map((c) => (
@@ -317,7 +393,9 @@ export function FeeStructure() {
                           type="checkbox"
                           checked={cats.includes(c)}
                           onChange={(e) => {
-                            setCats((l) => (e.target.checked ? [...l, c] : l.filter((x) => x !== c)));
+                            setCats((l) =>
+                              e.target.checked ? [...l, c] : l.filter((x) => x !== c),
+                            );
                             setSummary(null);
                           }}
                         />
@@ -337,9 +415,9 @@ export function FeeStructure() {
                     Only students who use the school bus (for a transport fee)
                   </label>
                   <p className="text-muted text-xs">
-                    Different amount for each category or class? Raise the fee once for each, with its
-                    own amount. Exam, lab and transport fees are separate fees with their own titles, so
-                    a student pays only the ones that apply to them.
+                    Different amount for each category or class? Raise the fee once for each, with
+                    its own amount. Exam, lab and transport fees are separate fees with their own
+                    titles, so a student pays only the ones that apply to them.
                   </p>
                 </fieldset>
                 <div className="grid gap-4 sm:grid-cols-3">

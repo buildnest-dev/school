@@ -34,7 +34,9 @@ export function DayTable({
   now?: Date;
 }) {
   if (!rows.length)
-    return <EmptyState title="No lessons today" hint="There is nothing on the timetable for today." />;
+    return (
+      <EmptyState title="No lessons today" hint="There is nothing on the timetable for today." />
+    );
   const minutes = now.getHours() * 60 + now.getMinutes();
   return (
     <Card className="overflow-hidden p-0">
@@ -86,7 +88,11 @@ export function DayTable({
                 <td className="px-4 py-3 whitespace-nowrap tabular-nums">{r.time || "—"}</td>
                 <td className="px-4 py-3">{r.subject}</td>
                 <td className="px-4 py-3">
-                  {showClass ? (r.classLabel && r.classLabel !== "—" ? r.classLabel : "—") : r.teacher || "—"}
+                  {showClass
+                    ? r.classLabel && r.classLabel !== "—"
+                      ? r.classLabel
+                      : "—"
+                    : r.teacher || "—"}
                 </td>
                 <td className="px-4 py-3">{r.room || "—"}</td>
               </tr>

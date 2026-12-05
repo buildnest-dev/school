@@ -11,6 +11,9 @@ const Body = z
   .object({
     sectionId: z.string().optional(),
     classId: z.string().optional(),
+    /** Bill one student (and, with withSiblings, their brothers and sisters too). */
+    studentId: z.string().optional(),
+    withSiblings: z.boolean().default(false),
     title: z.string().trim().min(2).max(80),
     amount: rupees,
     dueOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use the format YYYY-MM-DD"),
@@ -26,7 +29,10 @@ const Body = z
     /** Count only without saving anything. */
     preview: z.boolean().default(false),
   })
-  .refine((b) => !!b.sectionId !== !!b.classId, "Give either sectionId or classId");
+  .refine(
+    (b) => [b.sectionId, b.classId, b.studentId].filter(Boolean).length === 1,
+    "Give one of sectionId, classId or studentId",
+  );
 
 /**
  * POST: raises the same fee for every active student of a section or class, with optional
@@ -44,11 +50,31 @@ export const POST = handle(async (req: Request) => {
   if (!year) throw new HttpError(409, "no_year", "Set the current academic year first.");
 
   return idempotent(req, tenantId, "invoice.generate", raw, async () => {
+    let scope: Record<string, unknown>;
+    if (b.studentId) {
+      const one = await prisma.student.findFirst({
+        where: { id: b.studentId, tenantId },
+        include: { guardian: true },
+      });
+      if (!one) throw new HttpError(404, "not_found", "Student not found.");
+      // Brothers and sisters: the same guardian record, or the same guardian phone number.
+      const phone = one.guardian?.phone;
+      scope = b.withSiblings
+        ? {
+            OR: [
+              { id: one.id },
+              ...(one.guardianId ? [{ guardianId: one.guardianId }] : []),
+              ...(phone ? [{ guardian: { phone } }] : []),
+            ],
+          }
+        : { id: one.id };
+    } else if (b.sectionId) scope = { sectionId: b.sectionId };
+    else scope = { section: { classId: b.classId } };
     const students = await prisma.student.findMany({
       where: {
         tenantId,
         status: "active",
-        ...(b.sectionId ? { sectionId: b.sectionId } : { section: { classId: b.classId } }),
+        ...scope,
         ...(b.onlyTransport ? { transport: { isNot: null } } : {}),
       },
       orderBy: { admissionNo: "asc" },

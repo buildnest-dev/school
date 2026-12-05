@@ -63,9 +63,15 @@ import { MyPayslips, PayrollPage } from "./school/payroll";
 import { SeatingPage } from "./school/seating";
 import { Datesheet } from "./school/datesheet";
 import { EventsBoard } from "./school/events";
+import { FamilyLedger } from "./school/fee-family";
+import { LibraryDesk } from "./school/library-desk";
+import { BusHelper } from "./school/bus-helper";
+import { LiveBuses } from "./school/bus-live";
+import { FamilyBus } from "./family/bus";
+import { FamilyReportCards } from "./family/results";
 import { LiveAttendanceOverview } from "./school/attendance-overview";
 import { StockPage } from "./school/stock";
-import { FamilyAnswers, FamilyQuizzes } from "./family/learning";
+import { FamilyAnswers, FamilyHomeworkDesk, FamilyQuizzes } from "./family/learning";
 import { TeacherQuizzes, TeacherSubmissions } from "./teacher/learning";
 import { PollsPage } from "./shared/community";
 import { StudentFiles } from "./shared/files";
@@ -86,6 +92,10 @@ const plain = (Comp: ComponentType): C =>
  * <PlannedScreen/>. List-style screens are configured in shared/resource-table.tsx (TABLES).
  */
 export const SCREEN_COMPONENTS: Record<string, C> = {
+  "school-bus-helper": plain(BusHelper),
+  "school-bus-live": plain(LiveBuses),
+  "parent-bus": plain(FamilyBus),
+  "student-bus": plain(FamilyBus),
   ...Object.fromEntries(Object.keys(TABLES).map((id) => [id, ResourceTableScreen as C])),
 
   "platform-home": plain(PlatformHome),
@@ -95,7 +105,11 @@ export const SCREEN_COMPONENTS: Record<string, C> = {
   "school-approvals": plain(ApprovalInbox),
   "school-calendar": CalendarScreen,
   ...(env.dataSource === "api"
-    ? { "school-exams": plain(Datesheet), "school-events": plain(EventsBoard) }
+    ? {
+        "school-library-desk": plain(LibraryDesk),
+        "school-exams": plain(Datesheet),
+        "school-events": plain(EventsBoard),
+      }
     : {}),
   "school-student-detail": StudentDetail,
   "school-attendance": plain(
@@ -103,7 +117,7 @@ export const SCREEN_COMPONENTS: Record<string, C> = {
   ),
   "school-results": plain(env.dataSource === "api" ? LiveResults : ResultsOverview),
   "school-fees": plain(FeesOverview),
-  "school-fee-ledger": plain(FeeLedger),
+  "school-fee-ledger": plain(env.dataSource === "api" ? FamilyLedger : FeeLedger),
   "school-refunds": plain(Refunds),
   "school-payment-details": plain(PaymentDetails),
   "school-opening-balances": plain(OpeningBalances),
@@ -148,8 +162,8 @@ export const SCREEN_COMPONENTS: Record<string, C> = {
 
   "parent-home": plain(FamilyHome),
   "parent-attendance": plain(FamilyAttendance),
-  "parent-homework": plain(FamilyHomework),
-  "parent-results": plain(FamilyResults),
+  "parent-homework": plain(FamilyHomeworkDesk),
+  "parent-results": plain(env.dataSource === "api" ? FamilyReportCards : FamilyResults),
   "parent-fees": plain(FamilyFees),
   "parent-calendar": CalendarScreen,
   "parent-timetable": plain(FamilyTimetable),
@@ -159,9 +173,9 @@ export const SCREEN_COMPONENTS: Record<string, C> = {
 
   "student-home": plain(FamilyHome),
   "student-timetable": plain(FamilyTimetable),
-  "student-homework": plain(FamilyHomework),
+  "student-homework": plain(FamilyHomeworkDesk),
   "student-exams": plain(FamilyExams),
-  "student-results": plain(FamilyResults),
+  "student-results": plain(env.dataSource === "api" ? FamilyReportCards : FamilyResults),
   "student-attendance": plain(FamilyAttendance),
   "student-calendar": CalendarScreen,
   "school-staff-attendance": plain(StaffAttendancePage),

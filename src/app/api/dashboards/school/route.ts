@@ -29,6 +29,7 @@ export const GET = handle(async () => {
     "accountant",
     "librarian",
     "transport",
+    "bus_helper",
     "vice_principal",
     "admission_officer",
     "hr",
@@ -193,6 +194,17 @@ export const GET = handle(async () => {
       { label: "Vehicles", value: String(vehicles) },
       { label: "Routes", value: String(routes) },
       { label: "Students using transport", value: String(riders) },
+    );
+  }
+
+  if (role === "bus_helper") {
+    const [routes, trips] = await Promise.all([
+      prisma.transportRoute.count({ where: { tenantId } }),
+      prisma.busTrip.count({ where: { tenantId, helperUserId: user.id, status: "running" } }),
+    ]);
+    stats.push(
+      { label: "Buses", value: String(routes), hint: "Open Bus trip, choose yours and start" },
+      { label: "Your trips running", value: String(trips) },
     );
   }
 

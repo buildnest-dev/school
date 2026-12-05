@@ -4,7 +4,7 @@ _Generated from `src/config/screens.ts` by `npm run docs:inventory`. Do not edit
 
 **Status legend.** Implemented = working UI against the development mock with the documented service contract. Partial = works but covers only part of the feature, or uses sample data. Planned = route exists and shows an honest "not built yet" page.
 
-**Totals:** 126 screens: 117 implemented, 9 partial, 0 planned.
+**Totals:** 131 screens: 122 implemented, 9 partial, 0 planned.
 
 The public marketing site (`/`, `/placeholder/*`, `/sign-in`, `/get-started`) lives outside this table; `/get-started` (registration/onboarding) is a placeholder.
 
@@ -29,7 +29,7 @@ Root: `/school`
 
 | Route | Screen | Roles | Status | Catalogue § |
 |---|---|---|---|---|
-| `/school` | Dashboard | School owner, Principal, Vice principal, Admission officer, HR manager, Reception, Accountant, Librarian, Transport coordinator | Implemented (mock data) | 17 |
+| `/school` | Dashboard | School owner, Principal, Vice principal, Admission officer, HR manager, Reception, Accountant, Librarian, Transport coordinator, Bus helper | Implemented (mock data) | 17 |
 | `/school/approvals` | Approval inbox | School owner, Principal | Implemented (mock data) | 7, 16 |
 | `/school/calendar` | Calendar & holidays | School owner, Principal, Vice principal, Admission officer, HR manager, Reception | Implemented (mock data) | 2 |
 | `/school/notices` | Notices | School owner, Principal, Vice principal, Reception | Implemented (mock data) | 12 |
@@ -62,27 +62,30 @@ Root: `/school`
 | `/school/certificates/register` | Issue register | School owner, Principal | Implemented (mock data) | 5 |
 | `/school/certificates/verify` | Verify a certificate | School owner, Principal | Implemented (mock data) | 5 |
 | `/school/library` | Library catalogue | School owner, Principal, Librarian | Implemented (mock data) | 14 |
+| `/school/library/desk` | Issue a book | School owner, Principal, Librarian | Implemented (mock data) | 14 |
 | `/school/library/loans` | Issues & returns | School owner, Principal, Librarian | Implemented (mock data) | 14 |
 | `/school/transport` | Vehicles | School owner, Principal, Transport coordinator | Implemented (mock data) | 14 |
+| `/school/bus` | Bus trip | Bus helper, Transport coordinator, School owner, Principal | Implemented (mock data) | 14 |
+| `/school/transport/live` | Live buses | School owner, Principal, Vice principal, Transport coordinator | Implemented (mock data) | 14 |
 | `/school/transport/routes` | Routes & stops | School owner, Principal, Transport coordinator | Implemented (mock data) | 14 |
 | `/school/reports` | Reports | School owner, Principal | Partial | 17 |
 | `/school/audit` | Audit history | School owner, Principal | Implemented (mock data) | 19 |
 | `/school/settings` | Settings & permissions | School owner, Principal | Partial | 1, 19 |
 | `/school/achievements` | Achievements | School owner, Principal | Implemented (mock data) | 13 |
-| `/school/records` | Registers | School owner, Principal, Vice principal, Admission officer, HR manager, Reception, Accountant, Librarian, Transport coordinator | Implemented (mock data) | 2, 4, 5, 6, 7, 10, 11, 13, 14, 15, 16, 21 |
-| `/school/records/:module` | Register | School owner, Principal, Vice principal, Admission officer, HR manager, Reception, Accountant, Librarian, Transport coordinator | Implemented (mock data) | 16 |
+| `/school/records` | Registers | School owner, Principal, Vice principal, Admission officer, HR manager, Reception, Accountant, Librarian, Transport coordinator, Bus helper | Implemented (mock data) | 2, 4, 5, 6, 7, 10, 11, 13, 14, 15, 16, 21 |
+| `/school/records/:module` | Register | School owner, Principal, Vice principal, Admission officer, HR manager, Reception, Accountant, Librarian, Transport coordinator, Bus helper | Implemented (mock data) | 16 |
 | `/school/staff-attendance` | Staff attendance | School owner, Principal, Vice principal, HR manager | Implemented (mock data) | 6 |
 | `/school/cover` | Cover lessons | School owner, Principal, Vice principal | Implemented (mock data) | 8 |
 | `/school/student-files` | Student documents | School owner, Principal, Vice principal, Admission officer | Implemented (mock data) | 3 |
 | `/school/stock` | Stock | School owner, Principal, Accountant, Librarian | Implemented (mock data) | 10 |
 | `/school/payroll` | Payroll | School owner, Accountant | Implemented (mock data) | 6 |
-| `/school/payslips` | My payslips | School owner, Principal, Vice principal, Admission officer, HR manager, Reception, Accountant, Librarian, Transport coordinator | Implemented (mock data) | 6 |
+| `/school/payslips` | My payslips | School owner, Principal, Vice principal, Admission officer, HR manager, Reception, Accountant, Librarian, Transport coordinator, Bus helper | Implemented (mock data) | 6 |
 | `/school/seating` | Exam seating | School owner, Principal, Vice principal | Implemented (mock data) | 9 |
 | `/school/report-builder` | Report builder | School owner, Principal, Vice principal, Admission officer, HR manager, Accountant | Implemented (mock data) | 17 |
 | `/school/early-warning` | Students to check on | School owner, Principal, Vice principal | Implemented (mock data) | 17 |
-| `/school/polls` | Polls and read receipts | School owner, Principal, Vice principal, Admission officer, HR manager, Reception, Accountant, Librarian, Transport coordinator | Implemented (mock data) | 12 |
+| `/school/polls` | Polls and read receipts | School owner, Principal, Vice principal, Admission officer, HR manager, Reception, Accountant, Librarian, Transport coordinator, Bus helper | Implemented (mock data) | 12 |
 | `/school/print` | Print centre | School owner, Principal, Accountant | Implemented (mock data) | 5 |
-| `/school/print/:kind/:ref` | Print | School owner, Principal, Accountant, Vice principal, Admission officer, HR manager, Reception, Librarian, Transport coordinator | Implemented (mock data) | 5 |
+| `/school/print/:kind/:ref` | Print | School owner, Principal, Accountant, Vice principal, Admission officer, HR manager, Reception, Librarian, Transport coordinator, Bus helper | Implemented (mock data) | 5 |
 
 ## Teacher workspace
 
@@ -137,6 +140,7 @@ Root: `/parent`
 | `/parent/profile` | Profile & preferences | Parent | Implemented (mock data) | 12 |
 | `/parent/messages` | Teacher messages | Parent | Implemented (mock data) | 12 |
 | `/parent/achievements` | Achievements | Parent | Implemented (mock data) | 13 |
+| `/parent/bus` | Bus tracking | Parent | Implemented (mock data) | 14 |
 | `/parent/id-card` | Digital ID card | Parent | Implemented (mock data) | 4 |
 | `/parent/records` | Registers | Parent | Implemented (mock data) | 2, 4, 5, 6, 7, 10, 11, 13, 14, 15, 16, 21 |
 | `/parent/records/:module` | Register | Parent | Implemented (mock data) | 16 |
@@ -151,6 +155,7 @@ Root: `/student`
 
 | Route | Screen | Roles | Status | Catalogue § |
 |---|---|---|---|---|
+| `/student/bus` | My bus | Student | Implemented (mock data) | 14 |
 | `/student` | Home | Student | Implemented (mock data) | 8 |
 | `/student/timetable` | Timetable | Student | Implemented (mock data) | 7 |
 | `/student/homework` | Homework | Student | Implemented (mock data) | 8 |

@@ -273,9 +273,7 @@ function TimetableBody({ id, s }: { id: string; s: ReturnType<typeof useServices
   const d = useAsync(() => s.family.timetable(id), [s, id]);
   if (d.error) return <ErrorState message={d.error.message} onRetry={d.reload} />;
   if (!d.data) return <LoadingBlock />;
-  return (
-    <DayTable rows={d.data} />
-  );
+  return <DayTable rows={d.data} />;
 }
 
 export function FamilyExams() {
