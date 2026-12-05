@@ -128,17 +128,17 @@ function ClassTable({ rows, onPick }: { rows: ClassRow[]; onPick?: (id: string) 
   );
 }
 
-function StudentView() {
-  const [q, setQ] = useState("");
+function StudentView({ classes }: { classes: ClassRow[] }) {
+  const [sec, setSec] = useState("");
   const [id, setId] = useState("");
   const found = useAsync(
     () =>
-      q.trim().length >= 2
+      sec
         ? apiRequest<{ items: StudentRow[] }>("/students", {
-            query: { q: q.trim(), pageSize: 8, sort: "name", order: "asc" },
+            query: { sectionId: sec, pageSize: 100, sort: "name", order: "asc" },
           })
         : Promise.resolve({ items: [] as StudentRow[] }),
-    [q],
+    [sec],
   );
   const d = useAsync(
     () => (id ? apiRequest<StudentDays>(`/attendance/students/${id}`) : Promise.resolve(undefined)),
@@ -147,47 +147,44 @@ function StudentView() {
   return (
     <div className="grid gap-5">
       <div className="grid max-w-xl gap-3">
-        <Field
-          id="ao-q"
-          label="Find a student"
-          hint="Type at least two letters of the name or class"
-        >
+        <Field id="ao-class" label="Class">
           {(a) => (
-            <Input
+            <Select
               {...a}
-              autoComplete="off"
-              value={q}
+              value={sec}
               onChange={(e) => {
-                setQ(e.target.value);
+                setSec(e.target.value);
                 setId("");
               }}
-            />
+            >
+              <option value="">Choose a class</option>
+              {classes.map((c) => (
+                <option key={c.sectionId} value={c.sectionId}>
+                  {c.label}
+                </option>
+              ))}
+            </Select>
           )}
         </Field>
-        {found.data?.items.length ? (
-          <ul className="flex flex-wrap gap-2">
-            {found.data.items.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  onClick={() => setId(s.id)}
-                  aria-pressed={id === s.id}
-                  className={cn(
-                    "min-h-10 rounded-full border px-3 text-sm",
-                    id === s.id ? "bg-ink border-ink text-white" : "border-line bg-surface",
-                  )}
-                >
-                  {s.name} · {s.classSection}
-                </button>
-              </li>
-            ))}
-          </ul>
+        {sec ? (
+          <Field id="ao-student" label="Student">
+            {(a) => (
+              <Select {...a} value={id} onChange={(e) => setId(e.target.value)}>
+                <option value="">{found.data ? "Choose a student" : "Loading students…"}</option>
+                {(found.data?.items ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
         ) : null}
       </div>
       {!id ? (
         <EmptyState
           title="Choose a student"
-          hint="Pick a class, then a student, to see their days."
+          hint="Pick a class, then a student from the list, to see their days."
         />
       ) : d.error ? (
         <ErrorState message={d.error.message} onRetry={d.reload} />
@@ -274,7 +271,11 @@ export function LiveAttendanceOverview() {
         ))}
       </div>
       {view === "student" ? (
-        <StudentView />
+        d.data ? (
+          <StudentView classes={d.data.classes} />
+        ) : (
+          <LoadingBlock />
+        )
       ) : d.error ? (
         <ErrorState message={d.error.message} onRetry={d.reload} />
       ) : !d.data ? (

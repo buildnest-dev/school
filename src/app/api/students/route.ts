@@ -98,7 +98,9 @@ export const GET = handle(async (req: Request) => {
   const q = sp.get("q")?.trim();
   const status = sp.get("filter[status]");
 
+  const sectionId = sp.get("sectionId");
   const where = {
+    ...(sectionId ? { sectionId } : {}),
     ...(q ? { OR: [{ name: like(q) }, { admissionNo: like(q) }] } : {}),
     ...(status ? { status } : {}),
   };
