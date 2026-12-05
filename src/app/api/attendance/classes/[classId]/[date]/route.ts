@@ -5,7 +5,7 @@ import { prisma } from "@/server/db";
 import { assertSameOrigin, handle } from "@/server/http";
 import { parseDay, roster, sectionLabel, sectionOr404 } from "@/server/lib";
 import { notifyUsers } from "@/server/push";
-import { assertTeachesSection } from "@/server/teaching";
+import { assertCanTakeAttendance, assertTeachesSection } from "@/server/teaching";
 
 type Ctx = { params: Promise<{ classId: string; date: string }> };
 const READ = ["school_owner", "principal", "teacher"] as const;
@@ -50,7 +50,7 @@ export const PUT = handle(async (req: Request, ctx: Ctx) => {
   if (day.getTime() > Date.now() + 24 * 3600_000)
     throw new HttpError(400, "future_date", "Attendance cannot be recorded for a future date.");
   await sectionOr404(tenantId, classId);
-  await assertTeachesSection(tenantId, user, classId);
+  await assertCanTakeAttendance(tenantId, user, classId, date);
   const body = Body.parse(await req.json());
 
   const valid = new Set((await roster(tenantId, classId)).map((s) => s.id));

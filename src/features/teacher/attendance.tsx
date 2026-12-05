@@ -25,7 +25,7 @@ export function AttendancePick() {
   const s = useServices();
   const date = todayIso();
   const data = useAsync(async () => {
-    const classes = await s.teacher.classes();
+    const classes = (await s.teacher.classes()).filter((c) => c.canTakeAttendance !== false);
     const sheets = await Promise.all(classes.map((c) => s.attendance.getSheet(c.id, date)));
     return classes.map((c, i) => ({ ...c, status: sheets[i]?.status ?? "draft" }));
   }, [s]);
@@ -38,7 +38,7 @@ export function AttendancePick() {
       ) : !data.data ? (
         <LoadingBlock />
       ) : data.data.length === 0 ? (
-        <EmptyState title="No classes today" hint="Your timetable has no classes for today." />
+        <EmptyState title="No class to take attendance for" hint="Attendance is taken by the class teacher and by the teacher of the first period of a class." />
       ) : (
         <ul className="grid gap-3">
           {data.data.map((c) => (

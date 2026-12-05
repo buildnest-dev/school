@@ -2,13 +2,16 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { DevNote, PageHeader, useUnsavedWarning } from "@/components/shared/blocks";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ConfirmDialog } from "@/components/ui/dialog";
+import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
+import { Field, Input, Select } from "@/components/ui/field";
+import { env } from "@/config/env";
+import { apiRequest } from "@/lib/api/client";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { useAsync } from "@/hooks/use-async";
@@ -18,16 +21,186 @@ import { cn } from "@/lib/utils";
 import type { ScreenProps } from "../shared/planned-screen";
 import { validateMark } from "./schemas";
 
+interface ExamRow {
+  id: string;
+  name: string;
+  kind: "mid" | "final";
+  maxMarks: number;
+  weightMarks: number | null;
+  published: boolean;
+}
+
+/** Choose Mid-term or Final, pick the exam, or set up a new mid-term with its full marks. */
+function ExamPicker({
+  exams,
+  examId,
+  onPick,
+  onCreated,
+}: {
+  exams: ExamRow[];
+  examId: string;
+  onPick: (id: string) => void;
+  onCreated: () => void;
+}) {
+  const { toast } = useToast();
+  const current = exams.find((e) => e.id === examId);
+  const kind = current?.kind ?? "final";
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [full, setFull] = useState("");
+  const [weight, setWeight] = useState("");
+  const [busy, setBusy] = useState(false);
+  const list = exams.filter((e) => e.kind === kind);
+  const switchTo = (k: "mid" | "final") => {
+    const first = exams.find((e) => e.kind === k);
+    if (first) onPick(first.id);
+    else if (k === "mid") setOpen(true);
+  };
+  const create = async () => {
+    setBusy(true);
+    try {
+      const r = await apiRequest<{ id: string }>("/exams", {
+        method: "POST",
+        body: {
+          name: name.trim(),
+          kind: "mid",
+          maxMarks: Number(full),
+          ...(weight ? { weightMarks: Number(weight) } : {}),
+        },
+      });
+      toast({ title: "Mid-term created" });
+      setOpen(false);
+      setName("");
+      setFull("");
+      setWeight("");
+      onCreated();
+      onPick(r.id);
+    } catch (e) {
+      toast({
+        title: "Couldn’t create it",
+        description: e instanceof Error ? e.message : "Please try again.",
+        tone: "error",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card className="mb-5 grid gap-3">
+      <div role="group" aria-label="Exam type" className="flex flex-wrap items-center gap-2">
+        {(["mid", "final"] as const).map((k) => (
+          <Button
+            key={k}
+            variant={kind === k ? "primary" : "ghost"}
+            size="sm"
+            onClick={() => switchTo(k)}
+            aria-pressed={kind === k}
+          >
+            {k === "mid" ? "Mid-term" : "Final exam"}
+          </Button>
+        ))}
+        <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+          + New mid-term
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-end gap-4">
+        <div>
+          <label htmlFor="exam-pick" className="mb-1 block text-xs font-semibold">
+            {kind === "mid" ? "Which mid-term" : "Which exam"}
+          </label>
+          <Select
+            id="exam-pick"
+            value={examId}
+            onChange={(e) => onPick(e.target.value)}
+            className="min-w-52"
+          >
+            {list.length === 0 ? <option value="">None yet</option> : null}
+            {list.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.name} · out of {e.maxMarks}
+              </option>
+            ))}
+          </Select>
+        </div>
+        {current ? (
+          <p className="text-muted text-sm">
+            Full marks <b className="text-ink">{current.maxMarks}</b>
+            {current.kind === "mid"
+              ? ` · counts ${current.weightMarks ?? current.maxMarks} marks in the final result`
+              : " · the mid-term marks are added in when results are made"}
+          </p>
+        ) : null}
+      </div>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="New mid-term"
+        description="Mid-terms are added into the final exam’s total."
+      >
+        <div className="grid gap-4">
+          <Field id="mt-name" label="Name" hint="For example: Mid-term 1">
+            {(a) => <Input {...a} value={name} onChange={(e) => setName(e.target.value)} />}
+          </Field>
+          <Field id="mt-full" label="Full marks" hint="Teachers will enter marks out of this, like 0/25.">
+            {(a) => (
+              <Input
+                {...a}
+                inputMode="numeric"
+                value={full}
+                onChange={(e) => setFull(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field
+            id="mt-weight"
+            label="Marks it adds to the final total (optional)"
+            hint="Leave blank to add all of its full marks."
+          >
+            {(a) => (
+              <Input
+                {...a}
+                inputMode="numeric"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+              />
+            )}
+          </Field>
+          <Button disabled={busy || name.trim().length < 2 || !(Number(full) > 0)} onClick={create}>
+            {busy ? "Creating…" : "Create mid-term"}
+          </Button>
+        </div>
+      </Dialog>
+    </Card>
+  );
+}
+
 export function MarksPick() {
   const s = useServices();
+  const params = useSearchParams();
+  const router = useRouter();
+  const live = env.dataSource === "api";
+  const exams = useAsync(
+    () => (live ? apiRequest<ExamRow[]>("/exams") : Promise.resolve([] as ExamRow[])),
+    [live],
+  );
+  const wanted = params.get("exam") ?? "";
+  const list = exams.data ?? [];
+  const examId = list.some((e) => e.id === wanted)
+    ? wanted
+    : (list.find((e) => e.kind === "final")?.id ?? list[0]?.id ?? "");
   const data = useAsync(async () => {
+    if (live && !exams.data) return [];
     const classes = await s.teacher.classes();
-    const sheets = await Promise.all(classes.map((c) => s.marks.getSheet(c.id)));
+    const sheets = await Promise.all(classes.map((c) => s.marks.getSheet(c.id, examId || undefined)));
     return classes.map((c, i) => ({ ...c, sheet: sheets[i] }));
-  }, [s]);
+  }, [s, examId, exams.data]);
+  const pick = (id: string) => router.replace(`/teacher/marks?exam=${id}`);
   return (
     <>
-      <PageHeader title="Enter Marks" description="Choose a class to enter marks." />
+      <PageHeader title="Enter Marks" description="Choose the exam, then a class to enter marks." />
+      {live && exams.data ? (
+        <ExamPicker exams={list} examId={examId} onPick={pick} onCreated={exams.reload} />
+      ) : null}
       {data.error ? (
         <ErrorState message={data.error.message} onRetry={data.reload} />
       ) : !data.data ? (
@@ -48,7 +221,7 @@ export function MarksPick() {
                 <div className="flex items-center gap-3">
                   <StatusBadge status={c.sheet?.status ?? "draft"} />
                   <Button asChild>
-                    <Link href={`/teacher/marks/${c.id}`}>
+                    <Link href={`/teacher/marks/${c.id}${examId ? `?exam=${examId}` : ""}`}>
                       {c.sheet?.status === "submitted" ? "View" : "Enter Marks"}
                     </Link>
                   </Button>
@@ -65,7 +238,8 @@ export function MarksPick() {
 export function MarksClass({ params }: ScreenProps) {
   const classId = params.classId ?? "";
   const s = useServices();
-  const sheet = useAsync(() => s.marks.getSheet(classId), [s, classId]);
+  const examId = useSearchParams().get("exam") ?? undefined;
+  const sheet = useAsync(() => s.marks.getSheet(classId, examId), [s, classId, examId]);
   if (sheet.error) return <ErrorState message={sheet.error.message} onRetry={sheet.reload} />;
   if (sheet.loading && !sheet.data) return <LoadingBlock />;
   if (!sheet.data)
@@ -80,7 +254,7 @@ export function MarksClass({ params }: ScreenProps) {
       />
     );
   // Keyed by class: editor state is initialised from the loaded sheet instead of synced by an effect.
-  return <MarksEditor key={classId} data={sheet.data} />;
+  return <MarksEditor key={`${classId}:${sheet.data.examId ?? ""}`} data={sheet.data} />;
 }
 
 function MarksEditor({ data }: { data: MarksSheet }) {
@@ -118,7 +292,7 @@ function MarksEditor({ data }: { data: MarksSheet }) {
   const persist = async (submit: boolean) => {
     setBusy(true);
     try {
-      const res = await s.marks.save(classId, toNumbers(), submit);
+      const res = await s.marks.save(classId, toNumbers(), submit, data.examId);
       setDirty(false);
       if (submit) {
         setSubmittedNow(true);
@@ -150,7 +324,7 @@ function MarksEditor({ data }: { data: MarksSheet }) {
     }
     setConfirm(true);
   };
-  const back = () => (dirty ? setLeave(true) : router.push("/teacher/marks"));
+  const back = () => (dirty ? setLeave(true) : router.push(`/teacher/marks${data.examId ? `?exam=${data.examId}` : ""}`));
 
   return (
     <>
@@ -163,7 +337,7 @@ function MarksEditor({ data }: { data: MarksSheet }) {
       </button>
       <PageHeader
         title={`Marks · ${sheet.data.classLabel}`}
-        description={`${sheet.data.subject} · ${sheet.data.assessment} · out of ${max}`}
+        description={`${sheet.data.subject} · ${sheet.data.assessment}${sheet.data.kind === "mid" ? " (mid-term)" : ""} · full marks ${max}`}
         actions={<StatusBadge status={submitted ? "submitted" : "draft"} />}
       />
 
@@ -193,6 +367,7 @@ function MarksEditor({ data }: { data: MarksSheet }) {
                     id={id}
                     inputMode="decimal"
                     autoComplete="off"
+                    placeholder="0"
                     disabled={submitted}
                     value={values[r.id] ?? ""}
                     data-invalid={err ? "true" : undefined}
@@ -266,7 +441,7 @@ function MarksEditor({ data }: { data: MarksSheet }) {
         description="You have marks that haven’t been saved. If you leave now, they will be lost."
         confirmLabel="Leave without saving"
         cancelLabel="Keep entering"
-        onConfirm={() => router.push("/teacher/marks")}
+        onConfirm={() => router.push(`/teacher/marks${data.examId ? `?exam=${data.examId}` : ""}`)}
       />
     </>
   );

@@ -96,6 +96,24 @@ export function LiveRollover() {
             : "Start the new academic year and move students to their next class."
         }
       />
+      {done ? null : (
+        <Card className="mb-5 bg-[#fdf3dc]">
+          <CardHeader
+            title="Before you start"
+            hint="Rollover closes this year and opens the next. It cannot be undone, so check these first."
+          />
+          <ol className="grid list-decimal gap-1 pl-5 text-sm">
+            <li>All marks are submitted and results are published.</li>
+            <li>All fees are raised, and dues are collected or carried forward.</li>
+            <li>Transfer certificates are issued to students who are leaving.</li>
+            <li>You have downloaded a copy of your data (Settings, My data).</li>
+          </ol>
+          <p className="text-muted mt-2 text-xs">
+            Then: (1) enter the new year, (2) choose who repeats the year, (3) check the preview,
+            (4) type the year to confirm.
+          </p>
+        </Card>
+      )}
       {done ? (
         <Card className="mb-5">
           <CardHeader title={`${done.label} has started`} hint="Students have been moved." />

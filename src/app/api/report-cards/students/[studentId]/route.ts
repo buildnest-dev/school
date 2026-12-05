@@ -45,6 +45,8 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ studentI
       exam: r.exam,
       board: r.boardCode,
       scale: r.scale,
+      midTerms: r.midTerms,
+      parts: mine.parts,
       subjects: mine.result.subjects,
       total: mine.result.total,
       maxTotal: mine.result.maxTotal,
@@ -62,7 +64,12 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ studentI
       name: student.name,
       admissionNo: student.admissionNo,
       classSection: `${student.section!.class.name} ${student.section!.name}`,
+      dob: student.dob ? student.dob.toISOString().slice(0, 10) : null,
+      guardian: student.guardian?.name ?? null,
     },
+    academicYear: (
+      await prisma.academicYear.findFirst({ where: { tenantId, current: true } })
+    )?.label ?? null,
     cards,
   });
 });

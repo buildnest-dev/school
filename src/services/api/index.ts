@@ -393,10 +393,15 @@ export function createApiServices(): Services {
         }),
     },
     marks: {
-      getSheet: async (classId) =>
-        apiRequest(e.marksSheet(classId), { query: { subjectId: await subjectFor(classId) } }),
-      save: async (classId, marks, submit) =>
-        put(`${e.marksSheet(classId)}?subjectId=${await subjectFor(classId)}`, { marks, submit }),
+      getSheet: async (classId, examId) =>
+        apiRequest(e.marksSheet(classId), {
+          query: { subjectId: await subjectFor(classId), ...(examId ? { examId } : {}) },
+        }),
+      save: async (classId, marks, submit, examId) =>
+        put(
+          `${e.marksSheet(classId)}?subjectId=${await subjectFor(classId)}${examId ? `&examId=${examId}` : ""}`,
+          { marks, submit },
+        ),
     },
     notices: { create: (input) => post(e.notices, input) },
     leave: { request: (input) => post(e.leaveRequests, input) },

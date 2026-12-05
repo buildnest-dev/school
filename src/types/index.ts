@@ -300,6 +300,8 @@ export interface TeachingClass {
   time: string;
   room: string;
   studentCount: number;
+  /** True for the class teacher and the teacher of today's first period. */
+  canTakeAttendance?: boolean;
 }
 export interface RosterStudent {
   id: string;
@@ -339,6 +341,10 @@ export interface MarksSheet {
   classLabel: string;
   subject: string;
   assessment: string;
+  /** Live backend only: which exam this sheet is for, and the others that can be chosen. */
+  examId?: string;
+  kind?: "mid" | "final";
+  exams?: { id: string; name: string; kind: string; maxMarks: number; weightMarks: number | null }[];
   maxMarks: number;
   status: "draft" | "submitted";
   roster: RosterStudent[];

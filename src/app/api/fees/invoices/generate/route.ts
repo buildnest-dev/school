@@ -19,6 +19,10 @@ const Body = z
     discountReason: z.string().trim().max(80).optional(),
     /** Extra percent off for the second and later children of the same guardian. */
     siblingDiscountPercent: z.number().min(0).max(100).default(0),
+    /** Bill only these categories (General, OBC, SC, ST, EWS). Empty = every category. */
+    categories: z.array(z.string().trim().min(1).max(20)).max(10).default([]),
+    /** Bill only students who use the school bus (for a transport fee). */
+    onlyTransport: z.boolean().default(false),
     /** Count only without saving anything. */
     preview: z.boolean().default(false),
   })
@@ -45,12 +49,23 @@ export const POST = handle(async (req: Request) => {
         tenantId,
         status: "active",
         ...(b.sectionId ? { sectionId: b.sectionId } : { section: { classId: b.classId } }),
+        ...(b.onlyTransport ? { transport: { isNot: null } } : {}),
       },
       orderBy: { admissionNo: "asc" },
     });
-    if (students.length === 0)
-      throw new HttpError(404, "no_students", "No active students in that section or class.");
-    if (students.length > MAX_STUDENTS)
+    // A student with no category recorded is treated as General.
+    const wanted = new Set(b.categories.map((c) => c.toLowerCase()));
+    const inScope =
+      wanted.size === 0
+        ? students
+        : students.filter((s) => wanted.has((s.category ?? "General").toLowerCase()));
+    if (inScope.length === 0)
+      throw new HttpError(
+        404,
+        "no_students",
+        "No active students match that class, category and transport choice.",
+      );
+    if (inScope.length > MAX_STUDENTS)
       throw new HttpError(422, "too_many", `Bill at most ${MAX_STUDENTS} students at once.`);
 
     // A child's place among their family: children sharing a guardian record or a guardian phone
@@ -75,14 +90,14 @@ export const POST = handle(async (req: Request) => {
             tenantId,
             yearId: year.id,
             title: b.title,
-            studentId: { in: students.map((s) => s.id) },
+            studentId: { in: inScope.map((s) => s.id) },
           },
           select: { studentId: true },
         })
       ).map((i) => i.studentId),
     );
 
-    const plan = students
+    const plan = inScope
       .filter((s) => !already.has(s.id))
       .map((s) => {
         const sibling = (rank.get(s.id) ?? 0) > 0 && b.siblingDiscountPercent > 0;
@@ -97,7 +112,7 @@ export const POST = handle(async (req: Request) => {
         return { student: s, net, reason: reasons.join(", ") || null };
       });
     const summary = {
-      matched: students.length,
+      matched: inScope.length,
       skipped: already.size,
       toCreate: plan.length,
       totalPayable: plan.reduce((t, p) => t + p.net, 0) / 100,

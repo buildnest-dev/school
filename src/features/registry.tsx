@@ -61,12 +61,16 @@ import { CoverPage, StaffAttendancePage, TeacherCovers } from "./school/staff-da
 import { EarlyWarning, ReportBuilder } from "./school/insights";
 import { MyPayslips, PayrollPage } from "./school/payroll";
 import { SeatingPage } from "./school/seating";
+import { Datesheet } from "./school/datesheet";
+import { LiveAttendanceOverview } from "./school/attendance-overview";
 import { StockPage } from "./school/stock";
 import { FamilyAnswers, FamilyQuizzes } from "./family/learning";
 import { TeacherQuizzes, TeacherSubmissions } from "./teacher/learning";
 import { PollsPage } from "./shared/community";
 import { StudentFiles } from "./shared/files";
 import { PrintCentre, PrintScreen } from "./shared/print";
+import { DigitalIdCard } from "./shared/id-card";
+import { MeetingInbox } from "./shared/meetings";
 import { LeavePage, Syllabus, TeacherClasses, TeacherToday } from "./teacher/misc";
 import { TeacherHome } from "./teacher/teacher-home";
 
@@ -89,8 +93,9 @@ export const SCREEN_COMPONENTS: Record<string, C> = {
   "school-home": plain(SchoolHome),
   "school-approvals": plain(ApprovalInbox),
   "school-calendar": CalendarScreen,
+  ...(env.dataSource === "api" ? { "school-exams": plain(Datesheet) } : {}),
   "school-student-detail": StudentDetail,
-  "school-attendance": plain(AttendanceOverview),
+  "school-attendance": plain(env.dataSource === "api" ? LiveAttendanceOverview : AttendanceOverview),
   "school-results": plain(env.dataSource === "api" ? LiveResults : ResultsOverview),
   "school-fees": plain(FeesOverview),
   "school-fee-ledger": plain(FeeLedger),
@@ -176,6 +181,10 @@ export const SCREEN_COMPONENTS: Record<string, C> = {
   "parent-quizzes": plain(FamilyQuizzes),
   "parent-polls": plain(PollsPage),
   "parent-print": PrintScreen,
+  "teacher-meetings": plain(() => <MeetingInbox standalone />),
+  "parent-id-card": plain(DigitalIdCard),
+  "student-id-card": plain(DigitalIdCard),
+  "student-print": PrintScreen,
   "student-answers": plain(FamilyAnswers),
   "student-quizzes": plain(FamilyQuizzes),
   "student-polls": plain(PollsPage),

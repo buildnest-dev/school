@@ -120,6 +120,7 @@ model Tenant {
   stockMoves StockMove[]
   salaryStructures SalaryStructure[]
   payslips Payslip[]
+  meetingRequests MeetingRequest[]
 }
 
 model TenantBoard {
@@ -421,6 +422,8 @@ model Exam {
   name         String // Term 1, Unit Test 2, Half-yearly ...
   maxMarks     Int          @default(100)
   passPercent  Int          @default(33)
+  kind         String       @default("final") // mid | final. A mid-term counts into the final exam's total
+  weightMarks  Int? // for a mid-term: marks it adds to the final total (default: its own full marks)
   approvedAt   DateTime? // a principal must approve the marks before they can be published
   approvedById String?
   published    Boolean      @default(false) // results are visible to parents/students only once published
@@ -1415,4 +1418,31 @@ model Payslip {
 
   @@unique([staffId, month])
   @@index([tenantId, month])
+}
+
+// A parent asks to meet the principal or one teacher; that person answers "I am available" or
+// proposes another day and time.
+model MeetingRequest {
+  id           String    @id @default(cuid())
+  tenantId     String
+  studentId    String
+  studentName  String
+  parentUserId String
+  parentName   String
+  withRole     String // principal | teacher
+  staffId      String? // the teacher asked, when withRole is teacher
+  withName     String
+  reason       String
+  date         DateTime // the day the parent would like
+  time         String // the time the parent would like, e.g. "10:00 am"
+  status       String    @default("requested") // requested | accepted | rescheduled | declined | cancelled
+  replyDate    DateTime? // set when the staff member proposes another day
+  replyTime    String?
+  replyNote    String?
+  createdAt    DateTime  @default(now())
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+  @@index([parentUserId])
+  @@index([staffId])
 }

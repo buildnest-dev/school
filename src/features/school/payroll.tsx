@@ -277,7 +277,10 @@ export function MyPayslips() {
       ) : !d.data ? (
         <LoadingBlock rows={2} />
       ) : !d.data.length ? (
-        <EmptyState title="No payslips yet" />
+        <EmptyState
+          title="No payslips yet"
+          hint="A payslip appears here after the school runs payroll for a month and marks it paid. If your salary has been paid and nothing shows, ask the accountant or the principal to run payroll for you."
+        />
       ) : (
         <ul className="grid max-w-2xl gap-3">
           {d.data.map((s) => (

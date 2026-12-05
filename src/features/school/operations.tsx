@@ -20,6 +20,7 @@ import type { Approval, Invoice, Student } from "@/types";
 import { fmtDate, rupees } from "../shared/format";
 import type { ScreenProps } from "../shared/planned-screen";
 import { ApiAction, QuickAdd } from "../shared/quick-add";
+import { AddCalendarEvent } from "./calendar-add";
 import { FeeReminders, RecordPayment, RequestRefund } from "./fee-actions";
 import { StudentManage } from "./student-actions";
 
@@ -125,34 +126,7 @@ export function CalendarScreen({ screen }: ScreenProps) {
         description={screen.description}
         actions={
           env.dataSource === "api" && screen.area === "school" && canAdd ? (
-            <QuickAdd
-              label="Add to calendar"
-              title="Add to the calendar"
-              endpoint="/calendar/events"
-              onCreated={d.reload}
-              fields={[
-                { key: "date", label: "Date", type: "date" },
-                { key: "title", label: "What is happening" },
-                {
-                  key: "kind",
-                  label: "Kind",
-                  type: "select",
-                  options: ["holiday", "exam", "event", "meeting"].map((x) => ({
-                    value: x,
-                    label: x.charAt(0).toUpperCase() + x.slice(1),
-                  })),
-                },
-                {
-                  key: "audience",
-                  label: "Who sees it",
-                  type: "select",
-                  options: ["all", "staff", "parents", "students"].map((x) => ({
-                    value: x,
-                    label: x.charAt(0).toUpperCase() + x.slice(1),
-                  })),
-                },
-              ]}
-            />
+            <AddCalendarEvent onCreated={d.reload} />
           ) : null
         }
       />
@@ -226,6 +200,11 @@ export function StudentDetail({ params }: ScreenProps) {
             {role === "school_owner" || role === "principal" ? (
               <Button asChild variant="ghost" size="sm">
                 <Link href={`/school/print/reportcard/${id}`}>Report card</Link>
+              </Button>
+            ) : null}
+            {role === "school_owner" || role === "principal" ? (
+              <Button asChild variant="ghost" size="sm">
+                <Link href={`/school/print/idcard/${id}`}>ID card</Link>
               </Button>
             ) : null}
             <StatusBadge status={stu.status} />

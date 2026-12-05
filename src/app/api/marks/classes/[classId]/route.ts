@@ -17,7 +17,7 @@ async function target(tenantId: string, classId: string, url: string) {
   const subjectId = sp.get("subjectId");
   const exam = await prisma.exam.findFirst({
     where: { tenantId, ...(examId ? { id: examId } : {}) },
-    orderBy: { name: "asc" },
+    orderBy: [{ kind: "asc" }, { name: "asc" }],
   });
   const subject = await prisma.subject.findFirst({
     where: { tenantId, classId: section.classId, ...(subjectId ? { id: subjectId } : {}) },
@@ -43,11 +43,19 @@ export const GET = handle(async (req: Request, ctx: Ctx) => {
     }),
   ]);
   const saved = new Map(rows.map((m) => [m.studentId, m.score]));
+  const exams = await prisma.exam.findMany({
+    where: { tenantId, yearId: exam.yearId },
+    orderBy: [{ kind: "asc" }, { name: "asc" }],
+    select: { id: true, name: true, kind: true, maxMarks: true, weightMarks: true },
+  });
   return NextResponse.json({
     classId,
     classLabel: sectionLabel(section),
     subject: subject.name,
     assessment: exam.name,
+    examId: exam.id,
+    kind: exam.kind,
+    exams,
     maxMarks: exam.maxMarks,
     status: sheet?.status === "submitted" ? "submitted" : "draft",
     roster: students,

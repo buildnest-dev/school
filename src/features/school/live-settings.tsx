@@ -1,5 +1,6 @@
 "use client";
 
+import { Branding } from "./branding";
 import { useState } from "react";
 import { PageHeader } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";
@@ -226,6 +227,7 @@ export function LiveSettings() {
         <TabsList aria-label="Settings sections">
           {manages ? <TabsTrigger value="boards">Boards & grades</TabsTrigger> : null}
           <TabsTrigger value="roles">Roles & permissions</TabsTrigger>
+          {manages ? <TabsTrigger value="brand">Logo & certificates</TabsTrigger> : null}
           {manages ? <TabsTrigger value="data">My data</TabsTrigger> : null}
           <TabsTrigger value="pages">Public pages</TabsTrigger>
           <TabsTrigger value="help">Help from ZAQSA</TabsTrigger>
@@ -234,6 +236,9 @@ export function LiveSettings() {
           <>
             <TabsContent value="boards">
               <Boards />
+            </TabsContent>
+            <TabsContent value="brand">
+              <Branding />
             </TabsContent>
             <TabsContent value="data">
               <MyData />

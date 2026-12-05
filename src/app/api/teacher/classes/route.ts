@@ -3,6 +3,8 @@ import { requireTenant } from "@/server/auth";
 import { prisma } from "@/server/db";
 import { handle } from "@/server/http";
 import { daySlots, staffOf } from "@/server/portal";
+import { todayIST } from "@/server/homework";
+import { canTakeAttendance } from "@/server/teaching";
 
 /**
  * GET: the classes the signed-in teacher teaches (from the timetable) and the ones they are class
@@ -50,6 +52,14 @@ export const GET = handle(async () => {
     _count: true,
   });
   const n = new Map(counts.map((c) => [c.sectionId, c._count]));
+  const day = todayIST();
+  const roll = new Map(
+    await Promise.all(
+      [...bySection.keys()].map(
+        async (id) => [id, await canTakeAttendance(tenantId, user, id, day)] as const,
+      ),
+    ),
+  );
   const items = [...bySection.entries()].map(([id, c]) => {
     const t = today.find((x) => x.sectionId === id);
     return {
@@ -62,6 +72,7 @@ export const GET = handle(async () => {
       time: t?.time ?? "",
       room: t?.room || c.room,
       studentCount: n.get(id) ?? 0,
+      canTakeAttendance: roll.get(id) ?? false,
     };
   });
   return NextResponse.json(items);

@@ -3,17 +3,19 @@ import { HttpError } from "./auth";
 import { prisma } from "./db";
 import { dayField, dayStr } from "./homework";
 
-export const CERT_TYPES = ["bonafide", "character", "transfer"] as const;
+export const CERT_TYPES = ["bonafide", "character", "transfer", "study"] as const;
 export type CertType = (typeof CERT_TYPES)[number];
 export const PREFIX: Record<CertType, string> = {
   bonafide: "BON",
   character: "CHR",
   transfer: "TC",
+  study: "STD",
 };
 export const TITLE: Record<CertType, string> = {
   bonafide: "Bonafide Certificate",
   character: "Character Certificate",
   transfer: "Transfer Certificate",
+  study: "Study Certificate",
 };
 
 /** Owner and principal decide on certificates. Parents may only request (never decide). */
@@ -24,6 +26,7 @@ const CONDUCT = ["excellent", "good", "satisfactory"] as const;
 /** What the issuer must supply, per certificate type. */
 export const issueDetails = {
   bonafide: z.object({}).strict(),
+  study: z.object({}).strict(),
   character: z.object({ conduct: z.enum(CONDUCT) }).strict(),
   transfer: z
     .object({
@@ -96,7 +99,9 @@ export function renderDocument(type: CertType, serialNo: string, issuedOn: strin
   const of = d.guardianName ? `, ${child} of ${d.guardianName},` : "";
   const cls = d.classSection ?? "this school";
   let statement: string;
-  if (type === "bonafide")
+  if (type === "study")
+    statement = `This is to certify that ${d.studentName}${of} (Admission No. ${d.admissionNo}) is studying in ${cls} of ${d.schoolName} in the academic year ${d.academicYear ?? "-"}.${d.purpose ? ` This certificate is issued for ${d.purpose}.` : ""}`;
+  else if (type === "bonafide")
     statement = `This is to certify that ${d.studentName}${of} is a bonafide student of ${d.schoolName}, studying in ${cls} (Admission No. ${d.admissionNo}) in the academic year ${d.academicYear ?? "-"}.${d.purpose ? ` This certificate is issued for ${d.purpose}.` : ""}`;
   else if (type === "character")
     statement = `This is to certify that ${d.studentName}${of} (Admission No. ${d.admissionNo}) is a student of ${d.schoolName}, and that the conduct and character of the student has been ${d.conduct}.${d.purpose ? ` Issued for ${d.purpose}.` : ""}`;

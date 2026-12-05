@@ -4,8 +4,9 @@ import { useState } from "react";
 import { PageHeader } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
-import { Field, Textarea } from "@/components/ui/field";
+import { Field, Input, Textarea } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
+import { Letterhead, useBrand } from "../shared/brand";
 import { useData } from "../shared/use-data";
 import { downloadCsv } from "../shared/csv";
 import { readRooms, seatingPlan } from "./seating-plan";
@@ -26,6 +27,9 @@ export function SeatingPage() {
   const d = useData<Report>("/reports/builder?dataset=students", SAMPLE);
   const [classes, setClasses] = useState<string[]>([]);
   const [rooms, setRooms] = useState("Room 1: 20\nRoom 2: 20");
+  const [exam, setExam] = useState("Examination seating plan");
+  const [when, setWhen] = useState("");
+  const { brand } = useBrand();
   if (d.error) return <ErrorState message={d.error.message} onRetry={d.reload} />;
   if (!d.data) return <LoadingBlock />;
   const at = (name: string) => d.data!.columns.indexOf(name);
@@ -67,9 +71,22 @@ export function SeatingPage() {
               ))}
             </div>
           </Card>
-          <Card>
+          <Card className="grid gap-3">
             <Field id="rooms" label="Rooms and seats" hint="One room on each line: Room 1: 30">
               {(a) => <Textarea {...a} value={rooms} onChange={(e) => setRooms(e.target.value)} />}
+            </Field>
+            <Field id="seat-exam" label="Heading on the printout">
+              {(a) => <Input {...a} value={exam} onChange={(e) => setExam(e.target.value)} />}
+            </Field>
+            <Field id="seat-when" label="Date and time (optional)">
+              {(a) => (
+                <Input
+                  {...a}
+                  placeholder="12 Dec 2026, 9:00 am"
+                  value={when}
+                  onChange={(e) => setWhen(e.target.value)}
+                />
+              )}
             </Field>
           </Card>
         </div>
@@ -95,21 +112,39 @@ export function SeatingPage() {
       {!any ? (
         <EmptyState title="Choose classes and rooms to see the plan" />
       ) : (
-        <div className="print-sheet grid gap-5 md:grid-cols-2">
-          {plan.rooms
-            .filter((r) => r.seats.length)
-            .map((r) => (
-              <Card key={r.room}>
-                <CardHeader title={`${r.room} (${r.seats.length})`} />
-                <ol className="grid gap-1 text-sm">
-                  {r.seats.map((s, i) => (
-                    <li key={i}>
-                      {i + 1}. {s.name} · {s.classLabel}
-                    </li>
-                  ))}
-                </ol>
-              </Card>
-            ))}
+        <div className="print-sheet bg-white">
+          <Letterhead brand={brand} title={exam} subtitle={when || undefined} />
+          <div className="mt-4 grid gap-5 md:grid-cols-2">
+            {plan.rooms
+              .filter((r) => r.seats.length)
+              .map((r) => (
+                <section key={r.room} className="break-inside-avoid">
+                  <h3 className="bg-ink flex justify-between rounded-t px-3 py-1.5 text-sm font-semibold text-white">
+                    <span>{r.room}</span>
+                    <span>{r.seats.length} students</span>
+                  </h3>
+                  <table className="w-full border text-left text-sm">
+                    <thead>
+                      <tr className="bg-paper-2 text-xs uppercase">
+                        <th className="border p-1.5 text-center">Seat</th>
+                        <th className="border p-1.5">Student</th>
+                        <th className="border p-1.5">Class</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {r.seats.map((s, i) => (
+                        <tr key={i}>
+                          <td className="border p-1.5 text-center tabular-nums">{i + 1}</td>
+                          <td className="border p-1.5">{s.name}</td>
+                          <td className="border p-1.5">{s.classLabel}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="text-muted mt-1 text-xs">Invigilator: ______________________</p>
+                </section>
+              ))}
+          </div>
         </div>
       )}
       {plan.unseated.length ? (

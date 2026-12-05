@@ -17,7 +17,7 @@ import { useServices } from "@/hooks/use-services";
 import type { RosterStudent } from "@/types";
 import { fmtDate, todayLabel } from "../shared/format";
 import { LEAVE_TYPES, leaveSchema, type LeaveForm } from "./schemas";
-import { PeriodBadge } from "../shared/period-badge";
+import { DayTable } from "../shared/day-table";
 
 export function TeacherToday() {
   const s = useServices();
@@ -34,24 +34,7 @@ export function TeacherToday() {
       ) : !t.data ? (
         <LoadingBlock />
       ) : (
-        <ol className="grid gap-3">
-          {t.data.map((p) => (
-            <li key={p.period}>
-              <Card className="flex items-center gap-4">
-                <PeriodBadge label={p.period} />
-                <span className="grow">
-                  <span className="block text-lg font-semibold">
-                    {p.subject}
-                    {p.classLabel !== "—" ? ` · ${p.classLabel}` : ""}
-                  </span>
-                  <span className="text-muted text-sm">
-                    {p.time} · {p.room}
-                  </span>
-                </span>
-              </Card>
-            </li>
-          ))}
-        </ol>
+        <DayTable rows={t.data} showClass />
       )}
     </>
   );

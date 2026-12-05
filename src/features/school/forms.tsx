@@ -17,12 +17,14 @@ import { useAsync } from "@/hooks/use-async";
 import { useServices } from "@/hooks/use-services";
 import { STAFF_SCHOOL_AUDIENCES, SCHOOL_NAME } from "@/mocks/data";
 import type { CertificateType } from "@/types";
+import { Letterhead, useBrand } from "../shared/brand";
 import { fmtDate } from "../shared/format";
 
 const noticeSchema = z.object({
   title: z.string().trim().min(4, "Give the notice a clear title."),
   audience: z.string().min(1, "Choose who should receive it."),
   body: z.string().trim().min(10, "Write the notice (at least a sentence)."),
+  priority: z.enum(["Normal", "Important", "Urgent"]),
 });
 type NoticeForm = z.infer<typeof noticeSchema>;
 
@@ -40,14 +42,21 @@ export function NoticeNew() {
     formState: { errors, isSubmitting, isDirty },
   } = useForm<NoticeForm>({
     resolver: zodResolver(noticeSchema),
-    defaultValues: { title: "", audience: "", body: "" },
+    defaultValues: { title: "", audience: "", body: "", priority: "Normal" },
   });
   const w = useWatch({ control });
+  const { brand } = useBrand();
   useUnsavedWarning(isDirty && !isSubmitting);
   const save = async (publish: boolean) => {
     if (!(await trigger())) return;
     try {
-      const res = await s.notices.create({ ...getValues(), publish });
+      const v = getValues();
+      const res = await s.notices.create({
+        title: v.priority === "Normal" ? v.title : `${v.priority.toUpperCase()}: ${v.title}`,
+        audience: v.audience,
+        body: v.body,
+        publish,
+      });
       toast({ title: publish ? "Notice published" : "Draft saved", description: res.message });
       router.push("/school/notices");
     } catch (e) {
@@ -83,8 +92,23 @@ export function NoticeNew() {
               </Select>
             )}
           </Field>
-          <Field id="nt-body" label="Message" required error={errors.body?.message}>
-            {(a) => <Textarea className="min-h-40" {...a} {...register("body")} />}
+          <Field id="nt-pri" label="How important is it?">
+            {(a) => (
+              <Select {...a} {...register("priority")}>
+                <option>Normal</option>
+                <option>Important</option>
+                <option>Urgent</option>
+              </Select>
+            )}
+          </Field>
+          <Field
+            id="nt-body"
+            label="Message"
+            required
+            error={errors.body?.message}
+            hint={`${(w.body ?? "").length} characters. Write it as you would on a school circular.`}
+          >
+            {(a) => <Textarea className="min-h-48" {...a} {...register("body")} />}
           </Field>
           <div className="flex flex-wrap gap-3">
             <Button type="submit" disabled={isSubmitting} className="min-h-12 px-6">
@@ -108,15 +132,28 @@ export function NoticeNew() {
             the backend.
           </DevNote>
         </form>
-        <Card aria-label="Preview" className="self-start">
-          <CardHeader
-            title="Preview"
-            hint={w.audience ? `For: ${w.audience}` : "Choose an audience"}
-          />
-          <p className="font-display text-ink text-xl">{w.title || "Notice title"}</p>
-          <p className="text-muted mt-2 text-sm whitespace-pre-wrap">
-            {w.body || "Your message appears here."}
+        <Card aria-label="Preview" className="self-start bg-white">
+          <p className="text-muted mb-2 text-xs font-semibold tracking-wider uppercase">
+            Preview{w.audience ? ` · for ${w.audience}` : ""}
           </p>
+          <div className="border-line rounded-lg border p-4">
+            <Letterhead brand={brand} title="Circular" />
+            <div className="text-muted mt-3 flex justify-between text-xs">
+              <span>Date: {fmtDate(todayIso())}</span>
+              <span>To: {w.audience || "—"}</span>
+            </div>
+            <p className="font-display text-ink mt-3 text-lg font-bold">
+              Subject:{" "}
+              {w.priority && w.priority !== "Normal" ? (
+                <span className="text-bad">[{w.priority}] </span>
+              ) : null}
+              {w.title || "Notice title"}
+            </p>
+            <p className="mt-2 text-sm leading-6 whitespace-pre-wrap">
+              {w.body || "Your message appears here."}
+            </p>
+            <p className="mt-8 text-right text-sm font-semibold">Principal</p>
+          </div>
         </Card>
       </div>
     </>
@@ -174,6 +211,7 @@ export function CertificateNew() {
     defaultValues: { type: "Bonafide", studentId: "", purpose: "" },
   });
   const w = useWatch({ control });
+  const { brand } = useBrand();
   const stu = students.data?.items.find((x) => x.id === w.studentId);
   const onSubmit = async (v: CertForm) => {
     try {

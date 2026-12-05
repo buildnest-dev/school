@@ -4,7 +4,7 @@ _Generated from `src/config/screens.ts` by `npm run docs:inventory`. Do not edit
 
 **Status legend.** Implemented = working UI against the development mock with the documented service contract. Partial = works but covers only part of the feature, or uses sample data. Planned = route exists and shows an honest "not built yet" page.
 
-**Totals:** 122 screens: 113 implemented, 9 partial, 0 planned.
+**Totals:** 126 screens: 117 implemented, 9 partial, 0 planned.
 
 The public marketing site (`/`, `/placeholder/*`, `/sign-in`, `/get-started`) lives outside this table; `/get-started` (registration/onboarding) is a placeholder.
 
@@ -106,6 +106,7 @@ Root: `/teacher`
 | `/teacher/lessons` | Lesson plans | Teacher | Implemented (mock data) | 8 |
 | `/teacher/messages` | Parent messages | Teacher | Implemented (mock data) | 12 |
 | `/teacher/achievements` | Achievements | Teacher | Implemented (mock data) | 13 |
+| `/teacher/meetings` | Parent meetings | Teacher | Implemented (mock data) | 12 |
 | `/teacher/records` | Registers | Teacher | Implemented (mock data) | 2, 4, 5, 6, 7, 10, 11, 13, 14, 15, 16, 21 |
 | `/teacher/records/:module` | Register | Teacher | Implemented (mock data) | 16 |
 | `/teacher/covers` | Cover lessons | Teacher | Implemented (mock data) | 8 |
@@ -136,6 +137,7 @@ Root: `/parent`
 | `/parent/profile` | Profile & preferences | Parent | Implemented (mock data) | 12 |
 | `/parent/messages` | Teacher messages | Parent | Implemented (mock data) | 12 |
 | `/parent/achievements` | Achievements | Parent | Implemented (mock data) | 13 |
+| `/parent/id-card` | Digital ID card | Parent | Implemented (mock data) | 4 |
 | `/parent/records` | Registers | Parent | Implemented (mock data) | 2, 4, 5, 6, 7, 10, 11, 13, 14, 15, 16, 21 |
 | `/parent/records/:module` | Register | Parent | Implemented (mock data) | 16 |
 | `/parent/answers` | Send homework | Parent | Implemented (mock data) | 12 |
@@ -157,6 +159,8 @@ Root: `/student`
 | `/student/attendance` | Attendance | Student | Implemented (mock data) | 6 |
 | `/student/notices` | Notices | Student | Implemented (mock data) | 12 |
 | `/student/calendar` | Calendar | Student | Implemented (mock data) | 2 |
+| `/student/id-card` | Digital ID card | Student | Implemented (mock data) | 4 |
+| `/student/print/:kind/:ref` | Print | Student | Implemented (mock data) | 5 |
 | `/student/materials` | Study material | Student | Implemented (mock data) | 8 |
 | `/student/achievements` | Achievements | Student | Implemented (mock data) | 4, 13 |
 | `/student/records` | Registers | Student | Implemented (mock data) | 2, 4, 5, 6, 7, 10, 11, 13, 14, 15, 16, 21 |

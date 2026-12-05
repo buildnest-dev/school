@@ -21,10 +21,12 @@ import { useSession } from "@/hooks/use-session";
 import type { CertificateType } from "@/types";
 import { LedgerTable } from "../school/operations";
 import { firstName, fmtDate, rupees } from "../shared/format";
+import { FamilyBillCard } from "./bill";
+import { ParentMeetingRequests } from "../shared/meetings";
 import { ChildPage, useActiveChild } from "./child";
 import { PayCard } from "./pay-card";
 import { ProofUpload } from "./proof-upload";
-import { PeriodBadge } from "../shared/period-badge";
+import { DayTable } from "../shared/day-table";
 
 const ICON = { homework: Pencil, fee: IndianRupee, notice: Bell, event: CalendarDays } as const;
 
@@ -222,9 +224,15 @@ function ResultsBody({ id, s }: { id: string; s: ReturnType<typeof useServices> 
 
 export function FamilyFees() {
   const s = useServices();
+  const role = useSession().user?.role;
   return (
     <ChildPage title="Fees" description="Fee ledger for">
-      {(id) => <FeesBody id={id} s={s} />}
+      {(id) => (
+        <>
+          {role === "parent" && env.dataSource === "api" ? <FamilyBillCard /> : null}
+          <FeesBody id={id} s={s} />
+        </>
+      )}
     </ChildPage>
   );
 }
@@ -266,22 +274,7 @@ function TimetableBody({ id, s }: { id: string; s: ReturnType<typeof useServices
   if (d.error) return <ErrorState message={d.error.message} onRetry={d.reload} />;
   if (!d.data) return <LoadingBlock />;
   return (
-    <ol className="grid max-w-2xl gap-3">
-      {d.data.map((p) => (
-        <li key={p.period}>
-          <Card className="flex items-center gap-4">
-            <PeriodBadge label={p.period} />
-            <span>
-              <span className="block text-lg font-semibold">{p.subject}</span>
-              <span className="text-muted text-sm">
-                {p.time} · {p.room}
-                {p.teacher ? ` · ${p.teacher}` : ""}
-              </span>
-            </span>
-          </Card>
-        </li>
-      ))}
-    </ol>
+    <DayTable rows={d.data} />
   );
 }
 
@@ -341,8 +334,9 @@ export function ParentPtm() {
     <>
       <PageHeader
         title="Meet a teacher"
-        description="Choose a free slot for the parent-teacher meeting."
+        description="Ask the principal or a teacher for a meeting, or choose a free slot."
       />
+      {env.dataSource === "api" ? <ParentMeetingRequests /> : null}
       {slots.error ? (
         <ErrorState message={slots.error.message} onRetry={slots.reload} />
       ) : !slots.data ? (

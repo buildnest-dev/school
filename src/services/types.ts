@@ -148,11 +148,12 @@ export interface Services {
     create(input: HomeworkInput): Promise<MutationResult>;
   };
   marks: {
-    getSheet(classId: string): Promise<MarksSheet | null>;
+    getSheet(classId: string, examId?: string): Promise<MarksSheet | null>;
     save(
       classId: string,
       marks: Record<string, number | null>,
       submit: boolean,
+      examId?: string,
     ): Promise<MutationResult>;
   };
   notices: { create(input: NoticeInput): Promise<MutationResult> };

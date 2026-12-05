@@ -261,7 +261,7 @@ export function PollsPage() {
     <>
       <PageHeader
         title="Polls and read receipts"
-        description="Vote, and confirm you have read school notices."
+        description="A poll is a quick question the school asks (for example “Picnic on Saturday or Sunday?”) that people answer by voting. Read receipts show who has confirmed they read an important notice."
       />
       <Tabs defaultValue="polls">
         <TabsList aria-label="Polls and read receipts">

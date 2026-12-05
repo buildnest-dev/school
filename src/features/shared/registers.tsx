@@ -19,7 +19,7 @@ import {
   type ModuleField,
 } from "@/config/modules";
 import { registerOn } from "@/config/features";
-import { AREA_ROOT, ROLE_AREA } from "@/config/screens";
+import { AREA_ROOT, ROLE_AREA, ROLE_LABEL } from "@/config/screens";
 import { todayIso } from "@/config/env";
 import { useSession } from "@/hooks/use-session";
 import { downloadCsv } from "./csv";
@@ -42,7 +42,10 @@ export function RegisterHub() {
   );
   return (
     <>
-      <PageHeader title="Registers" description="Records the school keeps, in one place." />
+      <PageHeader
+        title="Registers"
+        description="A register is a list the school keeps (visitors, repairs, discipline, clubs and so on) where each entry moves through a few stages. Open one to see who fills it."
+      />
       <Input
         aria-label="Search registers"
         placeholder="Search, for example visitor, repair, club"
@@ -74,6 +77,16 @@ export function RegisterHub() {
                         ) : null}
                       </span>
                       <span className="text-muted mt-1 block text-sm">{m.description}</span>
+                      <span className="text-muted mt-2 block text-xs">
+                        Filled by:{" "}
+                        <b className="text-ink">
+                          {[...new Set([...m.manage, ...(m.submit ?? [])])]
+                            .slice(0, 3)
+                            .map((r) => ROLE_LABEL[r])
+                            .join(", ")}
+                          {new Set([...m.manage, ...(m.submit ?? [])]).size > 3 ? " and more" : ""}
+                        </b>
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -347,6 +360,11 @@ function Register({ def, manage, submit }: { def: ModuleDef; manage: boolean; su
   return (
     <>
       <PageHeader title={def.title} description={def.description} />
+      <p className="text-muted mb-3 text-sm">
+        <b className="text-ink">Who fills it:</b>{" "}
+        {[...new Set([...def.manage, ...(def.submit ?? [])])].map((r) => ROLE_LABEL[r]).join(", ")}
+        {def.family ? ". Parents and students see the entries about their own child." : "."}
+      </p>
       <div className="no-print mb-4 flex flex-wrap items-center gap-2">
         {manage || submit ? <Button onClick={() => setOpen("new")}>Add new</Button> : null}
         <Input

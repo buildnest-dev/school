@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
 import { useAsync } from "@/hooks/use-async";
 import { apiRequest } from "@/lib/api/client";
 import { fmtDate } from "../shared/format";
+import { MeetingInbox } from "../shared/meetings";
 import { ApiAction, QuickAdd } from "../shared/quick-add";
 
 interface Slot {
@@ -39,6 +40,8 @@ export function PtmAdmin() {
           />
         }
       />
+      <MeetingInbox />
+      <h2 className="mb-3 text-xl">Meeting slots you offer</h2>
       {d.error ? (
         <ErrorState message={d.error.message} onRetry={d.reload} />
       ) : !d.data ? (

@@ -38,6 +38,7 @@ const BLANK = {
   discountReason: "",
   siblingDiscountPercent: "",
 };
+const CATEGORIES = ["General", "OBC", "SC", "ST", "EWS"];
 
 /**
  * Fee heads (the kinds of fee the school charges) and raising a fee for a whole class or section.
@@ -61,6 +62,8 @@ export function FeeStructure() {
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [summary, setSummary] = useState<Summary | null>(null);
   const [busy, setBusy] = useState(false);
+  const [cats, setCats] = useState<string[]>([]);
+  const [onlyTransport, setOnlyTransport] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -129,6 +132,8 @@ export function FeeStructure() {
           discountPercent: Number(form.discountPercent || 0),
           ...(form.discountReason.trim() ? { discountReason: form.discountReason.trim() } : {}),
           siblingDiscountPercent: Number(form.siblingDiscountPercent || 0),
+          categories: cats,
+          onlyTransport,
           preview,
         },
       });
@@ -140,6 +145,8 @@ export function FeeStructure() {
         });
         setSummary(null);
         setForm(BLANK);
+        setCats([]);
+        setOnlyTransport(false);
       }
     } catch (err) {
       setSummary(null);
@@ -299,6 +306,42 @@ export function FeeStructure() {
                     {(a) => <Input {...a} type="date" {...bind("dueOn")} />}
                   </Field>
                 </div>
+                <fieldset className="grid gap-2">
+                  <legend className="mb-1 text-sm font-semibold">
+                    Which students? <span className="text-muted font-normal">(leave blank for all)</span>
+                  </legend>
+                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                    {CATEGORIES.map((c) => (
+                      <label key={c} className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={cats.includes(c)}
+                          onChange={(e) => {
+                            setCats((l) => (e.target.checked ? [...l, c] : l.filter((x) => x !== c)));
+                            setSummary(null);
+                          }}
+                        />
+                        {c} category
+                      </label>
+                    ))}
+                  </div>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={onlyTransport}
+                      onChange={(e) => {
+                        setOnlyTransport(e.target.checked);
+                        setSummary(null);
+                      }}
+                    />
+                    Only students who use the school bus (for a transport fee)
+                  </label>
+                  <p className="text-muted text-xs">
+                    Different amount for each category or class? Raise the fee once for each, with its
+                    own amount. Exam, lab and transport fees are separate fees with their own titles, so
+                    a student pays only the ones that apply to them.
+                  </p>
+                </fieldset>
                 <div className="grid gap-4 sm:grid-cols-3">
                   <Field id="rf-disc" label="Concession %" error={errors.discountPercent?.[0]}>
                     {(a) => (
