@@ -475,6 +475,25 @@ export async function loadDemoExtras(tenantId: string, userId: string, userName:
     done.push(`certificate ${t}`);
   }
 
+  // Bus: put the demo child (Aarav Test) on the first route so the parent's bus page has a child,
+  // and the bus helper has children to mark.
+  const route = await prisma.transportRoute.findFirst({
+    where: w,
+    orderBy: { name: "asc" },
+    include: { stops: { orderBy: { sequence: "asc" } } },
+  });
+  const aarav = await prisma.student.findFirst({ where: { tenantId, name: "Aarav Test" } });
+  if (
+    route?.stops[0] &&
+    aarav &&
+    !(await prisma.studentTransport.count({ where: { studentId: aarav.id } }))
+  ) {
+    await prisma.studentTransport.create({
+      data: { tenantId, studentId: aarav.id, routeId: route.id, stopId: route.stops[0].id },
+    });
+    done.push("bus: Aarav Test on the route");
+  }
+
   await prisma.auditLog.create({
     data: { tenantId, userId, action: "demo.extras", entity: "tenant", entityId: tenantId },
   });

@@ -835,6 +835,7 @@ const DEMO_LOGINS: { email: string; name: string; role: string; staffName?: stri
     staffName: "Meena Kulkarni",
   },
   { email: "transport@demoschool.test", name: "Dinesh Patil", role: "transport" },
+  { email: "helper@demoschool.test", name: "Ganesh Yadav", role: "bus_helper" },
   { email: "owner@demoschool.test", name: "Mahesh Agarwal", role: "school_owner" },
   { email: "viceprincipal@demoschool.test", name: "Kavita Joshi", role: "vice_principal" },
   { email: "admissions@demoschool.test", name: "Sonal Mehra", role: "admission_officer" },
