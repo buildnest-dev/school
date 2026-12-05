@@ -62,6 +62,7 @@ import { EarlyWarning, ReportBuilder } from "./school/insights";
 import { MyPayslips, PayrollPage } from "./school/payroll";
 import { SeatingPage } from "./school/seating";
 import { Datesheet } from "./school/datesheet";
+import { EventsBoard } from "./school/events";
 import { LiveAttendanceOverview } from "./school/attendance-overview";
 import { StockPage } from "./school/stock";
 import { FamilyAnswers, FamilyQuizzes } from "./family/learning";
@@ -93,9 +94,13 @@ export const SCREEN_COMPONENTS: Record<string, C> = {
   "school-home": plain(SchoolHome),
   "school-approvals": plain(ApprovalInbox),
   "school-calendar": CalendarScreen,
-  ...(env.dataSource === "api" ? { "school-exams": plain(Datesheet) } : {}),
+  ...(env.dataSource === "api"
+    ? { "school-exams": plain(Datesheet), "school-events": plain(EventsBoard) }
+    : {}),
   "school-student-detail": StudentDetail,
-  "school-attendance": plain(env.dataSource === "api" ? LiveAttendanceOverview : AttendanceOverview),
+  "school-attendance": plain(
+    env.dataSource === "api" ? LiveAttendanceOverview : AttendanceOverview,
+  ),
   "school-results": plain(env.dataSource === "api" ? LiveResults : ResultsOverview),
   "school-fees": plain(FeesOverview),
   "school-fee-ledger": plain(FeeLedger),

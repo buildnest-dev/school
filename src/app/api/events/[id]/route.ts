@@ -19,3 +19,12 @@ export const PATCH = handle(async (req: Request, ctx: { params: Promise<{ id: st
   if (!r.count) throw new HttpError(404, "not_found", "Event not found.");
   return NextResponse.json({ ok: true, mode: "api", message: "Saved." });
 });
+
+export const DELETE = handle(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  assertSameOrigin(req);
+  const { tenantId } = await requireTenant([...ADMIN]);
+  const { id } = await ctx.params;
+  const r = await prisma.eventPlan.deleteMany({ where: { id, tenantId } });
+  if (!r.count) throw new HttpError(404, "not_found", "Event not found.");
+  return NextResponse.json({ ok: true, mode: "api", message: "Event removed." });
+});
