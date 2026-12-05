@@ -835,6 +835,11 @@ const DEMO_LOGINS: { email: string; name: string; role: string; staffName?: stri
     staffName: "Meena Kulkarni",
   },
   { email: "transport@demoschool.test", name: "Dinesh Patil", role: "transport" },
+  { email: "owner@demoschool.test", name: "Mahesh Agarwal", role: "school_owner" },
+  { email: "viceprincipal@demoschool.test", name: "Kavita Joshi", role: "vice_principal" },
+  { email: "admissions@demoschool.test", name: "Sonal Mehra", role: "admission_officer" },
+  { email: "hr@demoschool.test", name: "Farida Khan", role: "hr" },
+  { email: "reception@demoschool.test", name: "Pooja Bansal", role: "reception" },
 ];
 
 /**
@@ -849,16 +854,26 @@ export async function createDemoLogins(tenantId: string, password: string) {
   const passwordHash = await bcrypt.hash(password, 10);
   const staff = await prisma.staff.findMany({ where: { tenantId } });
   const aarav = await prisma.student.findFirst({
-    where: { tenantId, name: "Aarav Test", userId: null },
+    where: { tenantId, name: "Aarav Test" },
   });
   const all = [
     ...DEMO_LOGINS,
-    ...(aarav
+    ...(aarav && !aarav.userId
       ? [
           {
             email: "student@demoschool.test",
             name: "Aarav Test",
             role: "student",
+            staffName: undefined,
+          },
+        ]
+      : []),
+    ...(aarav
+      ? [
+          {
+            email: "parent@demoschool.test",
+            name: "Rakesh Test",
+            role: "parent",
             staffName: undefined,
           },
         ]
@@ -873,6 +888,20 @@ export async function createDemoLogins(tenantId: string, password: string) {
     if (person) await prisma.staff.update({ where: { id: person.id }, data: { userId: user.id } });
     if (l.role === "student" && aarav)
       await prisma.student.update({ where: { id: aarav.id }, data: { userId: user.id } });
+    if (l.role === "parent" && aarav) {
+      // The parent login belongs to Aarav's guardian, so Aarav (and any brother or sister) shows.
+      const g = aarav.guardianId
+        ? await prisma.guardian.findUnique({ where: { id: aarav.guardianId } })
+        : null;
+      if (g && !g.userId)
+        await prisma.guardian.update({ where: { id: g.id }, data: { userId: user.id } });
+      else if (!g) {
+        const made = await prisma.guardian.create({
+          data: { tenantId, name: l.name, relation: "father", userId: user.id },
+        });
+        await prisma.student.update({ where: { id: aarav.id }, data: { guardianId: made.id } });
+      }
+    }
     made.push(`${l.role}: ${l.email}`);
   }
   return { made };

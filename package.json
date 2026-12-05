@@ -17,7 +17,8 @@
     "build:vercel": "node scripts/vercel-build.mjs",
     "db:setup:prod": "tsx prisma/production-setup.ts",
     "db:push:pg": "node scripts/make-pg-schema.mjs && prisma db push --schema prisma/schema.postgres.prisma",
-    "db:seed:pg": "tsx prisma/seed.ts"
+    "db:seed:pg": "tsx prisma/seed.ts",
+    "demo:refresh": "tsx --env-file=.env.local scripts/demo-refresh.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
