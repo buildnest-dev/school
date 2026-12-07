@@ -2,6 +2,7 @@ import { MODULES, type ModuleField } from "@/config/modules";
 import { HttpError } from "./auth";
 import { isDemoSlug } from "./demo-data";
 import { prisma } from "./db";
+import { nextEmployeeNo } from "./staff";
 
 /**
  * Fills the gaps that the first sample-data loader leaves, so that every screen of every role has
@@ -519,6 +520,43 @@ export async function loadDemoExtras(tenantId: string, userId: string, userName:
       await prisma.guardian.update({ where: { id: pick.id }, data: { userId: demoParent.id } });
       done.push(`demo parent linked to ${pick.name} (${pick.students.length} children)`);
     }
+  }
+
+  // Every staff login of the demo school gets a matching record in the staff register, so the
+  // person shows in Staff, staff attendance and payroll like a real employee.
+  const STAFF_KIND: Record<string, [string, string]> = {
+    school_owner: ["other", "School owner"],
+    principal: ["principal", "Principal"],
+    vice_principal: ["vice_principal", "Vice principal"],
+    admission_officer: ["admission_officer", "Admission officer"],
+    hr: ["hr", "HR manager"],
+    reception: ["reception", "Receptionist"],
+    transport: ["admin", "Transport in-charge"],
+    bus_helper: ["helper", "Bus helper"],
+  };
+  const logins = await prisma.membership.findMany({
+    where: { tenantId, role: { in: Object.keys(STAFF_KIND) } },
+    include: { user: true },
+  });
+  for (const m of logins) {
+    if (!m.user.email.endsWith("@demoschool.test")) continue;
+    if (await prisma.staff.count({ where: { tenantId, userId: m.userId } })) continue;
+    const [role, designation] = STAFF_KIND[m.role]!;
+    const emailTaken = await prisma.staff.count({ where: { tenantId, email: m.user.email } });
+    await prisma.staff.create({
+      data: {
+        tenantId,
+        employeeNo: await nextEmployeeNo(tenantId),
+        name: m.user.name,
+        role,
+        designation,
+        email: emailTaken ? undefined : m.user.email,
+        joinedOn: new Date("2026-04-01"),
+        status: "active",
+        userId: m.userId,
+      },
+    });
+    done.push(`staff record: ${m.user.name} (${designation})`);
   }
 
   await prisma.auditLog.create({
