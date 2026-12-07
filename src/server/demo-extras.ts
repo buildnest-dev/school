@@ -494,6 +494,33 @@ export async function loadDemoExtras(tenantId: string, userId: string, userName:
     done.push("bus: Aarav Test on the route");
   }
 
+  // The demo parent login must have children to show. If Aarav Test's guardian already belongs to
+  // another login, give the demo parent a guardian with no login yet, preferring brothers and
+  // sisters who ride the bus, so fees, results and bus tracking all have something to show.
+  const demoParent = await prisma.user.findUnique({ where: { email: "parent@demoschool.test" } });
+  if (
+    demoParent &&
+    (await prisma.membership.count({ where: { userId: demoParent.id, tenantId } })) &&
+    !(await prisma.guardian.count({ where: { tenantId, userId: demoParent.id } }))
+  ) {
+    const free = await prisma.guardian.findMany({
+      where: { tenantId, userId: null },
+      include: {
+        students: {
+          where: { status: "active" },
+          select: { id: true, transport: { select: { id: true } } },
+        },
+      },
+    });
+    const score = (g: (typeof free)[number]) =>
+      g.students.length * 10 + g.students.filter((s) => s.transport).length;
+    const pick = free.filter((g) => g.students.length).sort((a, b) => score(b) - score(a))[0];
+    if (pick) {
+      await prisma.guardian.update({ where: { id: pick.id }, data: { userId: demoParent.id } });
+      done.push(`demo parent linked to ${pick.name} (${pick.students.length} children)`);
+    }
+  }
+
   await prisma.auditLog.create({
     data: { tenantId, userId, action: "demo.extras", entity: "tenant", entityId: tenantId },
   });
