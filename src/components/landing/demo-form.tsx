@@ -8,7 +8,7 @@ import { demoRequestSchema, ROLE_OPTIONS, type DemoRequest } from "@/lib/schemas
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "min-h-[46px] w-full rounded-sm border border-[#5d7b7e] bg-ink px-3 text-white transition-colors hover:border-on-dark focus-visible:border-accent-light focus-visible:outline-accent-light aria-[invalid=true]:border-[#ff9d9d]";
+  "min-h-[46px] w-full rounded-sm border border-white/25 bg-ink px-3 text-white transition-colors hover:border-white/60 focus-visible:border-accent-light focus-visible:outline-accent-light aria-[invalid=true]:border-[#ff9d9d]";
 
 /**
  * Demo request form. It checks the fields in the browser, then sends them to the public lead
@@ -89,9 +89,9 @@ export function DemoForm() {
       noValidate
       aria-labelledby="demo-form-title"
       onSubmit={handleSubmit(onSubmit)}
-      className="bg-ink-2 border-ink-line grid gap-4 rounded-[10px] border p-6 lg:p-8"
+      className="bg-ink-2 grid gap-4 rounded-2xl border border-white/15 p-6 lg:p-8"
     >
-      <h3 id="demo-form-title" className="text-[1.4rem] text-white">
+      <h3 id="demo-form-title" className="font-sans text-[1.4rem] font-bold text-white">
         Request a demo
       </h3>
       {field("name", "Your name", "text", "name")}
@@ -107,7 +107,12 @@ export function DemoForm() {
           ))}
         </select>
       </div>
-      <Button type="submit" variant="light" block disabled={isSubmitting}>
+      <Button
+        type="submit"
+        block
+        disabled={isSubmitting}
+        className="bg-accent-light text-ink rounded-xl font-bold hover:bg-[#b6e24f]"
+      >
         {isSubmitting ? "Sending…" : "Send request"}
       </Button>
       <p

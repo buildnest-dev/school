@@ -10,8 +10,8 @@ const COLUMNS = [
   {
     title: "Product",
     links: [
-      { label: "Platform", href: "/#concept" },
-      { label: "Features", href: "/#features" },
+      { label: "About", href: "/#about" },
+      { label: "Modules", href: "/#features" },
       { label: "Product tour", href: "/#showcase" },
       { label: "Book a Demo", href: "/#demo" },
     ],
@@ -19,10 +19,10 @@ const COLUMNS = [
   {
     title: "Solutions",
     links: [
-      { label: "By role", href: "/#roles" },
-      { label: "Academic year", href: "/#academic-year" },
-      { label: "Multi-campus groups", href: "/#campuses" },
-      { label: "Trust & control", href: "/#trust" },
+      { label: "Owners & management", href: "/#role-owners" },
+      { label: "Principals & admins", href: "/#role-admins" },
+      { label: "Teachers", href: "/#role-teachers" },
+      { label: "Parents & students", href: "/#role-parents" },
     ],
   },
 ] as const;
@@ -31,7 +31,7 @@ const RESOURCE_SLUGS: InfoSlug[] = ["guides", "faq", "help", "contact"];
 
 export function SiteFooter() {
   return (
-    <footer className="on-dark text-on-dark bg-sidebar pt-18 text-[0.92rem]">
+    <footer className="text-on-dark bg-[#2a140c] pt-16 text-[0.92rem]">
       <Container className="grid gap-8 pb-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div className="sm:col-span-2 lg:col-span-1">
           <BrandLogo onDark />
@@ -76,7 +76,7 @@ export function SiteFooter() {
           </ul>
         </nav>
       </Container>
-      <Container className="border-ink-line flex flex-wrap justify-between gap-4 border-t py-6 text-sm">
+      <Container className="flex flex-wrap justify-between gap-4 border-t border-white/10 py-6 text-sm">
         <p>
           © {new Date().getFullYear()} {BRAND}. All rights reserved.
         </p>

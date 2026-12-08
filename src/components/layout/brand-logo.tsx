@@ -4,7 +4,15 @@ import { BRAND } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /** The ZAQSA School logo. `onDark` uses the version with white letters. */
-export function BrandLogo({ onDark = false, className }: { onDark?: boolean; className?: string }) {
+export function BrandLogo({
+  onDark = false,
+  className,
+  imgClassName,
+}: {
+  onDark?: boolean;
+  className?: string;
+  imgClassName?: string;
+}) {
   return (
     <Link
       href="/"
@@ -17,7 +25,7 @@ export function BrandLogo({ onDark = false, className }: { onDark?: boolean; cla
         width={600}
         height={198}
         priority
-        className="h-14 w-auto sm:h-16"
+        className={cn("h-14 w-auto sm:h-16", imgClassName)}
       />
     </Link>
   );

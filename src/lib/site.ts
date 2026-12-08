@@ -2,10 +2,12 @@
 export const BRAND = "ZAQSA School";
 
 export const NAV_LINKS = [
-  { label: "Platform", href: "/#concept" },
-  { label: "Solutions", href: "/#roles" },
-  { label: "Features", href: "/#features" },
-  { label: "Resources", href: "/#resources" },
+  { label: "Home", href: "/" },
+  { label: "About", href: "/#about" },
+  { label: "Modules", href: "/#features" },
+  { label: "Who it's for", href: "/#roles" },
+  { label: "Product tour", href: "/#showcase" },
+  { label: "Help", href: "/info/help" },
 ] as const;
 
 /** The plain information pages linked from the footer. Their text is in lib/data/info-pages.ts. */

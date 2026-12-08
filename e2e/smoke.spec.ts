@@ -5,16 +5,7 @@ test("home page renders the hero and key sections without console errors", async
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("One platform.");
-  for (const id of [
-    "concept",
-    "features",
-    "showcase",
-    "roles",
-    "academic-year",
-    "campuses",
-    "trust",
-    "demo",
-  ]) {
+  for (const id of ["about", "features", "roles", "showcase", "demo"]) {
     await expect(page.locator(`#${id}`)).toBeAttached();
   }
   expect(errors).toEqual([]);

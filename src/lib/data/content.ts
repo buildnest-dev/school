@@ -76,6 +76,16 @@ export const LIST_CAPABILITIES: Capability[] = [
   },
 ];
 
+/** Every module, lead ones first, for the public home page. */
+export const CAPABILITIES: Capability[] = [...LEAD_CAPABILITIES, ...LIST_CAPABILITIES];
+/** Page anchor for a module card, e.g. "feature-fees-financial-administration". */
+export const featureId = (title: string) =>
+  "feature-" +
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
 export const FLOW_STEPS = [
   {
     n: "01",
