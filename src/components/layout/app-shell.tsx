@@ -173,10 +173,12 @@ function MobileMenu({
   groups,
   pathname,
   onNavigate,
+  large = true,
 }: {
   groups: [string, ScreenDef[]][];
   pathname: string;
-  onNavigate: () => void;
+  onNavigate?: () => void;
+  large?: boolean;
 }) {
   const [q, setQ] = useState("");
   const term = q.trim().toLowerCase();
@@ -209,7 +211,12 @@ function MobileMenu({
       </label>
       {term ? (
         hits.length ? (
-          <NavList groups={[["Results", hits]]} pathname={pathname} onNavigate={onNavigate} large />
+          <NavList
+            groups={[["Results", hits]]}
+            pathname={pathname}
+            onNavigate={onNavigate}
+            large={large}
+          />
         ) : (
           <p className="px-3 text-sm text-white/70">Nothing matches “{q}”.</p>
         )
@@ -232,7 +239,12 @@ function MobileMenu({
                 </span>
               </summary>
               <div className="px-1 pb-2">
-                <NavList groups={[["", items]]} pathname={pathname} onNavigate={onNavigate} large />
+                <NavList
+                  groups={[["", items]]}
+                  pathname={pathname}
+                  onNavigate={onNavigate}
+                  large={large}
+                />
               </div>
             </details>
           ))}
@@ -341,7 +353,7 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
           {AREA_LABEL[area]}
         </p>
         <nav aria-label="Main" className="pb-6">
-          <NavList groups={nav.groups} pathname={pathname} large={comfortable} />
+          <MobileMenu groups={nav.groups} pathname={pathname} large={comfortable} />
         </nav>
         {userCard}
       </aside>
