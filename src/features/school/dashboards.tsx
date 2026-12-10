@@ -25,9 +25,10 @@ import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
 import { useAsync } from "@/hooks/use-async";
 import { useServices } from "@/hooks/use-services";
 import { useSession } from "@/hooks/use-session";
-import { todayIso } from "@/config/env";
+import { env, todayIso } from "@/config/env";
 import { linkOn } from "@/config/features";
 import { firstName, fmtDate, todayLabel } from "../shared/format";
+import { OwnerDashboard } from "./owner-dashboard";
 
 const QUICK_ICON: Record<string, LucideIcon> = {
   "/school/approvals": ClipboardCheck,
@@ -95,6 +96,13 @@ const QUICK: Record<string, { href: string; label: string }[]> = {
 };
 
 export function SchoolHome() {
+  const { user } = useSession();
+  // The owner has a whole-school home of their own (live system only).
+  if (user?.role === "school_owner" && env.dataSource === "api") return <OwnerDashboard />;
+  return <StaffHome />;
+}
+
+function StaffHome() {
   const s = useServices();
   const { user } = useSession();
   const role = user?.role ?? "principal";

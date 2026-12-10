@@ -27,6 +27,9 @@ import {
   StudentDetail,
 } from "./school/operations";
 import { env } from "@/config/env";
+import { BulkUpload } from "./school/bulk-upload";
+import { StudentRecord } from "./school/student-record";
+import { MeritCertificates } from "./school/merit-certificates";
 import { AdmissionForm } from "./school/admission-form";
 import { NewAdmissions } from "./school/new-admissions";
 import { FeeStructure } from "./school/fee-structure";
@@ -115,6 +118,11 @@ export const SCREEN_COMPONENTS: Record<string, C> = {
     : {}),
   "school-student-detail": StudentDetail,
   "school-admission-new": plain(AdmissionForm),
+  "school-merit-certificates": plain(MeritCertificates),
+  "school-student-record": plain(StudentRecord),
+  "school-bulk-upload": plain(BulkUpload),
+  "teacher-student-record": plain(StudentRecord),
+  "teacher-certificates": plain(MeritCertificates),
   "school-new-admissions": plain(NewAdmissions),
   "teacher-new-students": plain(NewAdmissions),
   "school-attendance": plain(

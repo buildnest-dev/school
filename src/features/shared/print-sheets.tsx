@@ -53,6 +53,15 @@ interface Slip {
   earnings: { label: string; rupees: number }[];
   deductions: { label: string; rupees: number }[];
   net: number;
+  attendance?: {
+    workingDays: number;
+    present: number;
+    leave: number;
+    absent: number;
+    halfDays: number;
+    late: number;
+    unpaidDays: number;
+  } | null;
 }
 interface BillLine {
   id: string;
@@ -607,6 +616,17 @@ function PayslipSheet({ id }: { id: string }) {
           <p className="text-sm">
             Employee: <b>{s.name}</b> · {s.employeeNo}
           </p>
+          {s.attendance ? (
+            <p className="text-sm">
+              Attendance: <b>{s.attendance.present}</b> days present of{" "}
+              <b>{s.attendance.workingDays}</b> working days
+              {s.attendance.leave ? ` · ${s.attendance.leave} leave` : ""}
+              {s.attendance.absent ? ` · ${s.attendance.absent} absent` : ""}
+              {s.attendance.halfDays ? ` · ${s.attendance.halfDays} half day` : ""}
+              {s.attendance.late ? ` · ${s.attendance.late} late` : ""}
+              {s.attendance.unpaidDays ? ` · ${s.attendance.unpaidDays} unpaid day(s)` : ""}
+            </p>
+          ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
             {(
               [

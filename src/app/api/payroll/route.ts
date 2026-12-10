@@ -5,6 +5,7 @@ import { prisma } from "@/server/db";
 import { todayIST } from "@/server/homework";
 import { assertSameOrigin, handle } from "@/server/http";
 import { Lines, linesOf, netOf, PAY_ROLES } from "@/server/payroll";
+import { attendanceSummaries, withAbsenceDeduction } from "@/server/payroll-auto";
 
 const Month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM");
 
@@ -16,6 +17,11 @@ export const GET = handle(async (req: Request) => {
     prisma.salaryStructure.findMany({ where: { tenantId } }),
     prisma.payslip.findMany({ where: { tenantId, month } }),
   ]);
+  const att = await attendanceSummaries(
+    tenantId,
+    month,
+    staff.map((s) => s.id),
+  );
   return NextResponse.json({
     month,
     rows: staff.map((s) => {
@@ -30,6 +36,10 @@ export const GET = handle(async (req: Request) => {
         earnings,
         deductions,
         net: netOf(earnings, deductions),
+        attendance: att.get(s.id) ?? null,
+        autoNet: att.get(s.id)
+          ? netOf(earnings, withAbsenceDeduction(earnings, deductions, att.get(s.id)!))
+          : netOf(earnings, deductions),
         slip: slip
           ? {
               id: slip.id,
@@ -82,39 +92,64 @@ export const PUT = handle(async (req: Request) => {
   return NextResponse.json({ ok: true, message: "Salary saved." });
 });
 
-/** Makes the month's payslips for everyone with a salary who has none yet. */
+/**
+ * Makes the month's payslips from each person's salary and their attendance: days not paid are
+ * worked out and deducted automatically. With `refresh`, unpaid drafts are worked out again (for
+ * example after attendance was corrected); paid payslips are never touched.
+ */
 export const POST = handle(async (req: Request) => {
   assertSameOrigin(req);
   const { tenantId, user } = await requireTenant([...PAY_ROLES]);
-  const { month } = z.object({ month: Month }).parse(await req.json());
+  const { month, refresh } = z
+    .object({ month: Month, refresh: z.boolean().default(false) })
+    .parse(await req.json());
   if (month > todayIST().slice(0, 7))
     throw new HttpError(422, "future", "Payslips cannot be made for a future month.");
   const [structures, slips, staff] = await Promise.all([
     prisma.salaryStructure.findMany({ where: { tenantId } }),
-    prisma.payslip.findMany({ where: { tenantId, month }, select: { staffId: true } }),
+    prisma.payslip.findMany({
+      where: { tenantId, month },
+      select: { staffId: true, status: true },
+    }),
     prisma.staff.findMany({ where: { tenantId, status: "active" }, select: { id: true } }),
   ]);
-  const done = new Set(slips.map((s) => s.staffId));
+  const state = new Map(slips.map((s) => [s.staffId, s.status]));
   const active = new Set(staff.map((s) => s.id));
-  const todo = structures.filter((s) => active.has(s.staffId) && !done.has(s.staffId));
+  const todo = structures.filter(
+    (s) =>
+      active.has(s.staffId) &&
+      (!state.has(s.staffId) || (refresh && state.get(s.staffId) === "draft")),
+  );
+  const att = await attendanceSummaries(
+    tenantId,
+    month,
+    todo.map((s) => s.staffId),
+  );
+  const build = (s: (typeof todo)[number]) => {
+    const earnings = linesOf(s.earnings);
+    const a = att.get(s.staffId)!;
+    const deductions = withAbsenceDeduction(earnings, linesOf(s.deductions), a);
+    return {
+      earnings: s.earnings,
+      deductions: JSON.stringify(deductions),
+      netPaise: Math.max(0, netOf(earnings, deductions)) * 100,
+      attendance: JSON.stringify(a),
+    };
+  };
   await prisma.$transaction([
     ...todo.map((s) =>
-      prisma.payslip.create({
-        data: {
-          tenantId,
-          staffId: s.staffId,
-          month,
-          earnings: s.earnings,
-          deductions: s.deductions,
-          netPaise: netOf(linesOf(s.earnings), linesOf(s.deductions)) * 100,
-        },
-      }),
+      state.has(s.staffId)
+        ? prisma.payslip.update({
+            where: { staffId_month: { staffId: s.staffId, month } },
+            data: build(s),
+          })
+        : prisma.payslip.create({ data: { tenantId, staffId: s.staffId, month, ...build(s) } }),
     ),
     prisma.auditLog.create({
       data: {
         tenantId,
         userId: user.id,
-        action: "payroll.generate",
+        action: refresh ? "payroll.refresh" : "payroll.generate",
         entity: "month",
         entityId: month,
       },
@@ -123,6 +158,6 @@ export const POST = handle(async (req: Request) => {
   return NextResponse.json({
     ok: true,
     count: todo.length,
-    message: `${todo.length} payslip(s) made.`,
+    message: `${todo.length} payslip(s) made from attendance.`,
   });
 });

@@ -24,6 +24,17 @@ interface PayRow {
   earnings: PayLine[];
   deductions: PayLine[];
   net: number;
+  autoNet?: number;
+  attendance?: {
+    workingDays: number;
+    present: number;
+    leave: number;
+    absent: number;
+    halfDays: number;
+    late: number;
+    unmarked: number;
+    unpaidDays: number;
+  } | null;
   slip: { id: string; status: "draft" | "paid"; net: number } | null;
 }
 interface Payroll {
@@ -128,7 +139,22 @@ function PayrollBody({ month }: { month: string }) {
             )
           }
         >
-          Make payslips
+          Make payslips from attendance
+        </Button>
+        <Button
+          variant="light"
+          disabled={d.busy}
+          onClick={() =>
+            d.send(
+              "POST",
+              "/payroll",
+              { month, refresh: true },
+              (p) => p,
+              "Drafts worked out again",
+            )
+          }
+        >
+          Recalculate drafts
         </Button>
         <Button
           variant="ghost"
@@ -152,8 +178,22 @@ function PayrollBody({ month }: { month: string }) {
                 <p className="text-ink font-semibold">{r.name}</p>
                 <p className="text-muted text-sm">
                   {r.earnings.length ? `Usual net pay ${rupees(r.net)}` : "Salary not set"}
-                  {r.slip ? ` · this month ${rupees(r.slip.net)}` : ""}
+                  {r.slip
+                    ? ` · this month ${rupees(r.slip.net)}`
+                    : r.earnings.length && r.autoNet !== undefined && r.autoNet !== r.net
+                      ? ` · after attendance ${rupees(r.autoNet)}`
+                      : ""}
                 </p>
+                {r.attendance ? (
+                  <p className="text-muted text-xs">
+                    {r.attendance.present} present of {r.attendance.workingDays} working days
+                    {r.attendance.leave ? ` · ${r.attendance.leave} leave` : ""}
+                    {r.attendance.absent ? ` · ${r.attendance.absent} absent` : ""}
+                    {r.attendance.halfDays ? ` · ${r.attendance.halfDays} half` : ""}
+                    {r.attendance.late ? ` · ${r.attendance.late} late` : ""}
+                    {r.attendance.unmarked ? ` · ${r.attendance.unmarked} not marked yet` : ""}
+                  </p>
+                ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant="ghost" size="sm" onClick={() => setEditing(r)}>
@@ -248,7 +288,7 @@ export function PayrollPage() {
     <>
       <PageHeader
         title="Payroll"
-        description="Monthly salary and payslips. Amounts are entered by the school; no tax is worked out."
+        description="Salary and payslips are worked out from staff attendance: unpaid days are deducted automatically. No tax is worked out."
         actions={
           <Input
             type="month"

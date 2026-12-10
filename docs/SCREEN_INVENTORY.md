@@ -4,7 +4,7 @@ _Generated from `src/config/screens.ts` by `npm run docs:inventory`. Do not edit
 
 **Status legend.** Implemented = working UI against the development mock with the documented service contract. Partial = works but covers only part of the feature, or uses sample data. Planned = route exists and shows an honest "not built yet" page.
 
-**Totals:** 134 screens: 125 implemented, 9 partial, 0 planned.
+**Totals:** 139 screens: 130 implemented, 9 partial, 0 planned.
 
 The public marketing site (`/`, `/placeholder/*`, `/sign-in`, `/get-started`) lives outside this table; `/get-started` (registration/onboarding) is a placeholder.
 
@@ -60,6 +60,9 @@ Root: `/school`
 | `/school/fees/payment-details` | Payment details | School owner, Principal, Accountant | Implemented (mock data) | 10 |
 | `/school/fees/refunds` | Refunds | School owner, Principal, Accountant | Implemented (mock data) | 10 |
 | `/school/certificates` | Certificate requests | School owner, Principal | Implemented (mock data) | 5 |
+| `/school/student-record` | Student achievements | School owner, Principal, Vice principal | Implemented (mock data) | 13 |
+| `/school/bulk-upload` | Bring your data | School owner, Principal, Vice principal, Admission officer, HR manager, Accountant | Implemented (mock data) | 2 |
+| `/school/certificates/merit` | Merit certificates | School owner, Principal, Vice principal | Implemented (mock data) | 5, 13 |
 | `/school/certificates/new` | Generate certificate | School owner, Principal | Implemented (mock data) | 5 |
 | `/school/certificates/register` | Issue register | School owner, Principal | Implemented (mock data) | 5 |
 | `/school/certificates/verify` | Verify a certificate | School owner, Principal | Implemented (mock data) | 5 |
@@ -80,7 +83,7 @@ Root: `/school`
 | `/school/cover` | Cover lessons | School owner, Principal, Vice principal | Implemented (mock data) | 8 |
 | `/school/student-files` | Student documents | School owner, Principal, Vice principal, Admission officer | Implemented (mock data) | 3 |
 | `/school/stock` | Stock | School owner, Principal, Accountant, Librarian | Implemented (mock data) | 10 |
-| `/school/payroll` | Payroll | School owner, Accountant | Implemented (mock data) | 6 |
+| `/school/payroll` | Payroll | School owner, Accountant, HR manager | Implemented (mock data) | 6 |
 | `/school/payslips` | My payslips | School owner, Principal, Vice principal, Admission officer, HR manager, Reception, Accountant, Librarian, Transport coordinator, Bus helper | Implemented (mock data) | 6 |
 | `/school/seating` | Exam seating | School owner, Principal, Vice principal | Implemented (mock data) | 9 |
 | `/school/report-builder` | Report builder | School owner, Principal, Vice principal, Admission officer, HR manager, Accountant | Implemented (mock data) | 17 |
@@ -111,6 +114,8 @@ Root: `/teacher`
 | `/teacher/materials` | Study material | Teacher | Implemented (mock data) | 8 |
 | `/teacher/lessons` | Lesson plans | Teacher | Implemented (mock data) | 8 |
 | `/teacher/messages` | Parent messages | Teacher | Implemented (mock data) | 12 |
+| `/teacher/student-record` | Student achievements | Teacher | Implemented (mock data) | 13 |
+| `/teacher/certificates` | Give certificates | Teacher | Implemented (mock data) | 5, 13 |
 | `/teacher/achievements` | Achievements | Teacher | Implemented (mock data) | 13 |
 | `/teacher/meetings` | Parent meetings | Teacher | Implemented (mock data) | 12 |
 | `/teacher/records` | Registers | Teacher | Implemented (mock data) | 2, 4, 5, 6, 7, 10, 11, 13, 14, 15, 16, 21 |

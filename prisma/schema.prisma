@@ -1457,6 +1457,7 @@ model Payslip {
   earnings   String
   deductions String
   netPaise   Int
+  attendance String? // JSON summary of the month's attendance the pay was worked out from
   status     String    @default("draft") // draft | paid
   paidOn     DateTime?
   createdAt  DateTime  @default(now())

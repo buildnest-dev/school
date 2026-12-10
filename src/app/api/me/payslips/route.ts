@@ -24,6 +24,7 @@ export const GET = handle(async () => {
       earnings: linesOf(s.earnings),
       deductions: linesOf(s.deductions),
       net: s.netPaise / 100,
+      attendance: s.attendance ? JSON.parse(s.attendance) : null,
     })),
   );
 });

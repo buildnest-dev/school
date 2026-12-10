@@ -5,7 +5,7 @@ import { certInclude, CERT_TYPES, certView } from "@/server/certificates";
 import { prisma } from "@/server/db";
 import { assertSameOrigin, handle } from "@/server/http";
 
-const ROLES = ["school_owner", "principal", "parent"] as const;
+const ROLES = ["school_owner", "principal", "vice_principal", "parent"] as const;
 
 /** Principal/owner: every request and certificate (?status=, ?type=, ?studentId=). Parent: their own children's only. */
 export const GET = handle(async (req: Request) => {

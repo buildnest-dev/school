@@ -67,7 +67,10 @@ async function demoSchool() {
 
   const hash = await bcrypt.hash(DEV_PASSWORD, 10);
   const people: [string, string, string][] = [
+    ["owner@demo.test", "Ravi Mehta", "school_owner"],
     ["principal@demo.test", "Anita Sharma", "principal"],
+    ["vp@demo.test", "Karan Malhotra", "vice_principal"],
+    ["hr@demo.test", "Nisha Rao", "hr"],
     ["teacher@demo.test", "Priya Nair", "teacher"],
     ["accountant@demo.test", "Vikram Singh", "accountant"],
     ["librarian@demo.test", "Meena Kulkarni", "librarian"],

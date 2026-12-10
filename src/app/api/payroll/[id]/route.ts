@@ -21,6 +21,7 @@ export const GET = handle(async (_req: Request, ctx: Ctx) => {
     earnings: linesOf(slip.earnings),
     deductions: linesOf(slip.deductions),
     net: slip.netPaise / 100,
+    attendance: slip.attendance ? JSON.parse(slip.attendance) : null,
   });
 });
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** Pay is private: only the owner and the accountant handle it. */
-export const PAY_ROLES = ["school_owner", "accountant"] as const;
+/** Pay is private: only the owner, the accountant and HR handle it. */
+export const PAY_ROLES = ["school_owner", "accountant", "hr"] as const;
 
 export const Lines = z
   .array(

@@ -3,7 +3,7 @@
 import { AppBanner } from "@/components/app/app-banner";
 import { NotificationBell } from "@/components/app/notification-bell";
 import * as Dialog from "@radix-ui/react-dialog";
-import { FlaskConical, LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, FlaskConical, LogOut, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -118,11 +118,13 @@ function NavList({
     <div className="grid gap-5">
       {groups.map(([group, items]) => (
         <div key={group}>
-          <p className="text-on-dark/70 mb-2 flex items-center gap-2 px-3 text-[0.68rem] font-bold tracking-[0.12em] uppercase">
-            <span aria-hidden="true" className="bg-gold size-1.5 rounded-full" />
-            {group}
-            <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
-          </p>
+          {group ? (
+            <p className="text-on-dark/70 mb-2 flex items-center gap-2 px-3 text-[0.68rem] font-bold tracking-[0.12em] uppercase">
+              <span aria-hidden="true" className="bg-gold size-1.5 rounded-full" />
+              {group}
+              <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
+            </p>
+          ) : null}
           <ul className="grid gap-0.5">
             {items.map((s) => {
               const Icon = NAV_ICONS[s.nav?.icon ?? "layout"] ?? NAV_ICONS.layout!;
@@ -163,6 +165,83 @@ function NavList({
   );
 }
 
+/**
+ * The phone menu: a search box on top, and groups that fold shut so a long list of pages never has
+ * to be scrolled through. The group you are in stays open.
+ */
+function MobileMenu({
+  groups,
+  pathname,
+  onNavigate,
+}: {
+  groups: [string, ScreenDef[]][];
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  const [q, setQ] = useState("");
+  const term = q.trim().toLowerCase();
+  // Overview (the dashboard) first, then the rest in their usual order.
+  const ordered = [...groups].sort(
+    (a, b) =>
+      Number(b[0] === "Overview" || b[0] === "Main") -
+      Number(a[0] === "Overview" || a[0] === "Main"),
+  );
+  const hits = term
+    ? groups.flatMap(([, items]) =>
+        items.filter((s) => `${s.title} ${s.description}`.toLowerCase().includes(term)),
+      )
+    : [];
+  return (
+    <div className="grid gap-3">
+      <label className="relative block">
+        <span className="sr-only">Find a page</span>
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/60"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Find a page"
+          className="min-h-12 w-full rounded-full border border-white/20 bg-white/10 pr-4 pl-10 text-base text-white placeholder:text-white/60 focus:border-white/50 focus:outline-none"
+        />
+      </label>
+      {term ? (
+        hits.length ? (
+          <NavList groups={[["Results", hits]]} pathname={pathname} onNavigate={onNavigate} large />
+        ) : (
+          <p className="px-3 text-sm text-white/70">Nothing matches “{q}”.</p>
+        )
+      ) : (
+        <div className="grid gap-2">
+          {ordered.map(([group, items]) => (
+            <details
+              key={group}
+              open={items.some((s) => isActive(pathname, s))}
+              className="group/g rounded-2xl bg-white/[0.05]"
+            >
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-bold tracking-wide text-white [&::-webkit-details-marker]:hidden">
+                <span>{group}</span>
+                <span className="flex items-center gap-2 text-xs font-medium text-white/60">
+                  {items.length}
+                  <ChevronDown
+                    className="size-4 transition-transform group-open/g:rotate-180"
+                    aria-hidden="true"
+                  />
+                </span>
+              </summary>
+              <div className="px-1 pb-2">
+                <NavList groups={[["", items]]} pathname={pathname} onNavigate={onNavigate} large />
+              </div>
+            </details>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Application shell: sidebar (desktop), drawer + bottom bar (mobile), breadcrumbs and a dev-data banner. */
 export function AppShell({ area, children }: { area: Area; children: ReactNode }) {
   const { user, signOut } = useSession();
@@ -185,7 +264,28 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
   if (!user) return null;
 
   const comfortable = area === "teacher" || area === "parent" || area === "student";
-  const bottom = nav.items.filter((s) => s.nav?.group === nav.groups[0]?.[0]).slice(0, 5);
+  const SCHOOL_TABS: [string, string][] = [
+    ["school-home", "Home"],
+    ["school-approvals", "Approvals"],
+    ["school-attendance", "Attendance"],
+    ["school-students", "Students"],
+  ];
+  const schoolTabs =
+    area === "school"
+      ? SCHOOL_TABS.flatMap(([id, label]) => {
+          const hit = nav.items.find((s) => s.id === id);
+          return hit ? [{ s: hit, label }] : [];
+        })
+      : [];
+  const bottom =
+    area === "school"
+      ? schoolTabs.length >= 2
+        ? schoolTabs.map((t) => t.s)
+        : []
+      : nav.items.filter((s) => s.nav?.group === nav.groups[0]?.[0]).slice(0, 5);
+  const tabLabel = (s: ScreenDef) =>
+    schoolTabs.find((t) => t.s.id === s.id)?.label ?? s.nav?.short ?? s.title.split(" ")[0];
+  const withBar = bottom.length > 0;
 
   const userCard = (
     <div className="border-ink-line sticky bottom-0 z-10 -mx-4 mt-auto -mb-5 border-t bg-[#2a140c]/95 px-4 pt-4 pb-5 backdrop-blur">
@@ -283,11 +383,10 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
                     </Dialog.Close>
                   </div>
                   <nav aria-label="Main">
-                    <NavList
+                    <MobileMenu
                       groups={nav.groups}
                       pathname={pathname}
                       onNavigate={() => setOpen(false)}
-                      large
                     />
                   </nav>
                   {userCard}
@@ -313,14 +412,18 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
 
         <main
           id="app-main"
-          className={cn("px-4 py-6 lg:px-8 lg:py-8", comfortable && "pb-28 text-[1.02rem] lg:pb-8")}
+          className={cn(
+            "px-4 py-6 lg:px-8 lg:py-8",
+            withBar && "pb-28 lg:pb-8",
+            comfortable && "text-[1.02rem]",
+          )}
         >
           <AppBanner />
           {children}
         </main>
       </div>
 
-      {comfortable && bottom.length > 0 ? (
+      {withBar ? (
         <nav
           aria-label="Quick navigation"
           className="border-line bg-paper fixed inset-x-0 bottom-0 z-40 grid border-t lg:hidden"
@@ -340,7 +443,7 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
                 )}
               >
                 <Icon className="size-5" aria-hidden="true" />
-                <span className="max-w-full truncate">{s.nav?.short ?? s.title.split(" ")[0]}</span>
+                <span className="max-w-full truncate">{tabLabel(s)}</span>
               </Link>
             );
           })}
