@@ -281,6 +281,7 @@ model Student {
   userId        String? // login of the student, when they have one
   importBatchId String? // set when the student came from a bulk import (allows undo)
   needsBus      Boolean           @default(false) // asked for the school bus at admission
+  profile       String? // the admission file copied at admission, as JSON (family, address, medical, transport)
   tenant        Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   section       Section?          @relation(fields: [sectionId], references: [id])
   guardian      Guardian?         @relation(fields: [guardianId], references: [id])
@@ -549,6 +550,7 @@ model Admission {
   stage         String    @default("new")
   notes         String?
   studentId     String?   @unique // set once enrolled
+  details       String? // the full registration/admission/transport form, as JSON (server/admission-form.ts)
   createdAt     DateTime  @default(now())
   tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 

@@ -264,25 +264,30 @@ export const TABLES: Record<string, TableConfig> = {
     resource: "enquiries",
     actions: (_role, reload) =>
       env.dataSource === "api" ? (
-        <QuickAdd
-          label="Add enquiry"
-          title="Add an admission enquiry"
-          endpoint="/admissions/enquiries"
-          onCreated={reload}
-          fields={[
-            { key: "studentName", label: "Child's name" },
-            { key: "guardianName", label: "Parent's name" },
-            { key: "guardianPhone", label: "Phone (10 digits)" },
-            { key: "guardianEmail", label: "Email", required: false },
-            {
-              key: "source",
-              label: "How they reached you",
-              type: "select",
-              options: opts("walk-in", "phone", "website", "referral", "other"),
-            },
-            { key: "notes", label: "Notes", type: "textarea", required: false },
-          ]}
-        />
+        <div className="flex flex-wrap gap-2">
+          <Button asChild>
+            <Link href="/school/admissions/new">New admission</Link>
+          </Button>
+          <QuickAdd
+            label="Quick enquiry"
+            title="Add an admission enquiry"
+            endpoint="/admissions/enquiries"
+            onCreated={reload}
+            fields={[
+              { key: "studentName", label: "Child's name" },
+              { key: "guardianName", label: "Parent's name" },
+              { key: "guardianPhone", label: "Phone (10 digits)" },
+              { key: "guardianEmail", label: "Email", required: false },
+              {
+                key: "source",
+                label: "How they reached you",
+                type: "select",
+                options: opts("walk-in", "phone", "website", "referral", "other"),
+              },
+              { key: "notes", label: "Notes", type: "textarea", required: false },
+            ]}
+          />
+        </div>
       ) : null,
     searchPlaceholder: "Search enquiries",
     detailActions: (row, done, role) =>

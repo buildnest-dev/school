@@ -51,8 +51,14 @@ export const POST = handle(async (req: Request) => {
     const c = await prisma.classLevel.findFirst({ where: { id: b.applyingForId, tenantId } });
     if (!c) throw new HttpError(422, "bad_class", "Unknown class.");
   }
+  const { details, ...rest } = b;
   const a = await prisma.admission.create({
-    data: { ...b, dob: b.dob ? new Date(b.dob) : null, tenantId },
+    data: {
+      ...rest,
+      dob: b.dob ? new Date(b.dob) : null,
+      details: details ? JSON.stringify(details) : null,
+      tenantId,
+    },
   });
   await prisma.auditLog.create({
     data: {

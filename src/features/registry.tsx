@@ -27,6 +27,8 @@ import {
   StudentDetail,
 } from "./school/operations";
 import { env } from "@/config/env";
+import { AdmissionForm } from "./school/admission-form";
+import { NewAdmissions } from "./school/new-admissions";
 import { FeeStructure } from "./school/fee-structure";
 import { OpeningBalances } from "./school/opening-balances";
 import { PaymentDetails } from "./school/payment-details";
@@ -112,6 +114,9 @@ export const SCREEN_COMPONENTS: Record<string, C> = {
       }
     : {}),
   "school-student-detail": StudentDetail,
+  "school-admission-new": plain(AdmissionForm),
+  "school-new-admissions": plain(NewAdmissions),
+  "teacher-new-students": plain(NewAdmissions),
   "school-attendance": plain(
     env.dataSource === "api" ? LiveAttendanceOverview : AttendanceOverview,
   ),

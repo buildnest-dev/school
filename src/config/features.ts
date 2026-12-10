@@ -28,10 +28,16 @@ const MAIN: Feature[] = [
     includes: [
       "Walk-in, phone and website enquiries",
       "Stages: new, documents, review, decision",
+      "Full registration, admission and transport form",
       "Admit into a class, with a bus choice",
       "Alerts to the office, class teacher and desks",
     ],
-    screens: ["school-admissions"],
+    screens: [
+      "school-admissions",
+      "school-admission-new",
+      "school-new-admissions",
+      "teacher-new-students",
+    ],
     api: [under("/admissions")],
   },
   {

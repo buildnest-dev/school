@@ -4,7 +4,7 @@ _Generated from `src/config/screens.ts` by `npm run docs:inventory`. Do not edit
 
 **Status legend.** Implemented = working UI against the development mock with the documented service contract. Partial = works but covers only part of the feature, or uses sample data. Planned = route exists and shows an honest "not built yet" page.
 
-**Totals:** 131 screens: 122 implemented, 9 partial, 0 planned.
+**Totals:** 134 screens: 125 implemented, 9 partial, 0 planned.
 
 The public marketing site (`/`, `/placeholder/*`, `/sign-in`, `/get-started`) lives outside this table; `/get-started` (registration/onboarding) is a placeholder.
 
@@ -40,6 +40,8 @@ Root: `/school`
 | `/school/students` | Students | School owner, Principal, Vice principal, Admission officer | Implemented (mock data) | 4 |
 | `/school/students/:id` | Student profile | School owner, Principal, Vice principal, Admission officer | Implemented (mock data) | 4 |
 | `/school/admissions` | Admissions | School owner, Principal, Vice principal, Admission officer, Reception | Implemented (mock data) | 4 |
+| `/school/admissions/new` | New admission | School owner, Principal, Vice principal, Admission officer, Reception | Implemented (mock data) | 4 |
+| `/school/new-admissions` | New admissions | School owner, Principal, Vice principal, Admission officer, Accountant, Librarian, Transport coordinator | Implemented (mock data) | 4 |
 | `/school/staff` | Staff | School owner, Principal, HR manager | Implemented (mock data) | 11 |
 | `/school/leave` | Staff leave | School owner, Principal, HR manager | Implemented (mock data) | 11, 7 |
 | `/school/campuses` | Campuses | School owner, Principal | Implemented (mock data) | 1 |
@@ -93,6 +95,7 @@ Root: `/teacher`
 
 | Route | Screen | Roles | Status | Catalogue § |
 |---|---|---|---|---|
+| `/teacher/new-students` | New students | Teacher | Implemented (mock data) | 4 |
 | `/teacher` | Home | Teacher | Implemented (mock data) | 7 |
 | `/teacher/today` | Today’s timetable | Teacher | Implemented (mock data) | 7 |
 | `/teacher/attendance` | Mark Attendance | Teacher | Implemented (mock data) | 6 |

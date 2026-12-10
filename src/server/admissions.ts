@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AdmissionDetails } from "./admission-form";
 import { dob, personName, phone } from "./validators";
 import type { Admission, ClassLevel } from "../generated/prisma/client";
 
@@ -39,4 +40,9 @@ export const EnquiryBody = z.object({
   guardianEmail: z.string().trim().email().optional(),
   source: z.enum(["walk-in", "website", "referral", "phone", "other"]).default("walk-in"),
   notes: z.string().trim().max(1000).optional(),
+  /** The full registration / admission / transport form. */
+  details: AdmissionDetails.optional(),
 });
+
+/** Editing a file that is still open: any part of the enquiry may change. */
+export const EnquiryEdit = EnquiryBody.partial();

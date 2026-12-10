@@ -1,13 +1,17 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { announceAdmission, informedText } from "@/server/admission-alerts";
+import { readDetails } from "@/server/admission-form";
 import { HttpError, requireTenant } from "@/server/auth";
 import { prisma } from "@/server/db";
 import { assertSameOrigin, handle } from "@/server/http";
 import { sectionOr404 } from "@/server/lib";
 import { assertRoomForStudents, nextAdmissionNo } from "@/server/students";
 
-const Body = z.object({ sectionId: z.string().min(1), needsBus: z.boolean().default(false) });
+/** needsBus is optional: when left out, the bus choice written on the form is used. */
+const BLOOD = new Set(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]);
+
+const Body = z.object({ sectionId: z.string().min(1), needsBus: z.boolean().optional() });
 
 /**
  * Enrols an enquiry that has reached "decision": creates the guardian and student, links them,
@@ -22,7 +26,7 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
     "admission_officer",
   ]);
   const { id } = await ctx.params;
-  const { sectionId, needsBus } = Body.parse(await req.json());
+  const { sectionId, needsBus: busChoice } = Body.parse(await req.json());
   await sectionOr404(tenantId, sectionId);
 
   await assertRoomForStudents(tenantId);
@@ -40,15 +44,30 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
       throw new HttpError(409, "not_ready", "Move the enquiry to the decision stage first.");
     }
     const a = await tx.admission.findFirstOrThrow({ where: { id, tenantId } });
+    const d = readDetails(a.details);
+    const needsBus = busChoice ?? d.transport?.required ?? false;
+    // The parent named first on the form becomes the guardian record the fee ledger and parent
+    // login use; the other parent stays in the admission file.
+    const relation =
+      d.father?.name === a.guardianName
+        ? "father"
+        : d.mother?.name === a.guardianName
+          ? "mother"
+          : "guardian";
     const g = await tx.guardian.create({
       data: {
         tenantId,
         name: a.guardianName,
-        relation: "guardian",
+        relation,
         phone: a.guardianPhone,
         email: a.guardianEmail,
       },
     });
+    const addr = d.address ?? {};
+    const address = [addr.permanent, addr.village, addr.district, addr.state, addr.pin]
+      .filter(Boolean)
+      .join(", ");
+    const bloodGroup = BLOOD.has(d.student?.bloodGroup ?? "") ? d.student?.bloodGroup : null;
     const s = await tx.student.create({
       data: {
         tenantId,
@@ -59,6 +78,15 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
         sectionId,
         needsBus,
         guardianId: g.id,
+        bloodGroup,
+        category: d.student?.category ?? null,
+        motherTongue: d.student?.motherTongue ?? null,
+        religion: d.student?.religion ?? null,
+        aadhaarLast4: d.student?.aadhaarLast4 || null,
+        penNumber: d.student?.penNumber || null,
+        apaarId: d.student?.apaarId || null,
+        address: address || null,
+        profile: a.details,
       },
     });
     await tx.admission.update({ where: { id }, data: { studentId: s.id } });

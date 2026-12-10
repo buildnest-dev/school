@@ -11,7 +11,7 @@ import { assertSameOrigin, handle, throttle } from "@/server/http";
  * per-IP throttle, a honeypot field, and the same validation as the staff form. It only ever
  * creates an enquiry in the "new" stage for an active school; it reads nothing back.
  */
-const Body = EnquiryBody.omit({ source: true, notes: true }).extend({
+const Body = EnquiryBody.omit({ source: true, notes: true, details: true }).extend({
   /** Honeypot: real people leave this empty. */
   website: z.string().max(0).optional(),
 });

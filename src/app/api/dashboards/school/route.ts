@@ -149,14 +149,18 @@ export const GET = handle(async () => {
   }
 
   if (role === "admission_officer" || role === "reception") {
-    const [fresh, open, students] = await Promise.all([
+    const [fresh, docs, review, ready, students] = await Promise.all([
       prisma.admission.count({ where: { tenantId, stage: "new" } }),
-      prisma.admission.count({ where: { tenantId, stage: { notIn: ["enrolled", "declined"] } } }),
+      prisma.admission.count({ where: { tenantId, stage: "documents" } }),
+      prisma.admission.count({ where: { tenantId, stage: "review" } }),
+      prisma.admission.count({ where: { tenantId, stage: "decision" } }),
       prisma.student.count({ where: { tenantId, status: "active" } }),
     ]);
     stats.push(
-      { label: "New enquiries", value: String(fresh), hint: "Not looked at yet" },
-      { label: "Open enquiries", value: String(open), hint: "Not yet enrolled or declined" },
+      { label: "New", value: String(fresh), hint: "Not looked at yet" },
+      { label: "Collecting documents", value: String(docs) },
+      { label: "In review", value: String(review) },
+      { label: "Ready to admit", value: String(ready), hint: "Decision stage" },
       { label: "Students", value: String(students), hint: "Enrolled now" },
     );
   }

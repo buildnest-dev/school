@@ -61,9 +61,10 @@ const QUICK: Record<string, { href: string; label: string }[]> = {
     { href: "/school/students", label: "Students" },
   ],
   admission_officer: [
+    { href: "/school/admissions/new", label: "New admission" },
     { href: "/school/admissions", label: "Admissions" },
+    { href: "/school/new-admissions", label: "New admissions" },
     { href: "/school/students", label: "Students" },
-    { href: "/school/calendar", label: "Calendar" },
   ],
   hr: [
     { href: "/school/staff", label: "Staff" },
@@ -71,6 +72,7 @@ const QUICK: Record<string, { href: string; label: string }[]> = {
     { href: "/school/calendar", label: "Calendar" },
   ],
   reception: [
+    { href: "/school/admissions/new", label: "New admission" },
     { href: "/school/admissions", label: "Admissions" },
     { href: "/school/notices", label: "Notices" },
     { href: "/school/calendar", label: "Calendar" },

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
@@ -40,6 +41,15 @@ export function EnquiryActions({
   const next = NEXT[stage];
   return (
     <div className="mt-4 grid gap-4">
+      <p className="text-sm">
+        <Link
+          href={`/school/admissions/new?edit=${id}`}
+          className="text-accent-ink font-semibold underline"
+        >
+          Open the full admission form
+        </Link>{" "}
+        to fill or correct student, parent, address, medical, documents and bus details.
+      </p>
       {stage === "decision" ? <AdmitForm id={id} done={done} /> : null}
       <div className="flex flex-wrap gap-2">
         {next ? (
@@ -73,10 +83,19 @@ function AdmitForm({ id, done }: { id: string; done: () => void }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    apiRequest<ClassRow[]>("/classes")
-      .then(setClasses)
-      .catch(() => setClasses([]));
-  }, []);
+    // Open with what the form already says: the class applied for and the bus choice.
+    Promise.all([
+      apiRequest<ClassRow[]>("/classes").catch(() => [] as ClassRow[]),
+      apiRequest<{ applyingForId?: string; details?: { transport?: { required?: boolean } } }>(
+        `/admissions/enquiries/${id}`,
+      ).catch(() => null),
+    ]).then(([cls, enquiry]) => {
+      setClasses(cls);
+      const first = cls.find((c) => c.id === enquiry?.applyingForId)?.sections[0];
+      if (first) setSection(first.id);
+      if (enquiry?.details?.transport?.required) setBus(true);
+    });
+  }, [id]);
 
   const admit = async () => {
     setBusy(true);
