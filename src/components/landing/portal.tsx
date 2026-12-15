@@ -4,7 +4,8 @@ import { DemoForm } from "@/components/landing/demo-form";
 import { Icon } from "@/components/ui/icon";
 import { CAPABILITIES, featureId, ROLES } from "@/lib/data/content";
 import { infoHref, ROUTES } from "@/lib/site";
-import { FeatureTrio, FoldHero, HowStarts, PlannerScene } from "./fold-home";
+import { HowStarts } from "./fold-home";
+import { HomeTemplate } from "./home-template";
 import { ViewsPanel } from "./portal-client";
 
 const wrap = "mx-auto w-full max-w-[1200px] px-6";
@@ -194,15 +195,16 @@ function Demo() {
 
 export function SchoolPortalHome() {
   return (
-    <div className="bg-paper">
-      <FoldHero />
-      <FeatureTrio />
-      <PlannerScene />
-      <Modules />
-      <Roles />
-      <Showcase />
-      <HowStarts />
-      <Demo />
-    </div>
+    <HomeTemplate
+      after={
+        <div className="bg-paper">
+          <Modules />
+          <Roles />
+          <Showcase />
+          <HowStarts />
+          <Demo />
+        </div>
+      }
+    />
   );
 }
