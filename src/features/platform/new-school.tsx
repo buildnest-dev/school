@@ -29,6 +29,10 @@ const empty = () => ({
   slug: "",
   ownerName: "",
   ownerEmail: "",
+  principalName: "",
+  principalEmail: "",
+  startsOn: "",
+  planDays: "",
   phone: "",
   board: "CBSE",
   yearLabel: currentYearLabel(),
@@ -47,6 +51,14 @@ export function NewSchool({ onCreated }: { onCreated: () => void }) {
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
 
+  const lastDay =
+    form.startsOn && Number(form.planDays) > 0
+      ? new Date(
+          Date.parse(`${form.startsOn}T00:00:00Z`) + (Number(form.planDays) - 1) * 86_400_000,
+        )
+          .toISOString()
+          .slice(0, 10)
+      : "";
   const set = (k: keyof ReturnType<typeof empty>, v: string) =>
     setForm((f) => ({
       ...f,
@@ -70,6 +82,15 @@ export function NewSchool({ onCreated }: { onCreated: () => void }) {
           slug: form.slug,
           ownerName: form.ownerName,
           ownerEmail: form.ownerEmail,
+          ...(form.principalName.trim()
+            ? {
+                principalName: form.principalName.trim(),
+                principalEmail: form.principalEmail.trim(),
+              }
+            : {}),
+          ...(form.startsOn && Number(form.planDays) > 0
+            ? { startsOn: form.startsOn, planDays: Number(form.planDays) }
+            : {}),
           ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
           boardCodes: [form.board],
           yearLabel: form.yearLabel,
@@ -78,7 +99,7 @@ export function NewSchool({ onCreated }: { onCreated: () => void }) {
       });
       toast({
         title: "School created",
-        description: `An e-mail with a password link was sent to ${form.ownerEmail}.`,
+        description: `Private password links were sent to ${form.ownerEmail}${form.principalEmail.trim() ? ` and ${form.principalEmail.trim()}` : ""}.`,
       });
       setOpen(false);
       setForm(empty());
@@ -103,7 +124,7 @@ export function NewSchool({ onCreated }: { onCreated: () => void }) {
         open={open}
         onOpenChange={(o) => !busy && setOpen(o)}
         title="New school"
-        description="Creates the school's workspace and e-mails its owner a link to set a password."
+        description="Creates the school's workspace and e-mails the owner (and the principal) a private link to set a password."
       >
         <form onSubmit={submit} className="grid gap-4" noValidate>
           <Field id="ns-name" label="School name" required error={errors.name?.[0]}>
@@ -134,6 +155,34 @@ export function NewSchool({ onCreated }: { onCreated: () => void }) {
           <Field id="ns-email" label="Owner's e-mail" required error={errors.ownerEmail?.[0]}>
             {(a) => <Input {...a} type="email" autoComplete="off" {...bind("ownerEmail")} />}
           </Field>
+          <Field
+            id="ns-pname"
+            label="Principal's name"
+            hint="Optional. The principal gets a separate private invite."
+            error={errors.principalName?.[0]}
+          >
+            {(a) => <Input {...a} autoComplete="off" {...bind("principalName")} />}
+          </Field>
+          <Field id="ns-pemail" label="Principal's e-mail" error={errors.principalEmail?.[0]}>
+            {(a) => <Input {...a} type="email" autoComplete="off" {...bind("principalEmail")} />}
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="ns-start" label="Plan starts on" error={errors.startsOn?.[0]}>
+              {(a) => <Input {...a} type="date" {...bind("startsOn")} />}
+            </Field>
+            <Field
+              id="ns-days"
+              label="Number of days"
+              hint={
+                lastDay
+                  ? `Last active day: ${lastDay}. Access pauses the next day.`
+                  : "Leave empty for a 30-day trial."
+              }
+              error={errors.planDays?.[0]}
+            >
+              {(a) => <Input {...a} inputMode="numeric" {...bind("planDays")} />}
+            </Field>
+          </div>
           <Field id="ns-phone" label="Phone" error={errors.phone?.[0]}>
             {(a) => <Input {...a} inputMode="tel" autoComplete="off" {...bind("phone")} />}
           </Field>

@@ -509,6 +509,17 @@ export const SCREENS: readonly ScreenDef[] = [
     features: ["13"],
   }),
   screen({
+    id: "school-add-people",
+    area: "school",
+    path: "people",
+    title: "Add people",
+    description: "Add staff and students from a file, then send personal invitations.",
+    roles: [...SCHOOL_ADMIN, "hr"],
+    nav: { group: "People", icon: "users", order: 8 },
+    status: "implemented",
+    features: ["2"],
+  }),
+  screen({
     id: "school-bulk-upload",
     area: "school",
     path: "bulk-upload",

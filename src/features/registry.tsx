@@ -27,6 +27,7 @@ import {
   StudentDetail,
 } from "./school/operations";
 import { env } from "@/config/env";
+import { AddPeople } from "./school/add-people";
 import { BulkUpload } from "./school/bulk-upload";
 import { StudentRecord } from "./school/student-record";
 import { MeritCertificates } from "./school/merit-certificates";
@@ -120,6 +121,7 @@ export const SCREEN_COMPONENTS: Record<string, C> = {
   "school-admission-new": plain(AdmissionForm),
   "school-merit-certificates": plain(MeritCertificates),
   "school-student-record": plain(StudentRecord),
+  "school-add-people": plain(AddPeople),
   "school-bulk-upload": plain(BulkUpload),
   "teacher-student-record": plain(StudentRecord),
   "teacher-certificates": plain(MeritCertificates),

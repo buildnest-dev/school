@@ -322,8 +322,8 @@ const MAIN: Feature[] = [
       "Students from an Excel/CSV sheet with a check and undo",
       "Bulk upload of Excel, Word, PDF and pictures",
     ],
-    screens: ["school-bulk-upload"],
-    api: [under("/onboarding/files")],
+    screens: ["school-bulk-upload", "school-add-people"],
+    api: [under("/onboarding/files"), under("/people")],
   },
   {
     key: "documents",

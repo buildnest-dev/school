@@ -151,8 +151,15 @@ export async function getAuth(): Promise<Auth | null> {
   if (!hostAllows(host, { platform: false, role, slug: m.tenant.slug })) return null;
   // A suspended school's staff are signed out at once; families can still read their records.
   if (m.tenant.status === "suspended" && role !== "parent" && role !== "student") return null;
+  // Owners and principals must use the authenticator app once the school's server has this switched
+  // on (REQUIRE_PRIVILEGED_MFA=1); until they set it up they can only open the setup screen.
+  const mfaSetupRequired =
+    process.env.REQUIRE_PRIVILEGED_MFA === "1" &&
+    (role === "school_owner" || role === "principal") &&
+    !s.user.totpEnabled;
   return {
     sessionId: s.id,
+    ...(mfaSetupRequired ? { mfaSetupRequired: true } : {}),
     tenant: {
       status: m.tenant.status,
       subscription: effectiveSubscription(m.tenant),
@@ -206,18 +213,22 @@ export async function requireTenant(roles?: Role[]) {
       "feature_off",
       "This feature is not switched on for your school. Please ask ZAQSA.",
     );
-  // Changes are blocked while a school is suspended or its subscription has lapsed; reading stays open.
-  if (isWrite() && a.tenant) {
-    if (a.tenant.status === "suspended")
-      throw new HttpError(403, "school_suspended", "This school's account is suspended.");
+  if (a.tenant) {
     const family = a.user.role === "parent" || a.user.role === "student";
+    // A school whose plan has ended is paused for its staff, even in tabs that were already open.
+    // Only the records export and the plan status stay open, so the school can take its data.
     // Families keep working (for example paying fees) even when the school's own plan has lapsed.
-    if (!family && isReadOnly(a.tenant.subscription as Parameters<typeof isReadOnly>[0]))
-      throw new HttpError(
-        403,
-        "read_only",
-        "This school's subscription has lapsed. Records can be viewed and exported, but not changed.",
-      );
+    if (!family && isReadOnly(a.tenant.subscription as Parameters<typeof isReadOnly>[0])) {
+      const path = currentPath();
+      if (!path.startsWith("/school/export") && !path.startsWith("/school/status"))
+        throw new HttpError(
+          402,
+          "plan_paused",
+          "This school's plan has ended, so access is paused. Ask ZAQSA to renew it. You can still export your records.",
+        );
+    }
+    if (isWrite() && a.tenant.status === "suspended")
+      throw new HttpError(403, "school_suspended", "This school's account is suspended.");
   }
   return { ...a, tenantId: a.user.tenantId };
 }

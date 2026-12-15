@@ -14,6 +14,9 @@ const Body = z.object({
   slug: slugField,
   ownerName: personName,
   ownerEmail: z.string().trim().toLowerCase().email(),
+  /** The principal gets their own invite, with a separate e-mail from the owner's. */
+  principalName: personName.optional(),
+  principalEmail: z.string().trim().toLowerCase().email().optional(),
   phone: phone.optional(),
   email: z.string().trim().toLowerCase().email().optional(),
   address: z.string().trim().max(300).optional(),
@@ -24,6 +27,12 @@ const Body = z.object({
   plan: z.enum(PLANS).default("trial"),
   planPeriod: z.enum(["monthly", "yearly"]).default("monthly"),
   trialDays: z.number().int().min(0).max(90).default(30),
+  /** First day of the plan (YYYY-MM-DD) and how many days it runs. The last active day is start + days - 1. */
+  startsOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  planDays: z.number().int().min(1).max(3660).optional(),
 });
 
 /** GET /api/platform/schools: every school with its status and subscription. */
@@ -77,6 +86,16 @@ export const POST = handle(async (req: Request) => {
   return idempotent(req, "platform", "school.create", raw, async () => {
     if (await prisma.tenant.findUnique({ where: { slug: b.slug } }))
       throw new HttpError(409, "slug_taken", "That school address name is already used.");
+    if ((b.principalName && !b.principalEmail) || (!b.principalName && b.principalEmail))
+      throw new HttpError(422, "principal", "Give the principal's name and e-mail, or neither.");
+    if (b.principalEmail && b.principalEmail === b.ownerEmail)
+      throw new HttpError(422, "same_email", "The owner and the principal need separate e-mails.");
+    if (b.principalEmail) {
+      const p = await prisma.user.findUnique({ where: { email: b.principalEmail } });
+      if (p?.isPlatformAdmin) throw new HttpError(422, "team_email", TEAM_EMAIL_MESSAGE);
+    }
+    if (b.startsOn && Number.isNaN(Date.parse(b.startsOn)))
+      throw new HttpError(422, "bad_date", "That start date does not exist.");
     const owner = await prisma.user.findUnique({ where: { email: b.ownerEmail } });
     if (owner?.isPlatformAdmin) throw new HttpError(422, "team_email", TEAM_EMAIL_MESSAGE);
     const boards = await prisma.board.findMany({ where: { code: { in: b.boardCodes } } });
@@ -97,7 +116,13 @@ export const POST = handle(async (req: Request) => {
           plan: b.plan,
           planPeriod: b.planPeriod,
           subscription: "trial",
-          periodEnd: new Date(Date.now() + b.trialDays * 86_400_000),
+          // A plan with a start date runs for exactly planDays and ends at the end of its last day; no
+          // grace days, so access pauses the next morning.
+          periodEnd:
+            b.startsOn && b.planDays
+              ? new Date(Date.parse(`${b.startsOn}T23:59:59Z`) + (b.planDays - 1) * 86_400_000)
+              : new Date(Date.now() + b.trialDays * 86_400_000),
+          graceDays: b.startsOn && b.planDays ? 0 : 7,
           phone: b.phone,
           email: b.email,
           address: b.address,
@@ -136,6 +161,13 @@ export const POST = handle(async (req: Request) => {
       // The owner signs in at the school's own address, not on the team site this request came from.
       origin: `https://${hostsFor(tenant.slug).school}`,
     });
+    if (b.principalName && b.principalEmail)
+      await createLogin(tenant.id, tenant.name, {
+        email: b.principalEmail,
+        name: b.principalName,
+        role: "principal",
+        origin: `https://${hostsFor(tenant.slug).school}`,
+      });
     const domains = await addSchoolDomains(tenant.slug);
     return {
       status: 201,

@@ -17,7 +17,7 @@ export function effectiveSubscription(
   if (t.subscription === "cancelled") return "cancelled";
   const stored = t.subscription === "active" ? "active" : "trial";
   if (!t.periodEnd || now <= t.periodEnd) return stored;
-  const overdueDays = Math.floor((now.getTime() - t.periodEnd.getTime()) / DAY);
+  const overdueDays = Math.ceil((now.getTime() - t.periodEnd.getTime()) / DAY);
   return overdueDays <= t.graceDays ? "past_due" : "restricted";
 }
 

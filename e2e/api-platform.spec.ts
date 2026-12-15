@@ -261,9 +261,10 @@ test("a lapsed subscription makes the school read-only but never locks families 
   const st = await (await owner.get("/api/school/status")).json();
   expect(st.subscription).toBe("restricted");
   const blocked = await head("Sports");
-  expect(blocked.status()).toBe(403);
-  expect((await blocked.json()).code).toBe("read_only");
-  expect((await owner.get("/api/fees/heads")).status()).toBe(200);
+  expect(blocked.status()).toBe(402);
+  expect((await blocked.json()).code).toBe("plan_paused");
+  // A plan that has ended pauses staff access (even in open tabs); only the export stays open.
+  expect((await owner.get("/api/fees/heads")).status()).toBe(402);
   const exp = await (await owner.get("/api/school/export")).json();
   expect(exp.format).toBe("zaqsa-export-v1");
   expect(exp.students.map((s: { name: string }) => s.name)).toContain("Ira Deshmukh");

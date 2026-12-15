@@ -13,6 +13,76 @@ import { cn } from "@/lib/utils";
 import { firstName, rupees, todayLabel } from "../shared/format";
 import { useData } from "../shared/use-data";
 
+interface Setup {
+  subscription: string;
+  periodEnd: string | null;
+  checklist: { key: string; label: string; ok: boolean; detail: string }[];
+}
+const SETUP_LINK: Record<string, string> = {
+  owner: "/school/settings",
+  boards: "/school/settings",
+  year: "/school/settings",
+  classes: "/school/curriculum",
+  staff: "/school/people",
+  students: "/school/people",
+  fees: "/school/fees/structure",
+  bank: "/school/fees/payment-details",
+};
+
+/** "School setup 2 of 3": the next unfinished step, until everything is done. */
+function SetupCard() {
+  const d = useData<Setup>("/school/status", {
+    subscription: "trial",
+    periodEnd: null,
+    checklist: [],
+  });
+  const list = d.data?.checklist ?? [];
+  const done = list.filter((c) => c.ok).length;
+  const next = list.find((c) => !c.ok);
+  const paused = d.data && ["restricted", "cancelled"].includes(d.data.subscription);
+  if (!d.data || (!list.length && !paused)) return null;
+  if (!next && !paused && !d.data.periodEnd) return null;
+  return (
+    <Card className="mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          {next ? (
+            <>
+              <p className="text-muted text-xs font-bold tracking-wide uppercase">
+                School setup · {done} of {list.length} done
+              </p>
+              <p className="text-ink text-lg font-bold">Next up: {next.label}</p>
+              <p className="text-muted text-sm">{next.detail}</p>
+            </>
+          ) : (
+            <>
+              <p className="text-muted text-xs font-bold tracking-wide uppercase">School setup</p>
+              <p className="text-ink text-lg font-bold">Everything is set up</p>
+            </>
+          )}
+          {d.data.periodEnd ? (
+            <p className="text-muted mt-1 text-sm">
+              {paused
+                ? `Your plan ended on ${d.data.periodEnd}. Ask ZAQSA to renew it.`
+                : `Plan runs until ${d.data.periodEnd}.`}
+            </p>
+          ) : null}
+        </div>
+        {next ? (
+          <Button asChild size="sm">
+            <Link href={SETUP_LINK[next.key] ?? "/school/settings"}>Continue</Link>
+          </Button>
+        ) : null}
+      </div>
+      {list.length ? (
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/5" aria-hidden="true">
+          <div className="bg-accent h-full" style={{ width: `${(done / list.length) * 100}%` }} />
+        </div>
+      ) : null}
+    </Card>
+  );
+}
+
 interface Owner {
   date: string;
   students: {
@@ -172,6 +242,7 @@ export function OwnerDashboard() {
           </Button>
         ))}
       />
+      <SetupCard />
       <StatGrid
         stats={[
           {

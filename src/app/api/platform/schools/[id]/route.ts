@@ -49,6 +49,9 @@ const Patch = z
     planPeriod: z.enum(["monthly", "yearly"]),
     subscription: z.enum(["trial", "active", "cancelled"]),
     periodEnd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    /** Or set the plan by its first day and length: the last active day is startsOn + planDays - 1. */
+    startsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    planDays: z.number().int().min(1).max(3660),
     graceDays: z.number().int().min(0).max(60),
     maxStudents: z.number().int().min(1).max(100000).nullable(),
     suspended: z.boolean(),
@@ -60,7 +63,20 @@ export const PATCH = handle(async (req: Request, ctx: Ctx) => {
   assertSameOrigin(req);
   const { user } = await requirePlatform(["customer_success", "finance"]);
   const t = await load((await ctx.params).id);
-  const { suspended, periodEnd, ...rest } = Patch.parse(await req.json());
+  const parsed = Patch.parse(await req.json());
+  const { suspended, startsOn, planDays, ...rest } = parsed;
+  if ((startsOn && !planDays) || (!startsOn && planDays))
+    throw new HttpError(422, "plan", "Give both the start date and the number of days.");
+  if (startsOn && Number.isNaN(Date.parse(startsOn)))
+    throw new HttpError(422, "bad_date", "That date does not exist.");
+  const periodEnd =
+    startsOn && planDays
+      ? new Date(Date.parse(`${startsOn}T00:00:00Z`) + (planDays - 1) * 86_400_000)
+          .toISOString()
+          .slice(0, 10)
+      : rest.periodEnd;
+  delete rest.periodEnd;
+  const noGrace = startsOn && planDays && rest.graceDays === undefined ? { graceDays: 0 } : {};
   if (periodEnd && Number.isNaN(Date.parse(periodEnd)))
     throw new HttpError(422, "bad_date", "That date does not exist.");
 
@@ -80,6 +96,7 @@ export const PATCH = handle(async (req: Request, ctx: Ctx) => {
       where: { id: t.id },
       data: {
         ...rest,
+        ...noGrace,
         status,
         ...(periodEnd ? { periodEnd: new Date(`${periodEnd}T23:59:59Z`) } : {}),
       },

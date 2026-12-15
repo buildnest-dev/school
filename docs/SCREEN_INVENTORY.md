@@ -4,7 +4,7 @@ _Generated from `src/config/screens.ts` by `npm run docs:inventory`. Do not edit
 
 **Status legend.** Implemented = working UI against the development mock with the documented service contract. Partial = works but covers only part of the feature, or uses sample data. Planned = route exists and shows an honest "not built yet" page.
 
-**Totals:** 139 screens: 130 implemented, 9 partial, 0 planned.
+**Totals:** 140 screens: 131 implemented, 9 partial, 0 planned.
 
 The public marketing site (`/`, `/placeholder/*`, `/sign-in`, `/get-started`) lives outside this table; `/get-started` (registration/onboarding) is a placeholder.
 
@@ -61,6 +61,7 @@ Root: `/school`
 | `/school/fees/refunds` | Refunds | School owner, Principal, Accountant | Implemented (mock data) | 10 |
 | `/school/certificates` | Certificate requests | School owner, Principal | Implemented (mock data) | 5 |
 | `/school/student-record` | Student achievements | School owner, Principal, Vice principal | Implemented (mock data) | 13 |
+| `/school/people` | Add people | School owner, Principal, HR manager | Implemented (mock data) | 2 |
 | `/school/bulk-upload` | Bring your data | School owner, Principal, Vice principal, Admission officer, HR manager, Accountant | Implemented (mock data) | 2 |
 | `/school/certificates/merit` | Merit certificates | School owner, Principal, Vice principal | Implemented (mock data) | 5, 13 |
 | `/school/certificates/new` | Generate certificate | School owner, Principal | Implemented (mock data) | 5 |
