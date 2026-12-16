@@ -64,6 +64,11 @@ test("a school is added once with a dated plan and two separate invites", async 
   expect(await linkFor(body().ownerEmail)).not.toBe("");
   expect(await linkFor(body().principalEmail)).not.toBe("");
   expect(await linkFor(body().ownerEmail)).not.toBe(await linkFor(body().principalEmail));
+  // The owner's e-mail names both of the school's addresses; the parents one waits for go-live.
+  const mail = await (await anon.get(`/api/dev/outbox?to=${encodeURIComponent(body().ownerEmail)}`)).json();
+  expect(mail.items[0].body).toContain(`${body().slug}.school.`);
+  expect(mail.items[0].body).toContain(`${body().slug}.parents.`);
+  expect(mail.items[0].body).toContain("makes your school live");
 });
 
 test("owner adds people from a file: rows are checked, saved and invited", async () => {

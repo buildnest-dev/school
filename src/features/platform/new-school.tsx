@@ -43,7 +43,18 @@ const empty = () => ({
  * Creates a school: its workspace, first campus, first academic year and an owner login. The owner
  * gets an e-mail with a link to set their password. Needs the live backend.
  */
-export function NewSchool({ onCreated }: { onCreated: () => void }) {
+export function NewSchool({
+  onCreated,
+  prefill,
+  label = "New school",
+  variant,
+}: {
+  onCreated: () => void;
+  /** Details already collected, for example from a website enquiry. */
+  prefill?: { name?: string; ownerName?: string; ownerEmail?: string; phone?: string };
+  label?: string;
+  variant?: "primary" | "ghost";
+}) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(empty);
@@ -119,7 +130,25 @@ export function NewSchool({ onCreated }: { onCreated: () => void }) {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>New school</Button>
+      <Button
+        variant={variant}
+        onClick={() => {
+          if (prefill) {
+            setForm({
+              ...empty(),
+              name: prefill.name ?? "",
+              slug: slugFrom(prefill.name ?? ""),
+              ownerName: prefill.ownerName ?? "",
+              ownerEmail: prefill.ownerEmail ?? "",
+              phone: prefill.phone ?? "",
+            });
+            setSlugTouched(false);
+          }
+          setOpen(true);
+        }}
+      >
+        {label}
+      </Button>
       <Dialog
         open={open}
         onOpenChange={(o) => !busy && setOpen(o)}

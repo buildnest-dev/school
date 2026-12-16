@@ -160,6 +160,13 @@ export const POST = handle(async (req: Request) => {
       role: "school_owner",
       // The owner signs in at the school's own address, not on the team site this request came from.
       origin: `https://${hostsFor(tenant.slug).school}`,
+      extra: [
+        `Your school has two addresses:`,
+        `Staff, teachers and you: https://${hostsFor(tenant.slug).school}`,
+        `Parents and students: https://${hostsFor(tenant.slug).parents} (it opens once ZAQSA makes your school live)`,
+        ``,
+        `After you sign in, add your principal, teachers and staff by e-mail. Each person gets their own e-mail with a link to set a password. Parents and students are added the same way.`,
+      ].join("\n"),
     });
     if (b.principalName && b.principalEmail)
       await createLogin(tenant.id, tenant.name, {

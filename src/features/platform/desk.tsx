@@ -12,6 +12,7 @@ import { useAsync } from "@/hooks/use-async";
 import { apiRequest } from "@/lib/api/client";
 import { prettyKey } from "../shared/format";
 import { ApiAction, QuickAdd } from "../shared/quick-add";
+import { NewSchool } from "./new-school";
 
 /** A button that opens a list in a dialog; the list loads only when opened. */
 function ListButton({ label, children }: { label: string; children: ReactNode }) {
@@ -42,6 +43,15 @@ interface Lead {
   stage: string;
 }
 const STAGES = ["new", "contacted", "demo", "proposal", "won", "lost"];
+/** The onboarding steps as the team says them. "lost" is the cancel branch: nothing follows it. */
+const STAGE_LABEL: Record<string, string> = {
+  new: "1. New enquiry (we got the notification)",
+  contacted: "2. Talking with them over e-mail",
+  demo: "3. Demo given",
+  proposal: "4. Plan and price sent",
+  won: "5. School said yes: set up their school",
+  lost: "Cancelled: we do not proceed",
+};
 
 function Leads() {
   const { toast } = useToast();
@@ -82,10 +92,27 @@ function Leads() {
           >
             {STAGES.map((s) => (
               <option key={s} value={s}>
-                {prettyKey(s)}
+                {STAGE_LABEL[s] ?? prettyKey(s)}
               </option>
             ))}
           </Select>
+          {l.stage === "lost" ? (
+            <p className="text-muted">Cancelled. Nothing more happens for this school.</p>
+          ) : (
+            <div>
+              <NewSchool
+                onCreated={() => move(l.id, "won")}
+                label="Set up this school"
+                variant="ghost"
+                prefill={{
+                  name: l.organisation ?? "",
+                  ownerName: l.name,
+                  ownerEmail: l.email,
+                  phone: l.phone ?? "",
+                }}
+              />
+            </div>
+          )}
         </li>
       ))}
     </ul>

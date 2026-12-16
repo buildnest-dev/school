@@ -126,7 +126,7 @@ export const TEAM_EMAIL_MESSAGE =
 export async function createLogin(
   tenantId: string,
   schoolName: string,
-  p: { email: string; name: string; role: LoginRole; origin: string },
+  p: { email: string; name: string; role: LoginRole; origin: string; extra?: string },
 ) {
   const email = p.email.trim().toLowerCase();
   const existing = await prisma.user.findUnique({
@@ -159,7 +159,7 @@ export async function createLogin(
       tenantId,
       to: email,
       subject: `Your ${schoolName} account`,
-      body: `Hello ${p.name},\n\nAn account was created for you at ${schoolName}. Set your password here (valid for 48 hours):\n${p.origin}/reset-password?token=${token}\n`,
+      body: `Hello ${p.name},\n\nAn account was created for you at ${schoolName}. Set your password here (valid for 48 hours):\n${p.origin}/reset-password?token=${token}\n${p.extra ? `\n${p.extra}\n` : ""}`,
     });
   }
   return { userId: user.id };
