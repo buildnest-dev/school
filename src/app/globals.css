@@ -34,11 +34,11 @@
 
 /* The loaded web fonts (see layout.tsx) sit in front of the system fallbacks. */
 :root {
-  --font-display: var(--font-instrument), "Iowan Old Style", Palatino, Georgia, serif;
+  --font-display: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-/* One-weight serif: never fake a bold. */
+/* Inter throughout, set the way 21st.dev sets it: semibold headings, tight tracking. */
 .font-display,
 h1,
 h2,
@@ -69,6 +69,8 @@ h3 {
     background: var(--color-paper);
     color: #1b1d18;
     font-family: var(--font-sans);
+    font-weight: 450;
+    letter-spacing: -0.011em;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
@@ -77,9 +79,9 @@ h3 {
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 600;
     color: var(--color-ink);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.03em;
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);
@@ -255,9 +257,12 @@ h3 {
 
 /* The home page template reads its fonts from these loaded web fonts (see app/(home)/layout.tsx). */
 .school-fpt.fpt-root {
-  --fpt-serif: var(--font-instrument), "Iowan Old Style", Georgia, serif;
+  --fpt-serif: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --fpt-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 .school-fpt :is(h1, h2, h3, h4) {
   color: inherit;
 }
+
+.school-fpt :is(h1, h2, h3, h4) { font-weight: 600 !important; }
+.school-fpt .fpt-hero h1 { letter-spacing: -0.035em; }
