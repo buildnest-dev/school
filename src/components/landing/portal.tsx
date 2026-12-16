@@ -40,7 +40,7 @@ function Modules() {
             <li
               key={c.title}
               id={featureId(c.title)}
-              className="bg-surface flex gap-4 rounded-2xl p-5 shadow-[0_2px_12px_rgb(58_29_18/0.05)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgb(58_29_18/0.1)]"
+              className="bg-surface flex gap-4 rounded-2xl p-5 shadow-[0_2px_12px_rgb(27_29_24/0.05)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgb(27_29_24/0.1)]"
             >
               <span className="bg-paper text-accent-ink grid size-11 flex-none place-items-center rounded-xl">
                 <Icon name={c.icon} className="size-5" />
@@ -89,7 +89,7 @@ function Roles() {
             <li
               key={r.id}
               id={`role-${r.id}`}
-              className="border-line bg-surface flex flex-col rounded-2xl border p-5 transition hover:shadow-[0_10px_24px_rgb(58_29_18/0.08)]"
+              className="border-line bg-surface flex flex-col rounded-2xl border p-5 transition hover:shadow-[0_10px_24px_rgb(27_29_24/0.08)]"
             >
               <div className="flex items-center gap-3">
                 <span className="bg-paper-2 text-ink grid size-11 place-items-center rounded-full">
@@ -175,7 +175,7 @@ function Demo() {
           <div className="mt-7 flex flex-wrap gap-3">
             <a
               href="#demo-name"
-              className="bg-accent-light text-ink rounded-xl px-6 py-3 font-bold transition-colors hover:bg-[#b6e24f]"
+              className="bg-accent text-white rounded-xl px-6 py-3 font-bold transition-colors hover:bg-accent-ink"
             >
               Book a Demo
             </a>

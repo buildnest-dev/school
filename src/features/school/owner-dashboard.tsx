@@ -287,7 +287,7 @@ export function OwnerDashboard() {
           />
           <Split
             rows={[
-              ["Present", o.students.present, "bg-[#4e9a1f]"],
+              ["Present", o.students.present, "bg-[#2f5b3c]"],
               ["Late", o.students.late, "bg-[#e0a526]"],
               ["Absent", o.students.absent, "bg-[#c8402f]"],
               ["Leave", o.students.leave, "bg-[#3a6fb8]"],
@@ -343,7 +343,7 @@ export function OwnerDashboard() {
           ) : null}
           <Split
             rows={[
-              ["In school", o.staff.present, "bg-[#4e9a1f]"],
+              ["In school", o.staff.present, "bg-[#2f5b3c]"],
               ["Late", o.staff.late, "bg-[#e0a526]"],
               ["Half day", o.staff.halfDay, "bg-[#e0a526]/60"],
               ["Leave", o.staff.leave, "bg-[#3a6fb8]"],

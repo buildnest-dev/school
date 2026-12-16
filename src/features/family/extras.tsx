@@ -184,7 +184,7 @@ export function ParentDocuments() {
               <Card className="flex items-center gap-4">
                 <span
                   aria-hidden="true"
-                  className="grid size-11 flex-none place-items-center rounded-xl bg-[#f7dc9c] text-[#8a5a0c]"
+                  className="grid size-11 flex-none place-items-center rounded-xl bg-[#f4e3c1] text-[#8a5a0c]"
                 >
                   <FileText className="size-5" />
                 </span>
@@ -245,7 +245,7 @@ export function FamilyAchievements() {
             <Card className="flex items-start gap-4">
               <span
                 aria-hidden="true"
-                className="grid size-11 flex-none place-items-center rounded-xl bg-[#d6efa4] text-[#2f6b12]"
+                className="grid size-11 flex-none place-items-center rounded-xl bg-[#e0e9d1] text-[#244a30]"
               >
                 <Award className="size-5" />
               </span>

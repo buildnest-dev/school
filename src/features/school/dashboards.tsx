@@ -189,8 +189,8 @@ function StaffHome() {
                       aria-hidden="true"
                       className={
                         gold
-                          ? "grid size-10 place-items-center rounded-xl bg-[#f7dc9c] text-[#8a5a0c]"
-                          : "grid size-10 place-items-center rounded-xl bg-[#d6efa4] text-[#2f6b12]"
+                          ? "grid size-10 place-items-center rounded-xl bg-[#f4e3c1] text-[#8a5a0c]"
+                          : "grid size-10 place-items-center rounded-xl bg-[#e0e9d1] text-[#244a30]"
                       }
                     >
                       <Icon className="size-5" />

@@ -300,7 +300,7 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
   const withBar = bottom.length > 0;
 
   const userCard = (
-    <div className="border-ink-line sticky bottom-0 z-10 -mx-4 mt-auto -mb-5 border-t bg-[#2a140c]/95 px-4 pt-4 pb-5 backdrop-blur">
+    <div className="border-ink-line sticky bottom-0 z-10 -mx-4 mt-auto -mb-5 border-t bg-[#11130f]/95 px-4 pt-4 pb-5 backdrop-blur">
       <div className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-2.5">
         <Avatar name={user.name} className="bg-accent-light text-ink" />
         <div className="min-w-0 text-sm">

@@ -33,13 +33,13 @@ function Ring({ value, max }: { value: number; max: number }) {
   const c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 64 64" className="size-16 -rotate-90" aria-hidden="true">
-      <circle cx="32" cy="32" r={r} fill="none" stroke="#e6d8bb" strokeWidth="7" />
+      <circle cx="32" cy="32" r={r} fill="none" stroke="#dedbd0" strokeWidth="7" />
       <circle
         cx="32"
         cy="32"
         r={r}
         fill="none"
-        stroke="#4e9a1f"
+        stroke="#2f5b3c"
         strokeWidth="7"
         strokeLinecap="round"
         strokeDasharray={c}
@@ -103,7 +103,7 @@ export function FoldHero() {
       </div>
       <div
         ref={card}
-        className="relative mt-5 overflow-hidden bg-gradient-to-br from-[#f3e6cf] via-[#fbf3e4] to-[#dcefc0] px-6 py-16 md:py-24"
+        className="relative mt-5 overflow-hidden bg-gradient-to-br from-[#ebe8df] via-[#f3f1eb] to-[#e0e9d1] px-6 py-16 md:py-24"
       >
         <div className="mx-auto grid max-w-[1200px] items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
@@ -143,7 +143,7 @@ export function FoldHero() {
           <div className="relative mx-auto h-[360px] w-full max-w-[420px]" aria-hidden="true">
             <div
               data-float
-              className="bg-surface absolute top-0 left-0 w-[260px] rounded-3xl p-5 shadow-[0_24px_50px_-20px_rgb(58_29_18/0.4)]"
+              className="bg-surface absolute top-0 left-0 w-[260px] rounded-3xl p-5 shadow-[0_24px_50px_-20px_rgb(27_29_24/0.4)]"
             >
               <p className="text-muted text-xs font-bold tracking-wide uppercase">Today</p>
               <div className="mt-2 flex items-center gap-4">
@@ -157,7 +157,7 @@ export function FoldHero() {
             </div>
             <div
               data-float
-              className="bg-ink absolute top-28 right-0 w-[230px] rounded-3xl p-5 text-white shadow-[0_24px_50px_-20px_rgb(58_29_18/0.5)]"
+              className="bg-ink absolute top-28 right-0 w-[230px] rounded-3xl p-5 text-white shadow-[0_24px_50px_-20px_rgb(27_29_24/0.5)]"
             >
               <p className="text-on-dark text-xs font-bold tracking-wide uppercase">
                 December fees
@@ -170,7 +170,7 @@ export function FoldHero() {
             </div>
             <div
               data-float
-              className="bg-accent-light text-ink absolute bottom-0 left-8 rounded-2xl px-5 py-4 text-sm font-bold shadow-[0_18px_40px_-20px_rgb(58_29_18/0.4)]"
+              className="bg-accent-light text-ink absolute bottom-0 left-8 rounded-2xl px-5 py-4 text-sm font-bold shadow-[0_18px_40px_-20px_rgb(27_29_24/0.4)]"
             >
               Receipt GF-1284 sent to parent ✓
             </div>
@@ -185,7 +185,7 @@ export function FoldHero() {
 }
 
 function Sketch({ kind }: { kind: "book" | "bus" | "coin" }) {
-  const s = { fill: "none", stroke: "#3a1d12", strokeWidth: 2.4, strokeLinecap: "round" as const };
+  const s = { fill: "none", stroke: "#1b1d18", strokeWidth: 2.4, strokeLinecap: "round" as const };
   return (
     <svg viewBox="0 0 120 90" className="h-24 w-full" aria-hidden="true">
       {kind === "book" ? (
@@ -193,7 +193,7 @@ function Sketch({ kind }: { kind: "book" | "bus" | "coin" }) {
           <path
             d="M20 22c14-6 28-6 40 2 12-8 26-8 40-2v52c-14-6-28-6-40 2-12-8-26-8-40-2z"
             {...s}
-            fill="#c8f169"
+            fill="#cfe0b8"
           />
           <path d="M60 24v52" {...s} />
           <path d="M30 38c8-2 16-1 24 3M30 50c8-2 16-1 24 3" {...s} />
@@ -201,15 +201,15 @@ function Sketch({ kind }: { kind: "book" | "bus" | "coin" }) {
       ) : null}
       {kind === "bus" ? (
         <>
-          <rect x="14" y="22" width="92" height="44" rx="10" {...s} fill="#d9a53a" />
+          <rect x="14" y="22" width="92" height="44" rx="10" {...s} fill="#c99a4b" />
           <path d="M14 42h92M40 22v20M66 22v20M92 22v20" {...s} />
-          <circle cx="36" cy="68" r="8" {...s} fill="#fbf3e4" />
-          <circle cx="84" cy="68" r="8" {...s} fill="#fbf3e4" />
+          <circle cx="36" cy="68" r="8" {...s} fill="#f3f1eb" />
+          <circle cx="84" cy="68" r="8" {...s} fill="#f3f1eb" />
         </>
       ) : null}
       {kind === "coin" ? (
         <>
-          <circle cx="60" cy="45" r="32" {...s} fill="#f6d89a" />
+          <circle cx="60" cy="45" r="32" {...s} fill="#e9d9b0" />
           <path d="M48 32h26M48 42h26M52 32c14 0 14 18 0 18l16 14" {...s} />
         </>
       ) : null}
@@ -498,7 +498,7 @@ export function PlannerScene() {
           </ul>
         </div>
         <div className="mx-auto">
-          <div className="bg-ink w-[250px] rounded-[36px] p-2 shadow-[0_30px_60px_-24px_rgb(58_29_18/0.6)]">
+          <div className="bg-ink w-[250px] rounded-[36px] p-2 shadow-[0_30px_60px_-24px_rgb(27_29_24/0.6)]">
             <div className="h-[470px] overflow-hidden rounded-[28px]">
               <PhoneScreen tab={tab} />
             </div>

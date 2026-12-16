@@ -19,7 +19,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       id="main"
       className="bg-paper min-h-screen p-3 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3"
     >
-      <aside className="relative hidden flex-col justify-between gap-10 overflow-hidden rounded-[32px] bg-gradient-to-br from-[#f3e6cf] via-[#fbf3e4] to-[#dcefc0] p-10 lg:flex xl:p-14">
+      <aside className="relative hidden flex-col justify-between gap-10 overflow-hidden rounded-[32px] bg-gradient-to-br from-[#ebe8df] via-[#f3f1eb] to-[#e0e9d1] p-10 lg:flex xl:p-14">
         <BrandLogo />
         <div className="grid gap-6">
           <h2 className="font-display text-ink text-[clamp(2.2rem,3.6vw,3.2rem)] leading-[1.05] tracking-tight">
@@ -40,11 +40,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </ul>
         </div>
         <div className="flex flex-wrap items-end gap-3" aria-hidden="true">
-          <div className="bg-surface rounded-3xl p-4 shadow-[0_18px_40px_-22px_rgb(58_29_18/0.4)]">
+          <div className="bg-surface rounded-3xl p-4 shadow-[0_18px_40px_-22px_rgb(27_29_24/0.4)]">
             <p className="text-muted text-[0.7rem] font-bold tracking-wide uppercase">Today</p>
             <p className="text-ink text-2xl font-bold">425 present</p>
           </div>
-          <div className="bg-ink rounded-3xl p-4 text-white shadow-[0_18px_40px_-22px_rgb(58_29_18/0.5)]">
+          <div className="bg-ink rounded-3xl p-4 text-white shadow-[0_18px_40px_-22px_rgb(27_29_24/0.5)]">
             <p className="text-on-dark text-[0.7rem] font-bold tracking-wide uppercase">
               December fees
             </p>

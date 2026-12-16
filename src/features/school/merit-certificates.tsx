@@ -50,12 +50,12 @@ function printDoc(doc: Doc) {
   if (!w) return;
   const rows = doc.lines.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("");
   w.document.write(`<!doctype html><title>${esc(doc.title)}</title><style>
-    body{font-family:Georgia,serif;margin:0;padding:32px;color:#3a1d12}
-    .c{border:6px double #3a1d12;padding:36px;max-width:820px;margin:auto}
+    body{font-family:Georgia,serif;margin:0;padding:32px;color:#1b1d18}
+    .c{border:6px double #1b1d18;padding:36px;max-width:820px;margin:auto}
     h1{text-align:center;text-transform:uppercase;letter-spacing:.08em;margin:0 0 24px}
     p{font-size:18px;line-height:2;text-align:justify} table{width:100%;margin-top:18px;font-size:14px;border-collapse:collapse}
     th{text-align:left;width:180px;color:#6b5a50;padding:6px 0;border-bottom:1px solid #e3d8c8} td{padding:6px 0;border-bottom:1px solid #e3d8c8}
-    .s{display:flex;justify-content:space-between;margin-top:64px;font-size:14px}.s span{border-top:1px solid #3a1d12;padding-top:4px;min-width:160px;text-align:center}
+    .s{display:flex;justify-content:space-between;margin-top:64px;font-size:14px}.s span{border-top:1px solid #1b1d18;padding-top:4px;min-width:160px;text-align:center}
   </style><div class="c"><h1>${esc(doc.title)}</h1><p>${esc(doc.statement)}</p><table>${rows}</table>
   <div class="s"><span>Teacher</span><span>Principal</span></div></div><script>window.onload=()=>setTimeout(()=>print(),200)</script>`);
   w.document.close();

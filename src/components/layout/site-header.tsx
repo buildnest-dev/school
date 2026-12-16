@@ -29,7 +29,7 @@ function TopBar() {
         </div>
         <Link
           href={ROUTES.demo}
-          className="bg-accent-light text-ink rounded-full px-3.5 py-1 text-[0.8rem] font-bold transition-colors hover:bg-[#b6e24f]"
+          className="bg-accent text-white rounded-full px-3.5 py-1 text-[0.8rem] font-bold transition-colors hover:bg-accent-ink"
         >
           Book a Demo
         </Link>

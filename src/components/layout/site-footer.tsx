@@ -31,7 +31,7 @@ const RESOURCE_SLUGS: InfoSlug[] = ["guides", "faq", "help", "contact"];
 
 export function SiteFooter() {
   return (
-    <footer className="text-on-dark bg-[#2a140c] pt-16 text-[0.92rem]">
+    <footer className="text-on-dark bg-[#11130f] pt-16 text-[0.92rem]">
       <Container className="grid gap-8 pb-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div className="sm:col-span-2 lg:col-span-1">
           <BrandLogo onDark />

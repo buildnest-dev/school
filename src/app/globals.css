@@ -3,30 +3,30 @@
 /* Design tokens. Tailwind generates utilities from these: bg-ink, text-muted, font-display, ... */
 @theme {
   /* Heritage green and gold: cream pages, chocolate brown, lime and gold. */
-  --color-ink: #3a1d12;
-  --color-ink-2: #4a2a1c;
-  --color-ink-line: #66402b;
-  --color-paper: #fbf3e4;
-  --color-paper-2: #f3e6cf;
-  --color-surface: #fffdf6;
-  --color-line: #e6d8bb;
-  --color-muted: #6f5f50;
-  --color-accent: #4e9a1f;
-  --color-accent-ink: #2f6b12;
-  --color-accent-light: #c8f169;
-  --color-gold: #d9a53a;
+  --color-ink: #1b1d18;
+  --color-ink-2: #2a2d26;
+  --color-ink-line: #3d4137;
+  --color-paper: #f3f1eb;
+  --color-paper-2: #ebe8df;
+  --color-surface: #fbfaf6;
+  --color-line: #dedbd0;
+  --color-muted: #6a6c63;
+  --color-accent: #2f5b3c;
+  --color-accent-ink: #244a30;
+  --color-accent-light: #cfe0b8;
+  --color-gold: #c99a4b;
   --color-ok: #2f7d32;
   --color-bad: #b5413a;
   --color-warn: #a8650f;
   --color-on-dark: #e8d9c4;
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --shadow-window: 0 1px 2px rgb(58 29 18 / 0.06), 0 28px 56px -24px rgb(58 29 18 / 0.32);
-  --shadow-card: 0 6px 22px rgb(90 60 20 / 0.08), 0 1px 2px rgb(90 60 20 / 0.06);
-  --shadow-hover: 0 12px 28px rgb(90 60 20 / 0.14);
-  --color-surface-muted: #f8efdc;
-  --color-deep-green: #1f4d1a;
-  --color-banner-title: #f6d89a;
+  --shadow-window: 0 1px 2px rgb(27 29 24 / 0.06), 0 28px 56px -24px rgb(27 29 24 / 0.32);
+  --shadow-card: 0 6px 22px rgb(27 29 24 / 0.08), 0 1px 2px rgb(27 29 24 / 0.06);
+  --shadow-hover: 0 12px 28px rgb(27 29 24 / 0.14);
+  --color-surface-muted: #f0eee6;
+  --color-deep-green: #2f5b3c;
+  --color-banner-title: #e9d9b0;
   --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* lg starts just above 960px: desktop nav, sticky showcase and multi-column layouts */
   --breakpoint-lg: 61.0625rem;
@@ -34,28 +34,29 @@
 
 /* The loaded web fonts (see layout.tsx) sit in front of the system fallbacks. */
 :root {
-  --font-display: var(--font-playfair), "Iowan Old Style", Palatino, Georgia, serif;
-  --font-sans: var(--font-nunito), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-instrument), "Iowan Old Style", Palatino, Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-/* Playfair draws old-style numerals by default; data wants lining ones. */
+/* One-weight serif: never fake a bold. */
 .font-display,
 h1,
 h2,
 h3 {
   font-feature-settings: "lnum" 1;
+  font-synthesis: none;
 }
 
 /* Page and sidebar backgrounds used by the app shell. */
 .bg-page {
-  background: linear-gradient(160deg, #fbf3e4 0%, #f3e6cf 100%);
+  background: linear-gradient(160deg, #f3f1eb 0%, #ebe8df 100%);
   background-attachment: fixed;
 }
 .bg-sidebar {
   background:
-    radial-gradient(90% 26% at 100% 0%, rgb(217 165 58 / 0.3), transparent 62%),
-    radial-gradient(90% 26% at 0% 100%, rgb(217 165 58 / 0.26), transparent 65%),
-    linear-gradient(180deg, #3a1d12, #2a140c);
+    radial-gradient(90% 26% at 100% 0%, rgb(201 154 75 / 0.3), transparent 62%),
+    radial-gradient(90% 26% at 0% 100%, rgb(201 154 75 / 0.26), transparent 65%),
+    linear-gradient(180deg, #1b1d18, #11130f);
 }
 
 @layer base {
@@ -66,7 +67,7 @@ h3 {
   }
   body {
     background: var(--color-paper);
-    color: #2b1a12;
+    color: #1b1d18;
     font-family: var(--font-sans);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;

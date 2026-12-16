@@ -111,7 +111,7 @@ export function DemoForm() {
         type="submit"
         block
         disabled={isSubmitting}
-        className="bg-accent-light text-ink rounded-xl font-bold hover:bg-[#b6e24f]"
+        className="bg-accent text-white rounded-xl font-bold hover:bg-accent-ink"
       >
         {isSubmitting ? "Sending…" : "Send request"}
       </Button>

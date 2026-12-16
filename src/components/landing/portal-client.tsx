@@ -49,7 +49,7 @@ export function FinderBar() {
     <form
       onSubmit={go}
       aria-label="Find the right part of ZAQSA School"
-      className="border-line bg-surface mx-auto flex w-full max-w-[720px] flex-col gap-1 rounded-3xl border p-2 shadow-[0_8px_30px_rgb(58_29_18/0.08)] md:flex-row md:items-center md:rounded-full"
+      className="border-line bg-surface mx-auto flex w-full max-w-[720px] flex-col gap-1 rounded-3xl border p-2 shadow-[0_8px_30px_rgb(27_29_24/0.08)] md:flex-row md:items-center md:rounded-full"
     >
       {cell(
         "finder-role",

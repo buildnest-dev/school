@@ -89,7 +89,7 @@ export function StatGrid({ stats }: { stats: Stat[] }) {
               aria-hidden="true"
               className={cn(
                 "relative grid size-12 flex-none place-items-center rounded-xl",
-                gold ? "bg-[#f7dc9c] text-[#8a5a0c]" : "bg-[#d6efa4] text-[#2f6b12]",
+                gold ? "bg-[#f4e3c1] text-[#8a5a0c]" : "bg-[#e0e9d1] text-[#244a30]",
               )}
             >
               <Icon className="size-6" />
