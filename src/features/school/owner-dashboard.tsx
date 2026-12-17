@@ -30,7 +30,7 @@ const SETUP_LINK: Record<string, string> = {
 };
 
 /** "School setup 2 of 3": the next unfinished step, until everything is done. */
-function SetupCard() {
+export function SetupCard() {
   const d = useData<Setup>("/school/status", {
     subscription: "trial",
     periodEnd: null,

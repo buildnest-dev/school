@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import { BarList, PageHeader, StatGrid } from "@/components/shared/blocks";
 import { WelcomeBanner, greeting } from "@/components/shared/welcome-banner";
+import { SetupCard } from "./owner-dashboard";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -127,6 +128,7 @@ function StaffHome() {
           </Button>
         ))}
       />
+      {role === "principal" ? <SetupCard /> : null}
       <StatGrid stats={data.stats} />
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         {showAttendance ? (

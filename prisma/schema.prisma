@@ -173,6 +173,9 @@ model Membership {
   userId   String
   tenantId String
   role     String // school_owner | principal | admin | teacher | accountant | librarian | transport | parent | student
+  /// The name this person goes by at this school, when it differs from their account name (one
+  /// e-mail can belong to several schools). Null means use the account name.
+  displayName String?
   user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 

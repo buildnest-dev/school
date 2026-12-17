@@ -151,7 +151,16 @@ export async function createLogin(
     });
     invited = true;
   }
-  await prisma.membership.create({ data: { userId: user.id, tenantId, role: p.role } });
+  // Someone who already has an account keeps it, but at this school they go by the name entered here.
+  const asName = p.name.trim();
+  await prisma.membership.create({
+    data: {
+      userId: user.id,
+      tenantId,
+      role: p.role,
+      ...(!invited && asName && asName !== user.name ? { displayName: asName } : {}),
+    },
+  });
 
   if (invited) {
     const token = await createToken(user.id, "invite", 48);
@@ -168,7 +177,7 @@ export async function createLogin(
       tenantId,
       to: email,
       subject: `You were added to ${schoolName}`,
-      body: `Hello ${user.name || p.name},\n\nYou now have access to ${schoolName}. Sign in with the password you already use for ZAQSA:\n${p.origin}/sign-in\n\nForgot it? Set a new one here:\n${p.origin}/forgot-password\n${p.extra ? `\n${p.extra}\n` : ""}`,
+      body: `Hello ${p.name || user.name},\n\nYou now have access to ${schoolName}. Sign in with the password you already use for ZAQSA:\n${p.origin}/sign-in\n\nForgot it? Set a new one here:\n${p.origin}/forgot-password\n${p.extra ? `\n${p.extra}\n` : ""}`,
     });
   }
   return { userId: user.id };

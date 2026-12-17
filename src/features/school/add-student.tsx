@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/toast";
 import { linkOn } from "@/config/features";
 import { useSession } from "@/hooks/use-session";
 import { ApiError, apiRequest } from "@/lib/api/client";
+import { ClassSetupForm } from "./class-setup";
 
 interface ClassRow {
   id: string;
@@ -58,23 +59,6 @@ export function AddStudent({ onCreated }: { onCreated: () => void }) {
     value: form[k],
     onChange: (e: { target: { value: string } }) => set(k, e.target.value),
   });
-
-  const setupClasses = async () => {
-    setBusy(true);
-    try {
-      await apiRequest("/classes/standard", { method: "POST", body: {} });
-      await loadClasses();
-      toast({ title: "Classes created", description: "Nursery to Class 12, section A." });
-    } catch (err) {
-      toast({
-        title: "Couldn’t create the classes",
-        description: err instanceof Error ? err.message : "Please try again.",
-        tone: "error",
-      });
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -139,14 +123,10 @@ export function AddStudent({ onCreated }: { onCreated: () => void }) {
         ) : classes.length === 0 ? (
           <div className="grid gap-3">
             <p className="text-sm">
-              This school has no classes yet. Create the standard ones (Nursery to Class 12, section
-              A) to start. You can add more sections later.
+              This school has no classes yet. Choose the ones your school has; you can add or remove
+              classes later.
             </p>
-            <div>
-              <Button onClick={setupClasses} disabled={busy}>
-                {busy ? "Creating…" : "Create classes"}
-              </Button>
-            </div>
+            <ClassSetupForm onDone={() => void loadClasses()} />
           </div>
         ) : (
           <form onSubmit={submit} className="grid gap-4" noValidate>

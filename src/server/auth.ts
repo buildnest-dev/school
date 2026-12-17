@@ -166,7 +166,7 @@ export async function getAuth(): Promise<Auth | null> {
     },
     user: {
       id: s.user.id,
-      name: s.user.name,
+      name: m.displayName?.trim() || s.user.name,
       role,
       tenantId: m.tenantId,
       tenantName: m.tenant.name,

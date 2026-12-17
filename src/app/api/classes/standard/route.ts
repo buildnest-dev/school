@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireTenant } from "@/server/auth";
+import { HttpError, requireTenant } from "@/server/auth";
 import { prisma } from "@/server/db";
 import { STANDARD_CLASSES, sectionName } from "@/server/classes";
 import { assertSameOrigin, handle } from "@/server/http";
@@ -8,7 +8,9 @@ import { assertSameOrigin, handle } from "@/server/http";
 const Body = z.object({
   /** Which classes to create. Pre-primary (Nursery, LKG, UKG) is optional. */
   includePrePrimary: z.boolean().default(true),
-  upTo: z.number().int().min(1).max(12).default(12),
+  upTo: z.number().int().min(0).max(12).default(12),
+  /** Pre-primary classes to create when includePrePrimary is on; all three when left out. */
+  prePrimary: z.array(z.enum(["Nursery", "LKG", "UKG"])).optional(),
   sections: z.array(sectionName).min(1).max(10).default(["A"]),
 });
 
@@ -17,11 +19,13 @@ export const POST = handle(async (req: Request) => {
   assertSameOrigin(req);
   const { tenantId, user } = await requireTenant(["school_owner", "principal"]);
   const b = Body.parse(await req.json().catch(() => ({})));
-  const wanted = STANDARD_CLASSES.map((c, position) => ({ ...c, position })).filter(
-    (c) =>
-      (b.includePrePrimary || c.stage !== "pre-primary") &&
-      (c.stage === "pre-primary" || Number(c.name.slice(6)) <= b.upTo),
+  const wanted = STANDARD_CLASSES.map((c, position) => ({ ...c, position })).filter((c) =>
+    c.stage === "pre-primary"
+      ? b.includePrePrimary && (!b.prePrimary || b.prePrimary.includes(c.name as "Nursery"))
+      : Number(c.name.slice(6)) <= b.upTo,
   );
+  if (!wanted.length)
+    throw new HttpError(422, "no_classes", "Choose at least one class to create.");
   const campus = await prisma.campus.findFirst({ where: { tenantId }, orderBy: { name: "asc" } });
   let classes = 0;
   let sections = 0;
