@@ -71,6 +71,24 @@ test("a school is added once with a dated plan and two separate invites", async 
   expect(mail.items[0].body).toContain("makes your school live");
 });
 
+test("an owner who already has a ZAQSA login is still told by e-mail that a school was added", async () => {
+  const data: Record<string, unknown> = body({
+    name: "Second School",
+    slug: `sx${run}`,
+    ownerEmail: "principal@demo.test",
+    ownerName: "Existing Person",
+  });
+  delete data.principalName;
+  delete data.principalEmail;
+  const r = await platform.post("/api/platform/schools", { data });
+  expect(r.status()).toBe(201);
+  const out = await (await anon.get(`/api/dev/outbox?to=${encodeURIComponent("principal@demo.test")}`)).json();
+  const mail = out.items.find((m: { subject: string }) => m.subject.includes("Second School"));
+  expect(mail).toBeTruthy();
+  expect(mail.body).toContain(`sx${run}.school.`);
+  expect(mail.body).toContain(`sx${run}.parents.`);
+});
+
 test("owner adds people from a file: rows are checked, saved and invited", async () => {
   const owner = await setPassword(body().ownerEmail);
   const st = await (await owner.get("/api/school/status")).json();

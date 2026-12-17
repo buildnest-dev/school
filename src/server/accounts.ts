@@ -161,6 +161,15 @@ export async function createLogin(
       subject: `Your ${schoolName} account`,
       body: `Hello ${p.name},\n\nAn account was created for you at ${schoolName}. Set your password here (valid for 48 hours):\n${p.origin}/reset-password?token=${token}\n${p.extra ? `\n${p.extra}\n` : ""}`,
     });
+  } else {
+    // Someone who already has a ZAQSA login (for example at another school) gets no new password,
+    // but still hears that they were added, and where to sign in.
+    await sendMail({
+      tenantId,
+      to: email,
+      subject: `You were added to ${schoolName}`,
+      body: `Hello ${user.name || p.name},\n\nYou now have access to ${schoolName}. Sign in with the password you already use for ZAQSA:\n${p.origin}/sign-in\n\nForgot it? Set a new one here:\n${p.origin}/forgot-password\n${p.extra ? `\n${p.extra}\n` : ""}`,
+    });
   }
   return { userId: user.id };
 }
