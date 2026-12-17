@@ -938,6 +938,7 @@ model Lead {
   name         String
   email        String
   phone        String?
+  address      String?
   organisation String?
   productKey   String?
   message      String?

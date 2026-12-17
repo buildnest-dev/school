@@ -25,7 +25,7 @@ export function DemoForm() {
     formState: { errors, isSubmitting },
   } = useForm<DemoRequest>({
     resolver: zodResolver(demoRequestSchema),
-    defaultValues: { name: "", email: "", school: "", role: ROLE_OPTIONS[0] },
+    defaultValues: { name: "", email: "", school: "", phone: "", address: "", role: ROLE_OPTIONS[0] },
   });
 
   const onSubmit = async (v: DemoRequest) => {
@@ -40,6 +40,8 @@ export function DemoForm() {
           name: v.name,
           email: v.email,
           organisation: v.school,
+          phone: v.phone,
+          address: v.address,
           productKey: "school",
           message: `Role: ${v.role}`,
           website: trap,
@@ -97,6 +99,8 @@ export function DemoForm() {
       {field("name", "Your name", "text", "name")}
       {field("email", "Work email", "email", "email")}
       {field("school", "School or group name", "text", "organization")}
+      {field("phone", "Mobile number", "tel", "tel")}
+      {field("address", "School address", "text", "street-address")}
       <div>
         <label htmlFor="demo-role" className="mb-1.5 block text-sm font-semibold text-white">
           Your role

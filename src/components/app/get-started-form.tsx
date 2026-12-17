@@ -22,7 +22,7 @@ export function GetStartedForm() {
     formState: { errors, isSubmitting },
   } = useForm<DemoRequest>({
     resolver: zodResolver(demoRequestSchema),
-    defaultValues: { name: "", email: "", school: "", role: ROLE_OPTIONS[0] },
+    defaultValues: { name: "", email: "", school: "", phone: "", address: "", role: ROLE_OPTIONS[0] },
   });
 
   const onSubmit = async (v: DemoRequest) => {
@@ -36,6 +36,8 @@ export function GetStartedForm() {
           name: v.name,
           email: v.email,
           organisation: v.school,
+          phone: v.phone,
+          address: v.address,
           productKey: "school",
           message: `Sign-up request. Role: ${v.role}`,
           website: trap,
@@ -91,6 +93,12 @@ export function GetStartedForm() {
       </Field>
       <Field id="gs-school" label="School or group name" required error={errors.school?.message}>
         {(a) => <Input {...a} autoComplete="organization" {...register("school")} />}
+      </Field>
+      <Field id="gs-phone" label="Mobile number" required error={errors.phone?.message}>
+        {(a) => <Input {...a} type="tel" autoComplete="tel" {...register("phone")} />}
+      </Field>
+      <Field id="gs-address" label="School address" required error={errors.address?.message}>
+        {(a) => <Input {...a} autoComplete="street-address" {...register("address")} />}
       </Field>
       <Field id="gs-role" label="Your role">
         {(a) => (

@@ -34,6 +34,7 @@ const empty = () => ({
   startsOn: "",
   planDays: "",
   phone: "",
+  address: "",
   board: "CBSE",
   yearLabel: currentYearLabel(),
   plan: "trial",
@@ -51,7 +52,7 @@ export function NewSchool({
 }: {
   onCreated: () => void;
   /** Details already collected, for example from a website enquiry. */
-  prefill?: { name?: string; ownerName?: string; ownerEmail?: string; phone?: string };
+  prefill?: { name?: string; ownerName?: string; ownerEmail?: string; phone?: string; address?: string };
   label?: string;
   variant?: "primary" | "ghost";
 }) {
@@ -103,6 +104,7 @@ export function NewSchool({
             ? { startsOn: form.startsOn, planDays: Number(form.planDays) }
             : {}),
           ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
+          ...(form.address.trim() ? { address: form.address.trim() } : {}),
           boardCodes: [form.board],
           yearLabel: form.yearLabel,
           plan: form.plan,
@@ -141,6 +143,7 @@ export function NewSchool({
               ownerName: prefill.ownerName ?? "",
               ownerEmail: prefill.ownerEmail ?? "",
               phone: prefill.phone ?? "",
+              address: prefill.address ?? "",
             });
             setSlugTouched(false);
           }
@@ -214,6 +217,9 @@ export function NewSchool({
           </div>
           <Field id="ns-phone" label="Phone" error={errors.phone?.[0]}>
             {(a) => <Input {...a} inputMode="tel" autoComplete="off" {...bind("phone")} />}
+          </Field>
+          <Field id="ns-address" label="Address" error={errors.address?.[0]}>
+            {(a) => <Input {...a} autoComplete="off" {...bind("address")} />}
           </Field>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field id="ns-board" label="Board" error={errors.boardCodes?.[0]}>

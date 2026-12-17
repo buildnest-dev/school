@@ -8,6 +8,7 @@ const Body = z.object({
   name: personName,
   email: z.string().trim().toLowerCase().email(),
   phone: phone.optional(),
+  address: z.string().trim().max(300).optional(),
   organisation: z.string().trim().max(120).optional(),
   productKey: z.string().trim().max(30).optional(),
   message: z.string().trim().max(2000).optional(),

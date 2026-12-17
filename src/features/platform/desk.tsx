@@ -38,6 +38,7 @@ interface Lead {
   name: string;
   email: string;
   phone?: string | null;
+  address?: string | null;
   organisation?: string | null;
   message?: string | null;
   stage: string;
@@ -84,6 +85,7 @@ function Leads() {
             {l.email}
             {l.phone ? ` · ${l.phone}` : ""}
           </p>
+          {l.address ? <p className="text-muted">{l.address}</p> : null}
           {l.message ? <p>{l.message}</p> : null}
           <Select
             aria-label={`Stage of ${l.name}`}
@@ -109,6 +111,7 @@ function Leads() {
                   ownerName: l.name,
                   ownerEmail: l.email,
                   phone: l.phone ?? "",
+                  address: l.address ?? "",
                 }}
               />
             </div>
