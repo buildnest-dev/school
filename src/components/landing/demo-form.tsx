@@ -3,13 +3,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
 import { demoRequestSchema, ROLE_OPTIONS, type DemoRequest } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { boardValue, usePublicBoards } from "@/lib/use-public-boards";
 
 const inputClass =
-  "min-h-[46px] w-full rounded-sm border border-white/25 bg-ink px-3 text-white transition-colors hover:border-white/60 focus-visible:border-accent-light focus-visible:outline-accent-light aria-[invalid=true]:border-[#ff9d9d]";
+  "border-line text-ink hover:border-accent focus-visible:border-accent aria-[invalid=true]:border-red-600 min-h-[46px] w-full rounded-lg border bg-white px-3 transition-colors";
 
 /**
  * Demo request form. It checks the fields in the browser, then sends them to the public lead
@@ -80,7 +79,7 @@ export function DemoForm() {
 
   const field = (name: keyof DemoRequest, label: string, type = "text", autoComplete?: string) => (
     <div>
-      <label htmlFor={`demo-${name}`} className="mb-1.5 block text-sm font-semibold text-white">
+      <label htmlFor={`demo-${name}`} className="text-ink mb-1.5 block text-sm font-semibold">
         {label}
       </label>
       <input
@@ -93,7 +92,7 @@ export function DemoForm() {
         {...register(name)}
       />
       {errors[name] ? (
-        <p id={`demo-${name}-err`} className="mt-1.5 text-[0.82rem] text-[#ffb4b4]">
+        <p id={`demo-${name}-err`} className="mt-1.5 text-[0.82rem] text-red-700">
           {errors[name]?.message}
         </p>
       ) : null}
@@ -106,9 +105,9 @@ export function DemoForm() {
       noValidate
       aria-labelledby="demo-form-title"
       onSubmit={handleSubmit(onSubmit)}
-      className="bg-ink-2 grid gap-4 rounded-2xl border border-white/15 p-6 lg:p-8"
+      className="bg-surface border-line grid gap-4 rounded-2xl border p-6 shadow-[0_18px_50px_-24px_rgb(27_29_24/0.35)] lg:p-8"
     >
-      <h3 id="demo-form-title" className="font-sans text-[1.4rem] font-bold text-white">
+      <h3 id="demo-form-title" className="text-ink font-sans text-[1.4rem] font-bold">
         Request a demo
       </h3>
       {field("name", "Your name", "text", "name")}
@@ -117,7 +116,7 @@ export function DemoForm() {
       {field("phone", "Mobile number", "tel", "tel")}
       {field("address", "School address", "text", "street-address")}
       <div>
-        <label htmlFor="demo-board" className="mb-1.5 block text-sm font-semibold text-white">
+        <label htmlFor="demo-board" className="text-ink mb-1.5 block text-sm font-semibold">
           Board of your school
         </label>
         <select id="demo-board" className={inputClass} {...register("board")}>
@@ -139,12 +138,12 @@ export function DemoForm() {
           <option value="OTHER">Other (type it below)</option>
         </select>
         {errors.board ? (
-          <p className="mt-1.5 text-[0.82rem] text-[#ffb4b4]">{errors.board.message}</p>
+          <p className="mt-1.5 text-[0.82rem] text-red-700">{errors.board.message}</p>
         ) : null}
       </div>
       {watch("board") === "OTHER" ? field("boardOther", "Name of your board") : null}
       <div>
-        <label htmlFor="demo-role" className="mb-1.5 block text-sm font-semibold text-white">
+        <label htmlFor="demo-role" className="text-ink mb-1.5 block text-sm font-semibold">
           Your role
         </label>
         <select id="demo-role" className={inputClass} {...register("role")}>
@@ -153,23 +152,22 @@ export function DemoForm() {
           ))}
         </select>
       </div>
-      <Button
+      <button
         type="submit"
-        block
         disabled={isSubmitting}
-        className="bg-accent hover:bg-accent-ink rounded-xl font-bold text-white"
+        className="bg-accent hover:bg-accent-ink min-h-[50px] w-full rounded-xl px-6 text-base font-bold text-white transition-colors disabled:cursor-wait disabled:opacity-60"
       >
         {isSubmitting ? "Sending…" : "Send request"}
-      </Button>
+      </button>
       <p
         role="status"
         aria-live="polite"
-        className={cn("min-h-[1.2em] text-[0.9rem] text-[#bfe8cf]")}
+        className={cn("text-accent-ink min-h-[1.2em] text-[0.9rem] font-semibold")}
       >
         {done ? "Thank you. The ZAQSA team will contact you soon." : ""}
       </p>
       {failed ? (
-        <p role="alert" className="text-[0.9rem] text-[#ffb4b4]">
+        <p role="alert" className="text-[0.9rem] text-red-700">
           {failed}
         </p>
       ) : null}

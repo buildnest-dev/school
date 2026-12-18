@@ -127,7 +127,7 @@ export function FoldHero() {
             <div data-rise className="mt-7 flex flex-wrap gap-3">
               <a
                 href="#demo-name"
-                className="bg-ink hover:bg-ink-2 rounded-full px-7 py-3.5 font-semibold text-white transition-colors"
+                className="bg-accent hover:bg-accent-ink rounded-full px-7 py-3.5 font-semibold text-white transition-colors"
               >
                 Book a demo
               </a>
@@ -157,7 +157,7 @@ export function FoldHero() {
             </div>
             <div
               data-float
-              className="bg-ink absolute top-28 right-0 w-[230px] rounded-3xl p-5 text-white shadow-[0_24px_50px_-20px_rgb(27_29_24/0.5)]"
+              className="bg-accent-ink absolute top-28 right-0 w-[230px] rounded-3xl p-5 text-white shadow-[0_24px_50px_-20px_rgb(27_29_24/0.5)]"
             >
               <p className="text-on-dark text-xs font-bold tracking-wide uppercase">
                 December fees
@@ -349,7 +349,7 @@ function PhoneScreen({ tab }: { tab: number }) {
               </span>
             </div>
           ))}
-          <div className="bg-ink mt-auto rounded-full py-2 text-center font-bold text-white">
+          <div className="bg-accent mt-auto rounded-full py-2 text-center font-bold text-white">
             Save attendance
           </div>
         </>
@@ -372,7 +372,7 @@ function PhoneScreen({ tab }: { tab: number }) {
             <span>Outstanding</span>
             <b className="text-bad">₹80,000</b>
           </div>
-          <div className="bg-ink mt-auto rounded-full py-2 text-center font-bold text-white">
+          <div className="bg-accent mt-auto rounded-full py-2 text-center font-bold text-white">
             Issue receipt
           </div>
         </>
@@ -395,7 +395,7 @@ function PhoneScreen({ tab }: { tab: number }) {
           <div className="bg-paper text-muted rounded-xl p-3">
             “Show your working for each step.”
           </div>
-          <div className="bg-ink mt-auto rounded-full py-2 text-center font-bold text-white">
+          <div className="bg-accent mt-auto rounded-full py-2 text-center font-bold text-white">
             Submit answer
           </div>
         </>
@@ -414,7 +414,7 @@ function PhoneScreen({ tab }: { tab: number }) {
               <b>{m}/100</b>
             </div>
           ))}
-          <div className="bg-ink mt-auto rounded-full py-2 text-center font-bold text-white">
+          <div className="bg-accent mt-auto rounded-full py-2 text-center font-bold text-white">
             Release to families
           </div>
         </>
@@ -470,7 +470,7 @@ export function PlannerScene() {
                 aria-selected={i === tab}
                 onClick={() => setTab(i)}
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                  i === tab ? "bg-ink text-white" : "bg-surface text-ink hover:bg-paper"
+                  i === tab ? "bg-accent text-white" : "bg-surface text-ink hover:bg-paper"
                 }`}
               >
                 {x.tab}

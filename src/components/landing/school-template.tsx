@@ -410,6 +410,8 @@ function nextIndex(i: number, key: string, n: number) {
 const FPT_CSS = `
 .fpt-root{--fpt-bg:#f3f1eb;--fpt-surface:#ebe8df;--fpt-card:#fbfaf6;--fpt-ink:#1b1d18;--fpt-muted:#6a6c63;--fpt-line:rgba(27,29,24,.1);--fpt-peach:#f8e2d1;--fpt-sage:#e0e9d1;--fpt-sky:#dce6f9;--fpt-shadow:0 1px 2px rgba(27,29,24,.06),0 12px 32px -12px rgba(27,29,24,.18);--fpt-serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--fpt-sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;position:relative;min-height:var(--fpt-h);background:var(--fpt-bg);color:var(--fpt-ink);font-family:var(--fpt-sans);font-size:15px;line-height:1.5;overflow-x:clip;-webkit-font-smoothing:antialiased;color-scheme:light}
 .fpt-root[data-theme="dark"]{--fpt-bg:#11130f;--fpt-surface:#191c16;--fpt-card:#1f231c;--fpt-ink:#efede4;--fpt-muted:#a4a698;--fpt-line:rgba(239,237,228,.1);--fpt-peach:#33251c;--fpt-sage:#1f2a1b;--fpt-sky:#1a2334;--fpt-shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -16px rgba(0,0,0,.6);color-scheme:dark}
+/* the page-wide resets sit in the base layer so Tailwind classes on the sections below still win */
+@layer base{
 .fpt-root *,.fpt-root *::before,.fpt-root *::after{box-sizing:border-box}
 .fpt-root :where(svg,img,canvas){display:block;max-width:none}
 .fpt-root :where(h1,h2,h3,h4,p,ul,ol,figure,blockquote){margin:0;padding:0}
@@ -417,6 +419,7 @@ const FPT_CSS = `
 .fpt-root :where(button,input){font:inherit;color:inherit}
 .fpt-root :where(button){background:none;border:0;padding:0;cursor:pointer}
 .fpt-root :where(a){color:inherit;text-decoration:none}
+}
 .fpt-root :where(button,a,input,[tabindex]):focus-visible{outline:2px solid var(--fpt-accent);outline-offset:3px;border-radius:999px}
 .fpt-serif{font-family:var(--fpt-serif);font-weight:400;letter-spacing:-.01em}
 .fpt-h2{font-family:var(--fpt-serif);font-weight:400;font-size:clamp(34px,5vw,58px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
@@ -447,6 +450,14 @@ const FPT_CSS = `
 .fpt-nav-links a,.fpt-nav-links button{font-size:12.5px;padding:7px 11px;border-radius:999px;opacity:.86;transition:background .2s,opacity .2s}
 .fpt-nav-links a:hover,.fpt-nav-links button:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 .fpt-logo{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px;letter-spacing:-.02em}
+.fpt-brandimg{display:block;height:34px;width:auto;max-width:none}
+.fpt-brandimg.on-dark{display:none}
+.fpt-nav:not([data-compact="true"]) .fpt-brandimg.on-light{display:none}
+.fpt-nav:not([data-compact="true"]) .fpt-brandimg.on-dark{display:block}
+.fpt-root[data-theme="dark"] .fpt-brandimg.on-light{display:none}
+.fpt-root[data-theme="dark"] .fpt-brandimg.on-dark{display:block}
+.fpt-foot .fpt-brandimg{height:44px}
+.fpt-dialog .fpt-brandimg{height:40px}
 .fpt-nav-end{display:flex;justify-content:flex-end;align-items:center;gap:6px}
 .fpt-iconbtn{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;transition:background .2s}
 .fpt-iconbtn:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
@@ -882,13 +893,13 @@ function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   }
 }
 
-function Logo() {
+/** The real ZAQSA School logo: dark letters on light backgrounds, white letters on dark ones. */
+function Logo({ height = 34 }: { height?: number }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="14" fill="currentColor" opacity=".14" />
-      <path d="M9 21c0-7.5 5-12.5 14-12.5 0 9-5.5 14-13 14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M9 21.5c2.6-3.7 5.6-6 9-7.6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
+    <>
+      <img className="fpt-brandimg on-light" src="/brand/logo.png" alt="ZAQSA School" height={height} width={Math.round(height * 3)} />
+      <img className="fpt-brandimg on-dark" src="/brand/logo-light.png" alt="" aria-hidden="true" height={height} width={Math.round(height * 3)} />
+    </>
   )
 }
 
@@ -1210,7 +1221,7 @@ function CookPhone({ recipe }: { recipe: FptRecipe }) {
           {total > 0 ? (
             <div className="fpt-timer" role="timer" aria-live={running ? "off" : "polite"}>
               <span style={{ display: "grid" }}>
-                <small style={{ fontSize: 9.5, opacity: 0.8 }}>{left === 0 ? "Done!" : "Step timer"}</small>
+                <small style={{ fontSize: 9.5, opacity: 0.8 }}>{left === 0 ? "Done!" : "Time for this step"}</small>
                 <b>{mmss(shown)}</b>
               </span>
               <button onClick={() => {
@@ -1227,7 +1238,7 @@ function CookPhone({ recipe }: { recipe: FptRecipe }) {
             </div>
           ) : (
             <div className="fpt-timer" style={{ background: "var(--fpt-surface)", color: "var(--fpt-ink)" }}>
-              <span style={{ fontSize: 11 }}>No timer for this step</span>
+              <span style={{ fontSize: 11 }}>No set time for this step</span>
             </div>
           )}
           <div className="fpt-stepnav">
@@ -1362,7 +1373,6 @@ function Showcase({ dishes, saved, onSave, uid }: { dishes: FptDish[]; saved: st
   }
 
   const dish = dishes[idx]
-  const isSaved = dish ? saved.includes(dish.id) : false
 
   return (
     <>
@@ -1400,26 +1410,12 @@ function Showcase({ dishes, saved, onSave, uid }: { dishes: FptDish[]; saved: st
             onClick={() => clickCard(i)}
           >
             <Pic shot={d.image} w={420} h={490} eager={i < 3 || i > n - 3} />
-            <button
-              className="fpt-heart"
-              aria-pressed={saved.includes(d.id)}
-              aria-label={(saved.includes(d.id) ? "Unsave " : "Save ") + d.name}
-              tabIndex={i === idx ? 0 : -1}
-              onClick={(e) => {
-                e.stopPropagation()
-                onSave(d)
-              }}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill={saved.includes(d.id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" />
-              </svg>
-            </button>
           </div>
         ))}
       </div>
       {dish && (
         <div className="fpt-caption" aria-live="polite" key={dish.id}>
-          <h3>{dish.name}{isSaved ? " ♥" : ""}</h3>
+          <h3>{dish.name}</h3>
           <div>
             <span className="fpt-chip"><Icon name="clock" size={12} /> {dish.time} min to mark</span>
             <span className="fpt-chip"><Icon name="user" size={12} /> {dish.kcal} students</span>
@@ -1504,7 +1500,7 @@ function DownloadSheet({ brand, appStoreHref, playStoreHref, onRequestLink, onCl
         <button className="fpt-iconbtn fpt-x" onClick={onClose} aria-label="Close"><Icon name="x" /></button>
         <Logo />
         <h3 id="fpt-dl-title">Get {brand}</h3>
-        <p>Free for 14 days. Plans, grocery lists and cooking mode on iPhone and Android.</p>
+        <p>Book a demo and the ZAQSA team will set up a walkthrough with your own classes and fee plans.</p>
         <div className="fpt-stores">
           <a className="fpt-store" href={appStoreHref || "#"} onClick={(e) => !appStoreHref && e.preventDefault()}>
             <Icon name="phone" size={20} />
@@ -1575,7 +1571,7 @@ export default function SchoolTemplate({
   const [menu, setMenu] = React.useState(false)
   const [sheet, setSheet] = React.useState(false)
   const [tab, setTab] = React.useState(0)
-  const [saved, setSaved] = React.useState(["c7a"] as string[])
+  const [saved, setSaved] = React.useState([] as string[])
   const [bump, setBump] = React.useState(0)
   const [query, setQuery] = React.useState("")
   const [filters, setFilters] = React.useState(["protein"] as string[])
@@ -1806,13 +1802,9 @@ export default function SchoolTemplate({
           </div>
           <a className="fpt-logo" href="#" onClick={(e) => (e.preventDefault(), rootRef.current && rootRef.current.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth" }))}>
             <Logo />
-            {brand}
+            <span className="fpt-sr">{brand}</span>
           </a>
           <div className="fpt-nav-end">
-            <button className="fpt-iconbtn" aria-label={saved.length + " saved classes"} onClick={() => scrollTo("#classes")}>
-              <Icon name="heart" size={17} />
-              {saved.length > 0 && <span className="fpt-badge" key={bump} style={{ animation: "fpt-pop .45s cubic-bezier(.3,1.6,.5,1)" }}>{saved.length}</span>}
-            </button>
             <a className="fpt-btn fpt-btn-ghost fpt-signin" href="/sign-in">Sign in</a>
             <button className="fpt-iconbtn" aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} onClick={() => setDark(!dark)}>
               <Icon name={dark ? "sun" : "moon"} size={17} />
@@ -2077,7 +2069,7 @@ export default function SchoolTemplate({
             <div className="fpt-cook">
               <div className="fpt-tile fpt-cook-phone">
                 <CookPhone recipe={recipe} />
-                <p className="fpt-tile-t" style={{ justifySelf: "start" }}><b>Guided mode.</b> Step-by-step instructions with timers, so a new admission is done without a manual.</p>
+                <p className="fpt-tile-t" style={{ justifySelf: "start" }}><b>Guided mode.</b> Step-by-step instructions with the time each step takes, so a new admission is done without a manual.</p>
               </div>
               <div className="fpt-tile fpt-recipe">
                 <Pic shot={recipe.image} w={184} h={184} />
@@ -2206,7 +2198,7 @@ export default function SchoolTemplate({
         <footer className="fpt-foot">
           <div className="fpt-foot-top">
             <div>
-              <div className="fpt-logo"><Logo /> {brand}</div>
+              <div className="fpt-logo"><Logo /><span className="fpt-sr">{brand}</span></div>
               <p style={{ fontSize: 12.5, color: "var(--fpt-muted)", marginTop: 6 }}>{tagline}</p>
             </div>
             {footer.columns.map((col) => (
