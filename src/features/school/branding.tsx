@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { LoadingBlock } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
+import { useAsync } from "@/hooks/use-async";
 import { apiRequest } from "@/lib/api/client";
+import { useData } from "../shared/use-data";
 import { useBrand } from "../shared/brand";
 
 const MAX = 1024 * 1024;
@@ -96,31 +98,70 @@ function Slot({
   );
 }
 
-/** The logo, principal's signature and the school's own certificate designs. */
+interface ClassRow {
+  id: string;
+  name: string;
+  sections: { id: string; name: string }[];
+}
+
+const SIGNS: [string, string, string][] = [
+  ["vice-principal-sign", "Vice principal’s signature", "A signature on a plain background."],
+  ["exam-controller-sign", "Exam controller’s signature", "Printed on results and admit cards."],
+  ["accountant-sign", "Accountant’s signature", "Printed on fee receipts and bills."],
+  ["librarian-sign", "Librarian’s signature", "Printed on library clearance and no-dues."],
+];
+const STAMPS: [string, string, string][] = [
+  ["school-stamp", "School stamp / seal", "Round or square stamp, on a plain background."],
+  ["accountant-stamp", "Accountant’s stamp", "Used on fee receipts."],
+  ["librarian-stamp", "Librarian’s stamp", "Used on library papers."],
+  ["other-stamp", "Any other stamp", "For example the office or exam-cell stamp."],
+];
+const DESIGNS: [string, string][] = [
+  ["tpl-report-card", "Report card (result) design"],
+  ["tpl-marksheet", "Marksheet design"],
+  ["tpl-admit-card", "Admit card design"],
+  ["tpl-fee-receipt", "Fee receipt design"],
+  ["tpl-id-card", "ID card design"],
+  ["tpl-merit", "Merit certificate design"],
+  ["tpl-appreciation", "Appreciation certificate design"],
+  ["tpl-letterhead", "Letterhead design"],
+];
+
+/** The logo, signatures, stamps and the school's own designs for every printed paper. */
 export function Branding() {
   const { brand, ready, reload } = useBrand();
+  const extras = useData<{ files: Record<string, string> }>("/school/branding?extras=1", {
+    files: {},
+  });
+  const classes = useAsync(() => apiRequest<ClassRow[]>("/classes"), []);
   if (!ready) return <LoadingBlock rows={3} />;
+  const files = extras.data?.files ?? {};
+  const changed = () => {
+    reload();
+    extras.reload();
+  };
+  const grid = "grid gap-6 sm:grid-cols-2";
   return (
     <div className="grid max-w-4xl gap-5">
       <Card className="grid gap-5">
         <CardHeader
-          title="Logo and signature"
+          title="Logo and principal’s signature"
           hint="Printed on fee bills, receipts, report cards, certificates and ID cards."
         />
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className={grid}>
           <Slot
             slot="logo"
             title="School logo"
             hint="A square PNG or JPEG, up to 1 MB."
             image={brand.logo}
-            onChanged={reload}
+            onChanged={changed}
           />
           <Slot
             slot="principal-sign"
             title="Principal’s signature"
             hint="A signature on a plain background."
             image={brand.principalSign}
-            onChanged={reload}
+            onChanged={changed}
           />
         </div>
         <p className="text-muted text-xs">
@@ -130,10 +171,72 @@ export function Branding() {
       </Card>
       <Card className="grid gap-5">
         <CardHeader
+          title="Other signatures"
+          hint="Vice principal, exam controller, accountant and librarian."
+        />
+        <div className={grid}>
+          {SIGNS.map(([slot, title, hint]) => (
+            <Slot
+              key={slot}
+              slot={slot}
+              title={title}
+              hint={hint}
+              image={files[slot]}
+              onChanged={changed}
+            />
+          ))}
+        </div>
+      </Card>
+      <Card className="grid gap-5">
+        <CardHeader
+          title="Class teacher signatures"
+          hint="One for each section. Printed on that class’s report cards."
+        />
+        {classes.data?.length ? (
+          <div className={grid}>
+            {classes.data.flatMap((c) =>
+              c.sections.map((s) => (
+                <Slot
+                  key={s.id}
+                  slot={`class-sign-${s.id}`}
+                  title={`Class teacher, ${c.name} ${s.name}`}
+                  hint="A signature on a plain background."
+                  image={files[`class-sign-${s.id}`]}
+                  onChanged={changed}
+                />
+              )),
+            )}
+          </div>
+        ) : (
+          <p className="text-muted text-sm">
+            Add classes first, then upload each class teacher’s signature here.
+          </p>
+        )}
+      </Card>
+      <Card className="grid gap-5">
+        <CardHeader
+          title="Stamps"
+          hint="School stamp, accountant, librarian and any other stamp."
+        />
+        <div className={grid}>
+          {STAMPS.map(([slot, title, hint]) => (
+            <Slot
+              key={slot}
+              slot={slot}
+              title={title}
+              hint={hint}
+              image={files[slot]}
+              onChanged={changed}
+            />
+          ))}
+        </div>
+      </Card>
+      <Card className="grid gap-5">
+        <CardHeader
           title="Your certificate designs"
           hint="Upload a scan or picture of your school’s own certificate (without the student’s details). The system writes the student’s details onto it, so every certificate looks exactly like yours."
         />
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className={grid}>
           {(
             [
               ["bonafide", "Bonafide certificate"],
@@ -149,7 +252,26 @@ export function Branding() {
               hint="Landscape picture, up to 1 MB. Leave empty to use the standard design."
               image={brand.templates[t]}
               wide
-              onChanged={reload}
+              onChanged={changed}
+            />
+          ))}
+        </div>
+      </Card>
+      <Card className="grid gap-5">
+        <CardHeader
+          title="Your result, receipt and card designs"
+          hint="Report card, marksheet, admit card, fee receipt, ID card, merit and appreciation certificates and letterhead."
+        />
+        <div className={grid}>
+          {DESIGNS.map(([slot, title]) => (
+            <Slot
+              key={slot}
+              slot={slot}
+              title={title}
+              hint="A scan or picture without the student’s details, up to 1 MB."
+              image={files[slot]}
+              wide
+              onChanged={changed}
             />
           ))}
         </div>

@@ -227,7 +227,7 @@ export function LiveSettings() {
         <TabsList aria-label="Settings sections">
           {manages ? <TabsTrigger value="boards">Boards & grades</TabsTrigger> : null}
           <TabsTrigger value="roles">Roles & permissions</TabsTrigger>
-          {manages ? <TabsTrigger value="brand">Logo & certificates</TabsTrigger> : null}
+          {manages ? <TabsTrigger value="brand">Logo, stamps & designs</TabsTrigger> : null}
           {manages ? <TabsTrigger value="data">My data</TabsTrigger> : null}
           <TabsTrigger value="pages">Public pages</TabsTrigger>
           <TabsTrigger value="help">Help from ZAQSA</TabsTrigger>
