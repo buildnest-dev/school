@@ -7,6 +7,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { ApiError, apiRequest } from "@/lib/api/client";
 import { AdmissionFiles, saveAdmissionFiles } from "./admission-files";
+import { AdmissionPreview } from "./admission-preview";
 
 /** Same list as server/admission-form.ts (kept here so the browser bundle stays free of server code). */
 const DOCUMENTS = [
@@ -200,10 +201,18 @@ export function AdmissionForm() {
     source: "walk-in",
   });
   const [d, setD] = useState<Obj>({});
+  const [formNo, setFormNo] = useState("");
+  const [nextNo, setNextNo] = useState<number | null>(null);
   const [picked, setPicked] = useState<Partial<Record<"photo" | "birth" | "tc", File>>>({});
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(!!editId);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
+
+  useEffect(() => {
+    apiRequest<{ nextFormNo: number }>("/admissions/settings")
+      .then((r) => setNextNo(r.nextFormNo))
+      .catch(() => setNextNo(null));
+  }, []);
 
   useEffect(() => {
     apiRequest<ClassRow[]>("/classes")
@@ -222,6 +231,7 @@ export function AdmissionForm() {
           applyingForId: String(r.applyingForId ?? ""),
           source: String(r.source ?? "walk-in"),
         });
+        setFormNo(r.formNo ? String(r.formNo) : "");
         setD((r.details as Obj) ?? {});
       })
       .catch((e) =>
@@ -296,6 +306,7 @@ export function AdmissionForm() {
       ...(top.gender ? { gender: top.gender } : {}),
       ...(top.applyingForId ? { applyingForId: top.applyingForId } : {}),
       source: top.source,
+      ...(formNo.trim() ? { formNo: Number(formNo) } : {}),
       guardianName,
       guardianPhone,
       ...(guardianEmail ? { guardianEmail } : {}),
@@ -341,6 +352,26 @@ export function AdmissionForm() {
   return (
     <form onSubmit={submit} className="grid max-w-4xl gap-5" noValidate>
       <Card title="Application" note="Registration form: who is applying and for which class.">
+        <Field
+          id="adm-formno"
+          label="Form number"
+          hint={
+            editId
+              ? "Change it if this form was numbered on paper."
+              : "Leave empty to take the next number, or type the number written on a paper form."
+          }
+          error={errors.formNo?.[0]}
+        >
+          {(a) => (
+            <Input
+              {...a}
+              inputMode="numeric"
+              value={formNo}
+              placeholder={nextNo ? `Next: ${nextNo}` : ""}
+              onChange={(e) => setFormNo(e.target.value.replace(/\D/g, ""))}
+            />
+          )}
+        </Field>
         <Field id="adm-name" label="Student's full name" required error={errors.studentName?.[0]}>
           {(a) => (
             <Input
@@ -510,6 +541,15 @@ export function AdmissionForm() {
         <Button type="submit" disabled={busy || !top.studentName.trim()}>
           {busy ? "Saving…" : editId ? "Save changes" : "Save admission file"}
         </Button>
+        <AdmissionPreview
+          admissionId={editId}
+          formNo={formNo}
+          nextNo={nextNo}
+          top={top}
+          className={classes.find((c) => c.id === top.applyingForId)?.name ?? ""}
+          details={d}
+          photo={picked.photo}
+        />
         <Button type="button" variant="ghost" onClick={() => router.push("/school/admissions")}>
           Cancel
         </Button>

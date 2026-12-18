@@ -47,7 +47,10 @@ export const GET = handle(async (req: Request) => {
   // ?extras=1: every uploaded stamp, signature and design, for the Settings page only (the other
   // screens ask for the small answer below).
   if (new URL(req.url).searchParams.get("extras")) {
-    const all = await prisma.attachment.findMany({ where: { tenantId, entity: "brand" } });
+    const only = new URL(req.url).searchParams.get("slots")?.split(",").filter(Boolean);
+    const all = await prisma.attachment.findMany({
+      where: { tenantId, entity: "brand", ...(only ? { entityId: { in: only } } : {}) },
+    });
     return NextResponse.json({
       files: Object.fromEntries(all.map((f) => [f.entityId, asUrl(f.mime, f.bytes)])),
     });

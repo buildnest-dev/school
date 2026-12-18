@@ -58,6 +58,8 @@ model Tenant {
   /// Comma-separated feature keys ZAQSA has switched off (src/config/features.ts). Empty = all on.
   disabledFeatures String @default("")
   udiseCode    String? // optional UDISE+ school code
+  /// The last admission form number used before ZAQSA (for example last year's). New forms continue from it.
+  admissionFormLast Int?
   phone        String?
   email        String?
   address      String?
@@ -554,9 +556,12 @@ model Admission {
   notes         String?
   studentId     String?   @unique // set once enrolled
   details       String? // the full registration/admission/transport form, as JSON (server/admission-form.ts)
+  /// The form number printed on the admission form. The school can change it by hand.
+  formNo        Int?
   createdAt     DateTime  @default(now())
   tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
+  @@unique([tenantId, formNo])
   @@index([tenantId, stage])
 }
 
@@ -939,6 +944,7 @@ model Lead {
   email        String
   phone        String?
   address      String?
+  board        String? // a board code, or "Other: <name>"
   organisation String?
   productKey   String?
   message      String?

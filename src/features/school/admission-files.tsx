@@ -22,6 +22,7 @@ interface FileRow {
   id: string;
   name: string;
   size: number;
+  mime: string;
 }
 const MAX = 1024 * 1024;
 const asBase64 = (file: File) =>
@@ -52,6 +53,35 @@ export async function saveAdmissionFiles(admissionId: string, picked: Partial<Re
       },
     });
   }
+}
+
+/** A picture shows as it is; a PDF opens in its own tab so the person can check it. */
+function Preview({ file }: { file: File }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    const r = new FileReader();
+    r.onload = () => setUrl(String(r.result));
+    r.readAsDataURL(file);
+  }, [file]);
+  if (!url) return null;
+  return file.type.startsWith("image/") ? (
+    <div className="grid gap-1">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt={file.name}
+        className="border-line max-h-40 w-fit rounded-lg border object-contain"
+      />
+      <p className="text-muted text-xs">Will be saved: {file.name}</p>
+    </div>
+  ) : (
+    <p className="text-sm">
+      Will be saved: {file.name}{" "}
+      <a href={url} target="_blank" rel="noreferrer" className="underline">
+        Preview
+      </a>
+    </p>
+  );
 }
 
 /**
@@ -110,7 +140,15 @@ export function AdmissionFiles({
                 </Button>
               </p>
             ) : null}
-            {chosen ? <p className="text-sm">Will be saved: {chosen.name}</p> : null}
+            {chosen ? <Preview file={chosen} /> : null}
+            {have && !chosen && have.mime.startsWith("image/") ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={`${env.apiBaseUrl.replace(/\/$/, "")}/attachments/${have.id}?inline=1`}
+                alt={k.label}
+                className="border-line max-h-40 w-fit rounded-lg border object-contain"
+              />
+            ) : null}
             <input
               id={`adm-file-${k.kind}`}
               type="file"

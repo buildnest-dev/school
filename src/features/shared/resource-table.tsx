@@ -17,6 +17,8 @@ import { NewSchool } from "../platform/new-school";
 import { SchoolActions } from "../platform/school-actions";
 import { AddStudent } from "../school/add-student";
 import { EnquiryActions } from "../school/admit";
+import { FormNumberSetting } from "../school/form-number";
+import { ExportData } from "./export-data";
 import { StaffManage } from "../school/staff-actions";
 import { ImportStudents } from "../school/student-import";
 import { SalesDesk } from "../platform/desk";
@@ -268,6 +270,7 @@ export const TABLES: Record<string, TableConfig> = {
           <Button asChild>
             <Link href="/school/admissions/new">New admission</Link>
           </Button>
+          <FormNumberSetting onSaved={reload} />
           <QuickAdd
             label="Quick enquiry"
             title="Add an admission enquiry"
@@ -293,6 +296,7 @@ export const TABLES: Record<string, TableConfig> = {
     detailActions: (row, done, role) =>
       env.dataSource === "api" ? <EnquiryActions row={row} done={done} role={role} /> : null,
     columns: [
+      { key: "formNo", header: "Form no" },
       { key: "studentName", header: "Child", sortable: true },
       { key: "applyingFor", header: "Applying for", sortable: true },
       { key: "guardian", header: "Guardian", hideOnMobile: true },
@@ -745,6 +749,16 @@ function noticeTable(): TableConfig {
   };
 }
 
+/** Who may download a whole list: the school head, the office and HR. */
+const EXPORT_ROLES = [
+  "school_owner",
+  "principal",
+  "vice_principal",
+  "admission_officer",
+  "hr",
+  "accountant",
+];
+
 export function ResourceTableScreen({ screen }: ScreenProps) {
   const cfg = TABLES[screen.id];
   const services = useServices();
@@ -753,13 +767,34 @@ export function ResourceTableScreen({ screen }: ScreenProps) {
   const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   if (!cfg || !user) return null;
+  const canExport =
+    env.dataSource === "api" && screen.area === "school" && EXPORT_ROLES.includes(user.role);
   const svc = services.resource(cfg.resource);
   return (
     <>
       <PageHeader
         title={screen.title}
         description={screen.description}
-        actions={cfg.actions?.(user.role, () => setReloadKey((k) => k + 1))}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            {cfg.actions?.(user.role, () => setReloadKey((k) => k + 1))}
+            {canExport ? (
+              <ExportData
+                title={screen.title}
+                filename={screen.id}
+                load={async () => {
+                  const all: Record<string, unknown>[] = [];
+                  for (let page = 1; page <= 50; page++) {
+                    const r = await svc.list({ page, pageSize: 100, filters: cfg.fixedFilters });
+                    all.push(...(r.items as unknown as Record<string, unknown>[]));
+                    if (all.length >= r.total || !r.items.length) break;
+                  }
+                  return all;
+                }}
+              />
+            ) : null}
+          </div>
+        }
       />
       <DataTable
         caption={screen.title}

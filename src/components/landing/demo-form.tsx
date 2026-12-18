@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { demoRequestSchema, ROLE_OPTIONS, type DemoRequest } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
+import { boardValue, usePublicBoards } from "@/lib/use-public-boards";
 
 const inputClass =
   "min-h-[46px] w-full rounded-sm border border-white/25 bg-ink px-3 text-white transition-colors hover:border-white/60 focus-visible:border-accent-light focus-visible:outline-accent-light aria-[invalid=true]:border-[#ff9d9d]";
@@ -22,12 +23,25 @@ export function DemoForm() {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<DemoRequest>({
     resolver: zodResolver(demoRequestSchema),
-    defaultValues: { name: "", email: "", school: "", phone: "", address: "", role: ROLE_OPTIONS[0] },
+    defaultValues: {
+      name: "",
+      email: "",
+      school: "",
+      phone: "",
+      address: "",
+      board: "",
+      boardOther: "",
+      role: ROLE_OPTIONS[0],
+    },
   });
 
+  const boards = usePublicBoards();
+  const national = boards.filter((b) => b.kind !== "state");
+  const state = boards.filter((b) => b.kind === "state");
   const onSubmit = async (v: DemoRequest) => {
     setFailed("");
     try {
@@ -42,6 +56,7 @@ export function DemoForm() {
           organisation: v.school,
           phone: v.phone,
           address: v.address,
+          board: boardValue(v.board, v.boardOther),
           productKey: "school",
           message: `Role: ${v.role}`,
           website: trap,
@@ -102,6 +117,33 @@ export function DemoForm() {
       {field("phone", "Mobile number", "tel", "tel")}
       {field("address", "School address", "text", "street-address")}
       <div>
+        <label htmlFor="demo-board" className="mb-1.5 block text-sm font-semibold text-white">
+          Board of your school
+        </label>
+        <select id="demo-board" className={inputClass} {...register("board")}>
+          <option value="">Choose your board</option>
+          {national.map((b) => (
+            <option key={b.code} value={b.code}>
+              {b.code}
+            </option>
+          ))}
+          {state.length ? (
+            <optgroup label="State boards">
+              {state.map((b) => (
+                <option key={b.code} value={b.code}>
+                  {b.name}
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
+          <option value="OTHER">Other (type it below)</option>
+        </select>
+        {errors.board ? (
+          <p className="mt-1.5 text-[0.82rem] text-[#ffb4b4]">{errors.board.message}</p>
+        ) : null}
+      </div>
+      {watch("board") === "OTHER" ? field("boardOther", "Name of your board") : null}
+      <div>
         <label htmlFor="demo-role" className="mb-1.5 block text-sm font-semibold text-white">
           Your role
         </label>
@@ -115,7 +157,7 @@ export function DemoForm() {
         type="submit"
         block
         disabled={isSubmitting}
-        className="bg-accent text-white rounded-xl font-bold hover:bg-accent-ink"
+        className="bg-accent hover:bg-accent-ink rounded-xl font-bold text-white"
       >
         {isSubmitting ? "Sending…" : "Send request"}
       </Button>

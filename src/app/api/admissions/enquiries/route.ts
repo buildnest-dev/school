@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { HttpError, requireTenant } from "@/server/auth";
 import { like, prisma } from "@/server/db";
-import { adminRow, EnquiryBody, STAGES } from "@/server/admissions";
+import { adminRow, createAdmission, EnquiryBody, STAGES } from "@/server/admissions";
 import { assertSameOrigin, handle } from "@/server/http";
 
 const ROLES = [
@@ -52,13 +52,10 @@ export const POST = handle(async (req: Request) => {
     if (!c) throw new HttpError(422, "bad_class", "Unknown class.");
   }
   const { details, ...rest } = b;
-  const a = await prisma.admission.create({
-    data: {
-      ...rest,
-      dob: b.dob ? new Date(b.dob) : null,
-      details: details ? JSON.stringify(details) : null,
-      tenantId,
-    },
+  const a = await createAdmission(tenantId, {
+    ...rest,
+    dob: b.dob ? new Date(b.dob) : null,
+    details: details ? JSON.stringify(details) : null,
   });
   await prisma.auditLog.create({
     data: {
@@ -70,7 +67,7 @@ export const POST = handle(async (req: Request) => {
     },
   });
   return NextResponse.json(
-    { ok: true, mode: "api", id: a.id, message: "Enquiry added." },
+    { ok: true, mode: "api", id: a.id, formNo: a.formNo, message: "Enquiry added." },
     { status: 201 },
   );
 });

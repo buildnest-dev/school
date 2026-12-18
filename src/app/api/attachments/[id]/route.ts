@@ -17,12 +17,16 @@ async function find(ctx: Ctx, write: boolean) {
 }
 
 /** The file itself, always as a download so nothing in it runs inside the app. */
-export const GET = handle(async (_req: Request, ctx: Ctx) => {
+export const GET = handle(async (req: Request, ctx: Ctx) => {
   const { row } = await find(ctx, false);
+  // ?inline=1 shows a picture in a preview; anything else (PDFs included) is only ever a download.
+  const inline =
+    new URL(req.url).searchParams.get("inline") === "1" &&
+    (row.mime === "image/png" || row.mime === "image/jpeg");
   return new Response(new Uint8Array(row.bytes), {
     headers: {
       "Content-Type": row.mime,
-      "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(row.name)}`,
+      "Content-Disposition": `${inline ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(row.name)}`,
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "private, no-store",
     },

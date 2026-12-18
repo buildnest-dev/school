@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { demoRequestSchema, ROLE_OPTIONS, type DemoRequest } from "@/lib/schemas";
+import { boardValue, usePublicBoards } from "@/lib/use-public-boards";
 
 /**
  * Sign-up. Schools are not self-serve: this sends a request to the ZAQSA team (same public lead
@@ -19,12 +20,25 @@ export function GetStartedForm() {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<DemoRequest>({
     resolver: zodResolver(demoRequestSchema),
-    defaultValues: { name: "", email: "", school: "", phone: "", address: "", role: ROLE_OPTIONS[0] },
+    defaultValues: {
+      name: "",
+      email: "",
+      school: "",
+      phone: "",
+      address: "",
+      board: "",
+      boardOther: "",
+      role: ROLE_OPTIONS[0],
+    },
   });
 
+  const boards = usePublicBoards();
+  const national = boards.filter((b) => b.kind !== "state");
+  const state = boards.filter((b) => b.kind === "state");
   const onSubmit = async (v: DemoRequest) => {
     setFailed("");
     try {
@@ -38,6 +52,7 @@ export function GetStartedForm() {
           organisation: v.school,
           phone: v.phone,
           address: v.address,
+          board: boardValue(v.board, v.boardOther),
           productKey: "school",
           message: `Sign-up request. Role: ${v.role}`,
           website: trap,
@@ -100,6 +115,38 @@ export function GetStartedForm() {
       <Field id="gs-address" label="School address" required error={errors.address?.message}>
         {(a) => <Input {...a} autoComplete="street-address" {...register("address")} />}
       </Field>
+      <Field id="gs-board" label="Board of your school" required error={errors.board?.message}>
+        {(a) => (
+          <Select {...a} {...register("board")}>
+            <option value="">Choose your board</option>
+            {national.map((b) => (
+              <option key={b.code} value={b.code}>
+                {b.code}
+              </option>
+            ))}
+            {state.length ? (
+              <optgroup label="State boards">
+                {state.map((b) => (
+                  <option key={b.code} value={b.code}>
+                    {b.name}
+                  </option>
+                ))}
+              </optgroup>
+            ) : null}
+            <option value="OTHER">Other (type it below)</option>
+          </Select>
+        )}
+      </Field>
+      {watch("board") === "OTHER" ? (
+        <Field
+          id="gs-board-other"
+          label="Name of your board"
+          required
+          error={errors.boardOther?.message}
+        >
+          {(a) => <Input {...a} {...register("boardOther")} />}
+        </Field>
+      ) : null}
       <Field id="gs-role" label="Your role">
         {(a) => (
           <Select {...a} {...register("role")}>

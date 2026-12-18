@@ -14,6 +14,9 @@ interface BoardRow {
   name: string;
   kind: string;
 }
+/** A board typed or chosen on the demo form: a board in the list, or "Other: <name>". */
+const boardFromLead = (b?: string) =>
+  !b ? {} : b.startsWith("Other: ") ? { board: "OTHER", boardOther: b.slice(7) } : { board: b };
 const PLANS = ["trial", "starter", "growth", "premium"];
 
 /** The school year starts on 1 April, so before April we are still in the year that began last year. */
@@ -42,6 +45,7 @@ const empty = () => ({
   phone: "",
   address: "",
   board: "CBSE",
+  boardOther: "",
   yearLabel: currentYearLabel(),
   plan: "trial",
 });
@@ -64,6 +68,7 @@ export function NewSchool({
     ownerEmail?: string;
     phone?: string;
     address?: string;
+    board?: string;
   };
   label?: string;
   variant?: "primary" | "ghost";
@@ -129,7 +134,9 @@ export function NewSchool({
             : {}),
           ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
           ...(form.address.trim() ? { address: form.address.trim() } : {}),
-          boardCodes: [form.board],
+          ...(form.board === "OTHER"
+            ? { boardCodes: [], otherBoard: form.boardOther.trim() }
+            : { boardCodes: [form.board] }),
           yearLabel: form.yearLabel,
           plan: form.plan,
         },
@@ -168,6 +175,7 @@ export function NewSchool({
               ownerEmail: prefill.ownerEmail ?? "",
               phone: prefill.phone ?? "",
               address: prefill.address ?? "",
+              ...boardFromLead(prefill.board),
             });
             setSlugTouched(false);
           }
@@ -254,6 +262,7 @@ export function NewSchool({
                       {b.label}
                     </option>
                   ))}
+                  <option value="OTHER">Other (type the name)</option>
                   {stateBoards.length ? (
                     <optgroup label="State boards">
                       {stateBoards.map((b) => (
@@ -266,6 +275,11 @@ export function NewSchool({
                 </Select>
               )}
             </Field>
+            {form.board === "OTHER" ? (
+              <Field id="ns-board-other" label="Name of the board" error={errors.otherBoard?.[0]}>
+                {(a) => <Input {...a} autoComplete="off" {...bind("boardOther")} />}
+              </Field>
+            ) : null}
             <Field id="ns-year" label="First year" error={errors.yearLabel?.[0]}>
               {(a) => <Input {...a} autoComplete="off" {...bind("yearLabel")} />}
             </Field>

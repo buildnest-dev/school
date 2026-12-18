@@ -13,6 +13,7 @@ import { AREA_ROOT, ROLE_AREA } from "@/config/screens";
 import { todayIso } from "@/config/env";
 import { useSession } from "@/hooks/use-session";
 import { downloadCsv } from "../shared/csv";
+import { PrintBoxes } from "../shared/print-boxes";
 import { rupees } from "../shared/format";
 import { sampleId, useData } from "../shared/use-data";
 import { linesText, readLines, type PayLine } from "./pay-lines";
@@ -110,6 +111,7 @@ function PayrollBody({ month }: { month: string }) {
   const root = AREA_ROOT[ROLE_AREA[useSession().user?.role ?? "school_owner"]];
   const d = useData<Payroll>(`/payroll?month=${month}`, samplePayroll(month));
   const [editing, setEditing] = useState<PayRow | null>(null);
+  const [slipsOpen, setSlipsOpen] = useState(false);
   if (d.error) return <ErrorState message={d.error.message} onRetry={d.reload} />;
   if (!d.data) return <LoadingBlock />;
   if (!d.data.rows.length) return <EmptyState title="No staff yet" />;
@@ -117,8 +119,35 @@ function PayrollBody({ month }: { month: string }) {
     ...p,
     rows: p.rows.map((r) => (r.staffId === id ? f(r) : r)),
   });
+  const slipBoxes = d.data.rows.map((r) => ({
+    key: r.staffId,
+    title: r.name,
+    subtitle: `Employee ID: ${r.employeeNo}`,
+    lines: [
+      ["Month", month],
+      ...r.earnings.map((l) => [l.label, rupees(l.rupees)] as [string, string]),
+      ...r.deductions.map((l) => [`Less: ${l.label}`, rupees(l.rupees)] as [string, string]),
+      ...(r.attendance
+        ? ([
+            ["Days present", `${r.attendance.present} of ${r.attendance.workingDays}`],
+            ["Unpaid days", String(r.attendance.unpaidDays)],
+          ] as [string, string][])
+        : []),
+      ["Status", r.slip ? r.slip.status : "not made yet"],
+    ] as [string, string][],
+    total: ["Net pay", rupees(r.slip ? r.slip.net : r.net)] as [string, string],
+  }));
   return (
     <>
+      {slipsOpen ? (
+        <PrintBoxes
+          open
+          onOpenChange={() => setSlipsOpen(false)}
+          title={`Payslips, ${month}`}
+          note="A box for each staff member: employee ID, pay, deductions and net pay."
+          boxes={slipBoxes}
+        />
+      ) : null}
       <div className="mb-4 flex flex-wrap gap-2">
         <Button
           disabled={d.busy}
@@ -155,6 +184,9 @@ function PayrollBody({ month }: { month: string }) {
           }
         >
           Recalculate drafts
+        </Button>
+        <Button variant="ghost" onClick={() => setSlipsOpen(true)}>
+          Download all payslips (PDF)
         </Button>
         <Button
           variant="ghost"

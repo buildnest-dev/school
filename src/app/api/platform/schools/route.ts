@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { GENERIC_SCALE } from "@/data/boards";
 import { TEAM_EMAIL_MESSAGE, createLogin } from "@/server/accounts";
 import { HttpError } from "@/server/auth";
 import { like, prisma } from "@/server/db";
@@ -21,7 +22,9 @@ const Body = z.object({
   email: z.string().trim().toLowerCase().email().optional(),
   address: z.string().trim().max(300).optional(),
   stateId: z.string().optional(),
-  boardCodes: z.array(z.string().trim().toUpperCase()).min(1, "Choose at least one board").max(8),
+  boardCodes: z.array(z.string().trim().toUpperCase()).max(8).default([]),
+  /** A board that is not in the list: its name, typed by the team. It is added with the usual grading scale. */
+  otherBoard: z.string().trim().min(2).max(80).optional(),
   /** First year label, e.g. 2026-27. The year runs 1 April to 31 March. */
   yearLabel: z.string().regex(/^\d{4}-\d{2}$/, "Use the format 2026-27"),
   plan: z.enum(PLANS).default("trial"),
@@ -98,6 +101,25 @@ export const POST = handle(async (req: Request) => {
       throw new HttpError(422, "bad_date", "That start date does not exist.");
     const owner = await prisma.user.findUnique({ where: { email: b.ownerEmail } });
     if (owner?.isPlatformAdmin) throw new HttpError(422, "team_email", TEAM_EMAIL_MESSAGE);
+    if (b.otherBoard) {
+      const code = `CUSTOM-${b.otherBoard
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 40)}`;
+      await prisma.board.upsert({
+        where: { code },
+        update: {},
+        create: {
+          code,
+          name: b.otherBoard,
+          kind: "custom",
+          gradeScale: JSON.stringify(GENERIC_SCALE),
+        },
+      });
+      b.boardCodes.push(code);
+    }
+    if (!b.boardCodes.length) throw new HttpError(422, "bad_board", "Choose a board.");
     const boards = await prisma.board.findMany({ where: { code: { in: b.boardCodes } } });
     if (boards.length !== new Set(b.boardCodes).size)
       throw new HttpError(422, "bad_board", "One of the boards is not recognised.");

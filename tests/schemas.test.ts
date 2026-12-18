@@ -7,6 +7,9 @@ describe("demoRequestSchema", () => {
     name: "Asha Rao",
     email: "asha@example.org",
     school: "Northfield Academy",
+    phone: "9876543210",
+    address: "12 Park Road, Pune",
+    board: "CBSE",
     role: "Owner / committee",
   };
 
@@ -23,6 +26,19 @@ describe("demoRequestSchema", () => {
       expect(messages).toContain("Please enter your name.");
       expect(messages).toContain("Please enter your school or group name.");
     }
+  });
+
+  it("needs a board, and the name of the board when Other is chosen", () => {
+    expect(demoRequestSchema.safeParse({ ...valid, board: "" }).success).toBe(false);
+    expect(demoRequestSchema.safeParse({ ...valid, board: "OTHER" }).success).toBe(false);
+    expect(
+      demoRequestSchema.safeParse({ ...valid, board: "OTHER", boardOther: "Tagore Board" }).success,
+    ).toBe(true);
+  });
+
+  it("needs a mobile number and an address", () => {
+    expect(demoRequestSchema.safeParse({ ...valid, phone: "12345" }).success).toBe(false);
+    expect(demoRequestSchema.safeParse({ ...valid, address: "" }).success).toBe(false);
   });
 
   it("rejects an unknown role", () => {

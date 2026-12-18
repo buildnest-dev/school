@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readOff } from "@/config/features";
-import { EnquiryBody } from "@/server/admissions";
+import { createAdmission, EnquiryBody } from "@/server/admissions";
 import { HttpError } from "@/server/auth";
 import { prisma } from "@/server/db";
 import { assertSameOrigin, handle, throttle } from "@/server/http";
@@ -11,7 +11,7 @@ import { assertSameOrigin, handle, throttle } from "@/server/http";
  * per-IP throttle, a honeypot field, and the same validation as the staff form. It only ever
  * creates an enquiry in the "new" stage for an active school; it reads nothing back.
  */
-const Body = EnquiryBody.omit({ source: true, notes: true, details: true }).extend({
+const Body = EnquiryBody.omit({ source: true, notes: true, details: true, formNo: true }).extend({
   /** Honeypot: real people leave this empty. */
   website: z.string().max(0).optional(),
 });
@@ -37,8 +37,10 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: s
     });
     if (!c) throw new HttpError(422, "bad_class", "Unknown class.");
   }
-  await prisma.admission.create({
-    data: { ...b, dob: b.dob ? new Date(b.dob) : null, tenantId: tenant.id, source: "website" },
+  await createAdmission(tenant.id, {
+    ...b,
+    dob: b.dob ? new Date(b.dob) : null,
+    source: "website",
   });
   return NextResponse.json(
     { ok: true, message: "Thank you. The school will contact you." },
