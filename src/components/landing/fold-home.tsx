@@ -2,9 +2,7 @@
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ROUTES } from "@/lib/site";
 import { FinderBar } from "./portal-client";
 
 if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
@@ -131,12 +129,6 @@ export function FoldHero() {
               >
                 Book a demo
               </a>
-              <Link
-                href={ROUTES.signIn}
-                className="bg-surface text-ink hover:bg-paper-2 rounded-full px-7 py-3.5 font-semibold shadow-sm transition-colors"
-              >
-                Sign in to your school
-              </Link>
             </div>
           </div>
 

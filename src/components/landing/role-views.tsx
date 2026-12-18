@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { ROUTES } from "@/lib/site";
 
 /**
  * "A home for everyone in the school": one tab per role, each showing the real home screen of the
@@ -207,12 +205,6 @@ export function RoleViews() {
           <p className="text-muted mt-5 text-[0.82rem]">
             Screen from the demo school, with sample data. Each person sees only what is theirs.
           </p>
-          <Link
-            href={ROUTES.signIn}
-            className="bg-accent hover:bg-accent-ink mt-6 inline-flex rounded-xl px-6 py-3 font-bold text-white transition-colors"
-          >
-            Sign in
-          </Link>
         </div>
         <div>{view.device === "desktop" ? <Desktop view={view} /> : <Phone view={view} />}</div>
       </div>

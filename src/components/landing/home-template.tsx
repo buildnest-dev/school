@@ -24,7 +24,6 @@ const FOOTER = {
       title: "Get started",
       links: [
         { label: "Book a demo", href: "#demo" },
-        { label: "Sign in", href: "/sign-in" },
         { label: "Get started", href: "/get-started" },
       ],
     },
@@ -63,6 +62,7 @@ export function HomeTemplate({ after }: { after: ReactNode }) {
       theme="light"
       className="school-fpt"
       onDownload={toDemo}
+      hideSignIn
       after={after}
       nav={NAV}
       showcase={null}

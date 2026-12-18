@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { DemoForm } from "@/components/landing/demo-form";
 import { Icon } from "@/components/ui/icon";
 import { CAPABILITIES, featureId } from "@/lib/data/content";
-import { infoHref, ROUTES } from "@/lib/site";
+import { infoHref } from "@/lib/site";
 import { HowStarts } from "./fold-home";
 import { HomeTemplate } from "./home-template";
 import { AdmissionSteps, FourViews, PlatformCards } from "./product-sections";
@@ -138,12 +138,6 @@ function Demo() {
             >
               Book a Demo
             </a>
-            <Link
-              href={ROUTES.signIn}
-              className="border-accent text-accent-ink hover:bg-accent rounded-xl border-2 px-6 py-3 font-bold transition-colors hover:text-white"
-            >
-              Sign in
-            </Link>
           </div>
         </div>
         <DemoForm />

@@ -133,6 +133,8 @@ export type FptProps = {
   appStoreHref?: string
   playStoreHref?: string
   onDownload?: () => unknown
+  /** Leaves the Sign in button out of the header. */
+  hideSignIn?: boolean
   /** Return or resolve `false`, or throw, to show an error. Without it, sending is simulated. */
   onRequestLink?: (email: string) => unknown
   onSave?: (dish: FptDish, saved: boolean) => unknown
@@ -239,7 +241,7 @@ const DEFAULT_GROCERIES = [
 const DEFAULT_FOOTER = {
   columns: [
     { title: "Product", links: [{ label: "Modules", href: "#features" }, { label: "Who it's for", href: "#roles" }, { label: "Product tour", href: "#showcase" }] },
-    { title: "Get started", links: [{ label: "Book a demo", href: "#demo" }, { label: "Sign in", href: "/sign-in" }, { label: "Get started", href: "/get-started" }] },
+    { title: "Get started", links: [{ label: "Book a demo", href: "#demo" }, { label: "Get started", href: "/get-started" }] },
     { title: "Help", links: [{ label: "Help centre", href: "/info/help" }, { label: "Guides", href: "/info/guides" }, { label: "Contact", href: "/info/contact" }] },
     { title: "Company", links: [{ label: "FAQ", href: "/info/faq" }, { label: "Privacy", href: "/info/privacy" }, { label: "Terms", href: "/info/terms" }] },
   ],
@@ -1553,6 +1555,7 @@ export default function SchoolTemplate({
   appStoreHref,
   playStoreHref,
   onDownload,
+  hideSignIn,
   onRequestLink,
   onSave,
   height = "100svh",
@@ -1805,7 +1808,7 @@ export default function SchoolTemplate({
             <span className="fpt-sr">{brand}</span>
           </a>
           <div className="fpt-nav-end">
-            <a className="fpt-btn fpt-btn-ghost fpt-signin" href="/sign-in">Sign in</a>
+            {!hideSignIn && <a className="fpt-btn fpt-btn-ghost fpt-signin" href="/sign-in">Sign in</a>}
             <button className="fpt-iconbtn" aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} onClick={() => setDark(!dark)}>
               <Icon name={dark ? "sun" : "moon"} size={17} />
             </button>
