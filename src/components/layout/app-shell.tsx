@@ -26,6 +26,7 @@ import { useSession } from "@/hooks/use-session";
 import { cn } from "@/lib/utils";
 import type { Area, Role } from "@/types";
 import { BrandLogo } from "./brand-logo";
+import { SchoolFavicon, SchoolMark, SchoolSidebarBrand, useSchoolIdentity } from "./school-brand";
 import { NAV_ICONS } from "./nav-icons";
 
 /** How far the side menu was scrolled, kept while moving between pages. */
@@ -264,6 +265,8 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
   const nav = useNav(area, user?.role, user?.disabledFeatures);
   const asideRef = useRef<HTMLElement>(null);
   const signedIn = !!user;
+  const school = useSchoolIdentity(!!user?.tenantName);
+  const schoolIdentity = user?.tenantName && school ? { ...school, name: user.tenantName } : null;
   // The menu is drawn again on every page, so it would jump back to the top. Keep where it was
   // scrolled, and make sure the page you are on is in view.
   useLayoutEffect(() => {
@@ -333,6 +336,7 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
 
   return (
     <div className="app-shell bg-page min-h-screen lg:grid lg:grid-cols-[230px_1fr]">
+      <SchoolFavicon logo={schoolIdentity?.logo} path={pathname} />
       <a
         href="#app-main"
         className="bg-ink fixed top-[-60px] left-4 z-[100] rounded-sm px-4 py-2.5 text-white focus:top-3"
@@ -348,7 +352,11 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
         className="on-dark bg-sidebar sticky top-0 hidden h-screen flex-col overflow-y-auto px-4 py-5 lg:flex"
         aria-label={`${AREA_LABEL[area]} navigation`}
       >
-        <BrandLogo onDark className="mb-1 px-1" />
+        {schoolIdentity ? (
+          <SchoolSidebarBrand school={schoolIdentity} />
+        ) : (
+          <BrandLogo onDark className="mb-1 px-1" />
+        )}
         <p className="text-gold mb-6 px-1 text-xs font-semibold tracking-wide">
           {AREA_LABEL[area]}
         </p>
@@ -386,7 +394,11 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
                 >
                   <Dialog.Title className="sr-only">Menu</Dialog.Title>
                   <div className="mb-5 flex items-center justify-between">
-                    <BrandLogo onDark />
+                    {schoolIdentity ? (
+                      <SchoolSidebarBrand school={schoolIdentity} />
+                    ) : (
+                      <BrandLogo onDark />
+                    )}
                     <Dialog.Close
                       className="grid size-11 place-items-center rounded-md text-white hover:bg-white/10"
                       aria-label="Close menu"
@@ -409,7 +421,8 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
           </div>
           <div className="ml-auto flex items-center gap-3 text-sm">
             <NotificationBell userId={user.id} role={user.role} />
-            <span className="border-line bg-surface text-ink hidden rounded-full border px-3 py-1 text-xs font-semibold sm:inline-block">
+            <span className="border-line bg-surface text-ink hidden items-center gap-2 rounded-full border py-1 pr-3 pl-1.5 text-xs font-semibold sm:inline-flex">
+              {schoolIdentity ? <SchoolMark school={schoolIdentity} size={24} /> : null}
               {user.tenantName ?? "Platform"}
             </span>
             <span className="border-line bg-surface shadow-card hidden items-center gap-2.5 rounded-full border py-1.5 pr-4 pl-1.5 sm:flex">

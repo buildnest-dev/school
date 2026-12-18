@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { useBrand } from "./brand";
 import { downloadCsv } from "./csv";
 import { prettyKey } from "./format";
-import { PrintBoxes, type PrintBox } from "./print-boxes";
+import { downloadBoxesPdf } from "./pdf-boxes";
+import type { PrintBox } from "./print-boxes";
 
 type Row = Record<string, unknown>;
 
@@ -56,7 +58,8 @@ export function ExportData({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [boxes, setBoxes] = useState<PrintBox[] | null>(null);
+  const { brand } = useBrand();
+  const [count, setCount] = useState<number | null>(null);
 
   const run = async (kind: "pdf" | "csv") => {
     setBusy(true);
@@ -73,20 +76,26 @@ export function ExportData({
         setOpen(false);
         return;
       }
-      setBoxes(
-        rows.map((r, i) => {
-          const t = TITLE_KEYS.find((k) => show(r[k]));
-          const s = SUB_KEYS.find((k) => show(r[k]));
-          return {
-            key: String(r.id ?? i),
-            title: t ? show(r[t]) : `#${i + 1}`,
-            subtitle: s ? `${prettyKey(s)}: ${show(r[s])}` : undefined,
-            lines: keys
-              .filter((k) => k !== t && k !== s && show(r[k]))
-              .map((k) => [prettyKey(k), show(r[k])] as [string, string]),
-          };
-        }),
-      );
+      const boxes: PrintBox[] = rows.map((r, i) => {
+        const t = TITLE_KEYS.find((k) => show(r[k]));
+        const s = SUB_KEYS.find((k) => show(r[k]));
+        return {
+          key: String(r.id ?? i),
+          title: t ? show(r[t]) : `#${i + 1}`,
+          subtitle: s ? `${prettyKey(s)}: ${show(r[s])}` : undefined,
+          lines: keys
+            .filter((k) => k !== t && k !== s && show(r[k]))
+            .map((k) => [prettyKey(k), show(r[k])] as [string, string]),
+        };
+      });
+      await downloadBoxesPdf({
+        brand,
+        title,
+        note: "As filtered on the screen.",
+        boxes,
+        filename,
+      });
+      setCount(rows.length);
       setOpen(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load the list. Please try again.");
@@ -104,14 +113,14 @@ export function ExportData({
         open={open}
         onOpenChange={(o) => !busy && setOpen(o)}
         title={`Download ${title}`}
-        description="Everything in this list, not only this page. Filters on the screen are not applied."
+        description="The whole list that matches your search and filters on the screen, not only this page."
       >
         <div className="grid gap-3">
           <Button disabled={busy} onClick={() => void run("pdf")}>
-            {busy ? "Getting the list…" : "PDF: a box for each person"}
+            {busy ? "Getting the list…" : "Download PDF: a box for each person"}
           </Button>
           <Button variant="ghost" disabled={busy} onClick={() => void run("csv")}>
-            Excel sheet (CSV)
+            Download Excel sheet (CSV)
           </Button>
           {error ? (
             <p role="alert" className="text-bad text-sm font-medium">
@@ -120,8 +129,10 @@ export function ExportData({
           ) : null}
         </div>
       </Dialog>
-      {boxes ? (
-        <PrintBoxes open onOpenChange={() => setBoxes(null)} title={title} boxes={boxes} />
+      {count !== null ? (
+        <p role="status" className="sr-only">
+          Downloaded {count} in {title}.
+        </p>
       ) : null}
     </>
   );

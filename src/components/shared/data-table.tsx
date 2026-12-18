@@ -43,6 +43,7 @@ export function DataTable<T extends { id: string }>({
   toolbar,
   reloadKey,
   initialSort,
+  onQuery,
 }: {
   caption: string;
   columns: Column<T>[];
@@ -57,6 +58,8 @@ export function DataTable<T extends { id: string }>({
   /** Change to force a reload (e.g. after a mutation). */
   reloadKey?: unknown;
   initialSort?: { key: string; order: "asc" | "desc" };
+  /** Told the search, sort and filters on screen, so a Download can follow the same list. */
+  onQuery?: (p: ListParams) => void;
 }) {
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
@@ -71,6 +74,18 @@ export function DataTable<T extends { id: string }>({
   useEffect(() => {
     loadRef.current = load;
   });
+  const onQueryRef = useRef(onQuery);
+  useEffect(() => {
+    onQueryRef.current = onQuery;
+    onQueryRef.current?.({
+      q: debouncedQ,
+      page: 1,
+      pageSize: 100,
+      sort: sort?.key,
+      order: sort?.order,
+      filters: filterVals,
+    });
+  }, [onQuery, debouncedQ, sort, filterVals]);
 
   useEffect(() => {
     const t = setTimeout(() => {

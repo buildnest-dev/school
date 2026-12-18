@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { DataTable, type Column, type FilterDef } from "@/components/shared/data-table";
 import { PageHeader } from "@/components/shared/blocks";
 import { StatusBadge } from "@/components/ui/badge";
@@ -12,7 +12,7 @@ import { env } from "@/config/env";
 import { useServices } from "@/hooks/use-services";
 import { useSession } from "@/hooks/use-session";
 import type { ResourceKey } from "@/services/types";
-import type { Role } from "@/types";
+import type { ListParams, Role } from "@/types";
 import { NewSchool } from "../platform/new-school";
 import { SchoolActions } from "../platform/school-actions";
 import { AddStudent } from "../school/add-student";
@@ -766,6 +766,8 @@ export function ResourceTableScreen({ screen }: ScreenProps) {
   const router = useRouter();
   const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  // the search, sort and filters on screen, so Download gives the same list
+  const shown = useRef<ListParams | null>(null);
   if (!cfg || !user) return null;
   const canExport =
     env.dataSource === "api" && screen.area === "school" && EXPORT_ROLES.includes(user.role);
@@ -785,7 +787,12 @@ export function ResourceTableScreen({ screen }: ScreenProps) {
                 load={async () => {
                   const all: Record<string, unknown>[] = [];
                   for (let page = 1; page <= 50; page++) {
-                    const r = await svc.list({ page, pageSize: 100, filters: cfg.fixedFilters });
+                    const r = await svc.list({
+                      ...shown.current,
+                      page,
+                      pageSize: 100,
+                      filters: { ...shown.current?.filters, ...cfg.fixedFilters },
+                    });
                     all.push(...(r.items as unknown as Record<string, unknown>[]));
                     if (all.length >= r.total || !r.items.length) break;
                   }
@@ -804,6 +811,9 @@ export function ResourceTableScreen({ screen }: ScreenProps) {
         emptyHint={cfg.emptyHint}
         initialSort={cfg.initialSort}
         reloadKey={reloadKey}
+        onQuery={(p) => {
+          shown.current = p;
+        }}
         load={(p) => svc.list({ ...p, filters: { ...p.filters, ...cfg.fixedFilters } })}
         onRowClick={(row) =>
           cfg.rowHref

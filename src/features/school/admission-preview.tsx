@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { env } from "@/config/env";
 import { apiRequest } from "@/lib/api/client";
+import { downloadElementPdf } from "@/lib/element-pdf";
 import { Letterhead, useBrand } from "../shared/brand";
 import { DOC_LABEL, FILE_SECTIONS, readPath } from "./admission-form";
 
@@ -41,6 +42,7 @@ export function AdmissionPreview({
   photo: File | undefined;
 }) {
   const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
   const { brand } = useBrand();
   const [marks, setMarks] = useState<Record<string, string>>({});
   const [pickedUrl, setPickedUrl] = useState("");
@@ -82,8 +84,24 @@ export function AdmissionPreview({
       <Dialog open={open} onOpenChange={setOpen} title="Admission form preview">
         <style>{PRINT_ONLY_CSS}</style>
         <div className="no-print mb-3 flex flex-wrap items-center gap-3">
-          <Button type="button" onClick={() => window.print()}>
-            Print or save as PDF
+          <Button
+            type="button"
+            disabled={saving}
+            onClick={async () => {
+              const el = document.getElementById("print-area");
+              if (!el) return;
+              setSaving(true);
+              try {
+                await downloadElementPdf(el, "admission-form");
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            {saving ? "Making the PDF…" : "Download PDF"}
+          </Button>
+          <Button type="button" variant="ghost" onClick={() => window.print()}>
+            Print
           </Button>
           {!brand.principalSign && !marks["school-stamp"] ? (
             <span className="text-muted text-xs">

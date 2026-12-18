@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Letterhead, useBrand } from "./brand";
+import { downloadBoxesPdf } from "./pdf-boxes";
 
 export interface PrintBox {
   key: string;
@@ -43,8 +44,25 @@ export function PrintBoxes({
     <Dialog open={open} onOpenChange={onOpenChange} title={title} description={note}>
       <style>{CSS}</style>
       <div className="no-print mb-3 flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={() => window.print()}>
-          Print or save as PDF
+        <Button
+          type="button"
+          onClick={() =>
+            void downloadBoxesPdf({
+              brand,
+              title,
+              note,
+              boxes,
+              filename: title
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, ""),
+            })
+          }
+        >
+          Download PDF
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => window.print()}>
+          Print
         </Button>
         <span className="text-muted text-sm">{boxes.length} in this file.</span>
       </div>
