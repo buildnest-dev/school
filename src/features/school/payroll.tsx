@@ -17,6 +17,7 @@ import { PrintBoxes } from "../shared/print-boxes";
 import { rupees } from "../shared/format";
 import { sampleId, useData } from "../shared/use-data";
 import { linesText, readLines, type PayLine } from "./pay-lines";
+import { PayRulesUpload } from "./pay-rules-upload";
 
 interface PayRow {
   staffId: string;
@@ -185,6 +186,7 @@ function PayrollBody({ month }: { month: string }) {
         >
           Recalculate drafts
         </Button>
+        <PayRulesUpload month={month} onDone={d.reload} />
         <Button variant="ghost" onClick={() => setSlipsOpen(true)}>
           Download all payslips (PDF)
         </Button>

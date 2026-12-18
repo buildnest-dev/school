@@ -1,5 +1,5 @@
 import { prisma } from "./db";
-import { type PayLine } from "./payroll";
+import { linesOf, netOf, type PayLine } from "./payroll";
 
 /** How a month of a person's attendance turned into pay. All of it is stored on the payslip. */
 export interface AttendanceSummary {
@@ -96,4 +96,53 @@ export function withAbsenceDeduction(
     ...deductions.filter((d) => !d.label.startsWith("Unpaid days")),
     { label, rupees: amount },
   ];
+}
+
+/**
+ * Makes the month's payslips from each person's salary and attendance. With `refresh`, unpaid
+ * drafts are worked out again; paid payslips are never touched. Returns how many were written.
+ */
+export async function generatePayslips(tenantId: string, month: string, refresh: boolean) {
+  const [structures, slips, staff] = await Promise.all([
+    prisma.salaryStructure.findMany({ where: { tenantId } }),
+    prisma.payslip.findMany({
+      where: { tenantId, month },
+      select: { staffId: true, status: true },
+    }),
+    prisma.staff.findMany({ where: { tenantId, status: "active" }, select: { id: true } }),
+  ]);
+  const state = new Map(slips.map((s) => [s.staffId, s.status]));
+  const active = new Set(staff.map((s) => s.id));
+  const todo = structures.filter(
+    (s) =>
+      active.has(s.staffId) &&
+      (!state.has(s.staffId) || (refresh && state.get(s.staffId) === "draft")),
+  );
+  const att = await attendanceSummaries(
+    tenantId,
+    month,
+    todo.map((s) => s.staffId),
+  );
+  const build = (s: (typeof todo)[number]) => {
+    const earnings = linesOf(s.earnings);
+    const a = att.get(s.staffId)!;
+    const deductions = withAbsenceDeduction(earnings, linesOf(s.deductions), a);
+    return {
+      earnings: s.earnings,
+      deductions: JSON.stringify(deductions),
+      netPaise: Math.max(0, netOf(earnings, deductions)) * 100,
+      attendance: JSON.stringify(a),
+    };
+  };
+  await prisma.$transaction(
+    todo.map((s) =>
+      state.has(s.staffId)
+        ? prisma.payslip.update({
+            where: { staffId_month: { staffId: s.staffId, month } },
+            data: build(s),
+          })
+        : prisma.payslip.create({ data: { tenantId, staffId: s.staffId, month, ...build(s) } }),
+    ),
+  );
+  return todo.length;
 }
