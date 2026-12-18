@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { ApiError, apiRequest } from "@/lib/api/client";
-import { AdmissionFiles, saveAdmissionFiles } from "./admission-files";
+import { AdmissionFiles, saveAdmissionFiles, type AdmissionKind } from "./admission-files";
 import { AdmissionPreview } from "./admission-preview";
 
 /** Same list as server/admission-form.ts (kept here so the browser bundle stays free of server code). */
@@ -203,7 +203,7 @@ export function AdmissionForm() {
   const [d, setD] = useState<Obj>({});
   const [formNo, setFormNo] = useState("");
   const [nextNo, setNextNo] = useState<number | null>(null);
-  const [picked, setPicked] = useState<Partial<Record<"photo" | "birth" | "tc", File>>>({});
+  const [picked, setPicked] = useState<Partial<Record<AdmissionKind, File>>>({});
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(!!editId);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
@@ -351,7 +351,21 @@ export function AdmissionForm() {
   if (loading) return <p className="text-muted">Opening the file…</p>;
   return (
     <form onSubmit={submit} className="grid max-w-4xl gap-5" noValidate>
-      <Card title="Application" note="Registration form: who is applying and for which class.">
+      <section
+        aria-label="Admission form number"
+        className="border-accent bg-accent/10 grid gap-4 rounded-2xl border-2 p-5 sm:grid-cols-[auto_1fr] sm:items-center"
+      >
+        <div>
+          <p className="text-muted text-xs font-semibold tracking-wide uppercase">
+            Admission form no.
+          </p>
+          <p className="text-ink font-sans text-4xl leading-tight font-bold tabular-nums">
+            {formNo || (nextNo ? nextNo : "-")}
+          </p>
+          {!formNo && nextNo ? (
+            <p className="text-muted text-xs">Next number, taken on save</p>
+          ) : null}
+        </div>
         <Field
           id="adm-formno"
           label="Form number"
@@ -372,6 +386,8 @@ export function AdmissionForm() {
             />
           )}
         </Field>
+      </section>
+      <Card title="Application" note="Registration form: who is applying and for which class.">
         <Field id="adm-name" label="Student's full name" required error={errors.studentName?.[0]}>
           {(a) => (
             <Input
@@ -463,20 +479,21 @@ export function AdmissionForm() {
 
       <Card
         title="Photo and documents"
-        note="Attach the student’s photo and the birth certificate. For a student coming from another school, the transfer certificate too."
+        note="Attach the student’s photo and every document you have received. JPEG, PNG or PDF, up to 1 MB each. A document you attach is ticked in F. Documents received."
       >
         <AdmissionFiles
           admissionId={editId}
-          transfer={get(d, "academic.admissionType") === "transfer"}
           picked={picked}
-          onPick={(kind, file) =>
+          onPick={(kind, file) => {
+            if (file && DOCUMENTS.some(([k]) => k === kind) && !docs.includes(kind))
+              set("documents", [...docs, kind]);
             setPicked((p) => {
               const n = { ...p };
               if (file) n[kind] = file;
               else delete n[kind];
               return n;
-            })
-          }
+            });
+          }}
         />
       </Card>
 

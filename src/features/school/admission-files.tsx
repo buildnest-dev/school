@@ -13,10 +13,17 @@ export const ADMISSION_KINDS = [
     kind: "tc",
     label: "Transfer certificate (TC)",
     hint: "For a student coming from another school.",
-    transferOnly: true,
   },
+  { kind: "marksheet", label: "Previous marksheet / report card", hint: "PDF, JPEG or PNG." },
+  { kind: "student_photo", label: "Student photographs", hint: "JPEG or PNG." },
+  { kind: "parent_photo", label: "Parent / guardian photographs", hint: "JPEG or PNG." },
+  { kind: "address_proof", label: "Address proof", hint: "PDF, JPEG or PNG." },
+  { kind: "caste", label: "Caste certificate (if applicable)", hint: "PDF, JPEG or PNG." },
+  { kind: "apaar", label: "APAAR ID (if available)", hint: "PDF, JPEG or PNG." },
+  { kind: "other", label: "Any other document", hint: "PDF, JPEG or PNG." },
 ] as const;
-type Kind = (typeof ADMISSION_KINDS)[number]["kind"];
+export type AdmissionKind = (typeof ADMISSION_KINDS)[number]["kind"];
+type Kind = AdmissionKind;
 
 interface FileRow {
   id: string;
@@ -85,17 +92,15 @@ function Preview({ file }: { file: File }) {
 }
 
 /**
- * The photo, the birth certificate and, for a transfer student, the TC. A file chosen here is sent
+ * The photo and every document of the admission (birth certificate, TC, marksheet, address proof...). A file chosen here is sent
  * when the admission file is saved; one already saved shows with a download link.
  */
 export function AdmissionFiles({
   admissionId,
-  transfer,
   picked,
   onPick,
 }: {
   admissionId: string | null;
-  transfer: boolean;
   picked: Partial<Record<Kind, File>>;
   onPick: (kind: Kind, file: File | undefined) => void;
 }) {
@@ -111,7 +116,7 @@ export function AdmissionFiles({
 
   return (
     <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
-      {ADMISSION_KINDS.filter((k) => !("transferOnly" in k) || transfer).map((k) => {
+      {ADMISSION_KINDS.map((k) => {
         const have = saved.find((f) => kindOf(f.name) === k.kind);
         const chosen = picked[k.kind];
         return (
@@ -153,7 +158,9 @@ export function AdmissionFiles({
               id={`adm-file-${k.kind}`}
               type="file"
               accept={
-                k.kind === "photo" ? "image/jpeg,image/png" : "application/pdf,image/jpeg,image/png"
+                k.kind === "photo" || k.kind === "student_photo" || k.kind === "parent_photo"
+                  ? "image/jpeg,image/png"
+                  : "application/pdf,image/jpeg,image/png"
               }
               className="block w-full text-sm"
               onChange={(e) => {
