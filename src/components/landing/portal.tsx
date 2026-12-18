@@ -1,16 +1,15 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { DemoForm } from "@/components/landing/demo-form";
 import { Icon } from "@/components/ui/icon";
 import { CAPABILITIES, featureId } from "@/lib/data/content";
 import { infoHref, ROUTES } from "@/lib/site";
 import { HowStarts } from "./fold-home";
 import { HomeTemplate } from "./home-template";
-import { ViewsPanel } from "./portal-client";
+import { AdmissionSteps, FourViews, PlatformCards } from "./product-sections";
 import { RoleViews } from "./role-views";
 
 const wrap = "mx-auto w-full max-w-[1200px] px-6";
-const btn =
-  "bg-accent hover:bg-accent-ink inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-bold text-white transition-colors";
 
 function Heading({ id, title, sub }: { id: string; title: string; sub?: string }) {
   return (
@@ -26,9 +25,22 @@ function Heading({ id, title, sub }: { id: string; title: string; sub?: string }
   );
 }
 
+const TINTS = [
+  "bg-[#e0e9d1]",
+  "bg-[#f8e2d1]",
+  "bg-[#dce6f9]",
+  "bg-[#f3ead0]",
+  "bg-[#e5def2]",
+  "bg-[#d9ebe6]",
+];
+
 function Modules() {
   return (
-    <section id="features" aria-labelledby="features-title" className="bg-paper-2 py-16">
+    <section
+      id="features"
+      aria-labelledby="features-title"
+      className="bg-paper-2 scroll-mt-24 py-16"
+    >
       <div className={wrap}>
         <Heading
           id="features-title"
@@ -36,29 +48,33 @@ function Modules() {
           sub="Switch on what your school needs today and add more as you grow."
         />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CAPABILITIES.map((c) => (
+          {CAPABILITIES.map((c, i) => (
             <li
               key={c.title}
               id={featureId(c.title)}
-              className="bg-surface flex gap-4 rounded-2xl p-5 shadow-[0_2px_12px_rgb(27_29_24/0.05)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgb(27_29_24/0.1)]"
+              className={`${TINTS[i % TINTS.length]} group flex flex-col rounded-3xl p-6 transition hover:-translate-y-1 hover:shadow-[0_22px_44px_-24px_rgb(27_29_24/0.4)]`}
             >
-              <span className="bg-paper text-accent-ink grid size-11 flex-none place-items-center rounded-xl">
-                <Icon name={c.icon} className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <h3 className="text-ink font-sans text-[1rem] font-bold tracking-normal">
-                  {c.title}
-                </h3>
-                <p className="text-muted mt-1 text-[0.86rem]">{c.body}</p>
+              <div className="flex items-start justify-between">
+                <span className="text-accent-ink grid size-12 place-items-center rounded-2xl bg-white shadow-sm">
+                  <Icon name={c.icon} className="size-5" />
+                </span>
+                <span className="text-ink/25 font-sans text-2xl font-bold tabular-nums">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
               </div>
+              <h3 className="text-ink mt-6 font-sans text-[1.05rem] font-bold tracking-normal">
+                {c.title}
+              </h3>
+              <p className="text-ink/70 mt-2 text-[0.88rem]">{c.body}</p>
+              <Link
+                href="#demo"
+                className="text-accent-ink mt-5 inline-flex items-center gap-1.5 text-sm font-bold group-hover:gap-2.5"
+              >
+                See it in the demo <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
             </li>
           ))}
         </ul>
-        <div className="mt-9 text-center">
-          <Link href={ROUTES.demo} className={btn}>
-            See every module in a demo
-          </Link>
-        </div>
       </div>
     </section>
   );
@@ -79,25 +95,9 @@ function Roles() {
   );
 }
 
-function Showcase() {
-  return (
-    <section id="showcase" aria-labelledby="show-title" className="bg-surface-muted py-16">
-      <div className={wrap}>
-        <Heading
-          id="show-title"
-          title="One workspace, four views of the school."
-          sub="Illustrative screens with sample data. Pick a view to see it."
-        />
-        <ViewsPanel />
-      </div>
-    </section>
-  );
-}
-
 const CONTACTS = [
   { label: "Book a demo", value: "Fill the form below", href: "#demo-name" },
   { label: "Help centre", value: "Answers for staff and parents", href: infoHref("help") },
-  { label: "Guides", value: "Step-by-step how-tos", href: infoHref("guides") },
   { label: "Contact", value: "Talk to the ZAQSA team", href: infoHref("contact") },
 ];
 
@@ -105,7 +105,7 @@ function Demo() {
   return (
     <section id="demo" aria-labelledby="cta-title" className="bg-paper-2 text-ink">
       <div className="border-line border-b">
-        <ul className={`${wrap} grid gap-6 py-8 sm:grid-cols-2 lg:grid-cols-4`}>
+        <ul className={`${wrap} grid gap-6 py-8 sm:grid-cols-3`}>
           {CONTACTS.map((c) => (
             <li key={c.label}>
               <p className="text-muted text-[0.8rem]">{c.label}</p>
@@ -157,9 +157,11 @@ export function SchoolPortalHome() {
     <HomeTemplate
       after={
         <div className="bg-paper">
+          <PlatformCards />
+          <AdmissionSteps />
           <Modules />
           <Roles />
-          <Showcase />
+          <FourViews />
           <HowStarts />
           <Demo />
         </div>

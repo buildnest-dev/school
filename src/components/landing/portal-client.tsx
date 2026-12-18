@@ -2,14 +2,7 @@
 
 import { ChevronRight, Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import {
-  AcademicsPreview,
-  CommunicationPreview,
-  FinancePreview,
-  InstitutionPreview,
-} from "@/components/landing/showcase-previews";
-import { CAPABILITIES, featureId, ROLES, SHOWCASE_STAGES } from "@/lib/data/content";
-import { cn } from "@/lib/utils";
+import { CAPABILITIES, featureId, ROLES } from "@/lib/data/content";
 
 const selectClass =
   "w-full appearance-none bg-transparent pr-6 text-[0.92rem] text-muted outline-none cursor-pointer";
@@ -94,65 +87,5 @@ export function FinderBar() {
         <span className="md:sr-only">Show me</span>
       </button>
     </form>
-  );
-}
-
-const PREVIEWS = [InstitutionPreview, AcademicsPreview, FinancePreview, CommunicationPreview];
-
-/** Product tour: a list of the four views on the left, the selected view's preview on the right. */
-export function ViewsPanel() {
-  const [active, setActive] = useState(0);
-  const Preview = PREVIEWS[active] ?? InstitutionPreview;
-  const stage = SHOWCASE_STAGES[active] ?? SHOWCASE_STAGES[0];
-
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)]">
-      <div role="tablist" aria-label="Product views" className="grid content-start gap-3">
-        {SHOWCASE_STAGES.map((s, i) => (
-          <button
-            key={s.nav}
-            id={`view-tab-${i}`}
-            role="tab"
-            type="button"
-            aria-selected={active === i}
-            aria-controls="view-panel"
-            onClick={() => setActive(i)}
-            className={cn(
-              "flex items-center gap-3.5 rounded-2xl border px-4 py-3.5 text-left transition-colors",
-              active === i
-                ? "border-accent bg-surface-muted"
-                : "border-line bg-surface hover:border-ink/30",
-            )}
-          >
-            <span
-              className={cn(
-                "grid size-9 flex-none place-items-center rounded-full text-sm font-bold",
-                active === i ? "bg-accent-light text-ink" : "bg-paper-2 text-ink",
-              )}
-            >
-              {i + 1}
-            </span>
-            <span>
-              <span className="text-ink block font-semibold">{s.nav}</span>
-              <span className="text-muted block text-[0.82rem]">{s.title}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-      <div
-        id="view-panel"
-        role="tabpanel"
-        aria-labelledby={`view-tab-${active}`}
-        className="bg-paper-2 grid gap-5 rounded-3xl p-4 sm:p-6"
-      >
-        <div className="min-w-0 overflow-hidden rounded-2xl">
-          <Preview />
-        </div>
-        <div className="px-1">
-          <p className="text-ink font-semibold">{stage.title}</p>
-          <p className="text-muted mt-1 text-[0.92rem]">{stage.body}</p>
-        </div>
-      </div>
-    </div>
   );
 }
