@@ -34,7 +34,15 @@ export const POST = handle(async (req: Request) => {
       },
       { status: 422 },
     );
-  await prisma.lead.create({ data: { ...b, source: "website" } });
+  await prisma.lead.create({
+    data: {
+      ...b,
+      source: "website",
+      events: {
+        create: { stage: "new", note: "Request received from the website", byName: "Website" },
+      },
+    },
+  });
   return NextResponse.json(
     { ok: true, message: "Thank you. The ZAQSA team will contact you." },
     { status: 201 },

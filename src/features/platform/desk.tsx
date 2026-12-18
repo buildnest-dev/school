@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
-import { Select } from "@/components/ui/field";
+import { Input, Select } from "@/components/ui/field";
 import { ErrorState, LoadingBlock } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { useAsync } from "@/hooks/use-async";
@@ -42,6 +42,13 @@ interface Lead {
   organisation?: string | null;
   message?: string | null;
   stage: string;
+  events?: {
+    id: string;
+    stage?: string | null;
+    note?: string | null;
+    byName: string;
+    createdAt: string;
+  }[];
 }
 const STAGES = ["new", "contacted", "demo", "proposal", "won", "lost"];
 /** The onboarding steps as the team says them. "lost" is the cancel branch: nothing follows it. */
@@ -53,6 +60,70 @@ const STAGE_LABEL: Record<string, string> = {
   won: "5. School said yes: set up their school",
   lost: "Cancelled: we do not proceed",
 };
+
+function LeadHistory({ lead, onSaved }: { lead: Lead; onSaved: () => void }) {
+  const { toast } = useToast();
+  const [note, setNote] = useState("");
+  const add = async () => {
+    if (!note.trim()) return;
+    try {
+      await apiRequest(`/platform/leads/${lead.id}`, {
+        method: "PATCH",
+        body: { note: note.trim() },
+      });
+      setNote("");
+      onSaved();
+    } catch (e) {
+      toast({
+        title: "Couldn’t save",
+        description: e instanceof Error ? e.message : "Please try again.",
+        tone: "error",
+      });
+    }
+  };
+  const events = lead.events ?? [];
+  return (
+    <details className="border-line rounded-lg border p-2">
+      <summary className="cursor-pointer font-semibold">History ({events.length})</summary>
+      <ul className="mt-2 grid gap-1.5">
+        {events.length ? (
+          events.map((ev) => (
+            <li key={ev.id}>
+              <span className="text-muted">
+                {new Date(ev.createdAt).toLocaleString("en-IN", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+                {" · "}
+                {ev.byName}
+              </span>
+              <br />
+              {ev.stage ? (
+                <span className="font-semibold">
+                  {STAGE_LABEL[ev.stage] ?? prettyKey(ev.stage)}.{" "}
+                </span>
+              ) : null}
+              {ev.note}
+            </li>
+          ))
+        ) : (
+          <li className="text-muted">No history yet.</li>
+        )}
+      </ul>
+      <div className="mt-2 flex gap-2">
+        <Input
+          aria-label={`Add a note for ${lead.name}`}
+          placeholder="Add a note, e.g. demo given on 20 Dec"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <Button variant="ghost" onClick={add}>
+          Add note
+        </Button>
+      </div>
+    </details>
+  );
+}
 
 function Leads() {
   const { toast } = useToast();
@@ -98,6 +169,7 @@ function Leads() {
               </option>
             ))}
           </Select>
+          <LeadHistory lead={l} onSaved={d.reload} />
           {l.stage === "lost" ? (
             <p className="text-muted">Cancelled. Nothing more happens for this school.</p>
           ) : (

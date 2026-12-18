@@ -948,8 +948,22 @@ model Lead {
   notes        String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  events       LeadEvent[]
 
   @@index([stage])
+}
+
+/// One line of an enquiry's history: a stage change or a note, with who made it and when.
+model LeadEvent {
+  id        String   @id @default(cuid())
+  leadId    String
+  stage     String?
+  note      String?
+  byName    String
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId, createdAt])
 }
 
 model ProvisioningRequest {

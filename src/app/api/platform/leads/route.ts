@@ -20,6 +20,7 @@ export const GET = handle(async (req: Request) => {
     },
     orderBy: { createdAt: "desc" },
     take: 200,
+    include: { events: { orderBy: { createdAt: "desc" }, take: 50 } },
   });
   return NextResponse.json({ items, total: items.length });
 });

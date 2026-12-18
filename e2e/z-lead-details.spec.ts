@@ -29,8 +29,11 @@ test("a demo request keeps phone and address, and the team sees them on the enqu
 
   const sales = await pwRequest.newContext({ baseURL: base });
   expect(
-    (await sales.post("/api/auth/login", { data: { email: "platform@demo.test", password: "ChangeMe#2026" } }))
-      .status(),
+    (
+      await sales.post("/api/auth/login", {
+        data: { email: "platform@demo.test", password: "ChangeMe#2026" },
+      })
+    ).status(),
   ).toBe(200);
   const list = await (await sales.get(`/api/platform/leads?q=lead.${run}`)).json();
   expect(list.items[0].address).toBe("12 Park Road, Pune");
@@ -40,4 +43,33 @@ test("a demo request keeps phone and address, and the team sees them on the enqu
   await page.goto("/get-started");
   await expect(page.getByLabel(/Mobile number/)).toBeVisible();
   await expect(page.getByLabel(/School address/)).toBeVisible();
+});
+
+test("an enquiry keeps its history: stage changes and notes, with who and when", async () => {
+  const anon = await pwRequest.newContext({
+    baseURL: base,
+    extraHTTPHeaders: { "x-forwarded-for": `10.7.${Date.now() % 250}.${process.pid % 250}` },
+  });
+  const email = `hist.${run}@school-test.example`;
+  await anon.post("/api/public/leads", {
+    data: { name: "Hari Om", email, organisation: "Hist School", productKey: "school" },
+  });
+  const sales = await pwRequest.newContext({ baseURL: base });
+  await sales.post("/api/auth/login", {
+    data: { email: "platform@demo.test", password: "ChangeMe#2026" },
+  });
+  const id = (await (await sales.get(`/api/platform/leads?q=hist.${run}`)).json()).items[0].id;
+  expect(
+    (await sales.patch(`/api/platform/leads/${id}`, { data: { stage: "demo" } })).status(),
+  ).toBe(200);
+  expect(
+    (
+      await sales.patch(`/api/platform/leads/${id}`, { data: { note: "Demo given on 20 Dec" } })
+    ).status(),
+  ).toBe(200);
+  const ev = (await (await sales.get(`/api/platform/leads?q=hist.${run}`)).json()).items[0].events;
+  expect(ev).toHaveLength(3);
+  expect(ev[0].note).toBe("Demo given on 20 Dec");
+  expect(ev[1].stage).toBe("demo");
+  expect(ev[2].byName).toBe("Website");
 });
