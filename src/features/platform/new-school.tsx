@@ -5,9 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
+import { useAsync } from "@/hooks/use-async";
 import { ApiError, apiRequest } from "@/lib/api/client";
 
 const BOARDS = ["CBSE", "ICSE", "ISC", "NIOS", "IB", "CAMBRIDGE"];
+interface BoardRow {
+  code: string;
+  name: string;
+  kind: string;
+}
 const PLANS = ["trial", "starter", "growth", "premium"];
 
 /** The school year starts on 1 April, so before April we are still in the year that began last year. */
@@ -52,7 +58,13 @@ export function NewSchool({
 }: {
   onCreated: () => void;
   /** Details already collected, for example from a website enquiry. */
-  prefill?: { name?: string; ownerName?: string; ownerEmail?: string; phone?: string; address?: string };
+  prefill?: {
+    name?: string;
+    ownerName?: string;
+    ownerEmail?: string;
+    phone?: string;
+    address?: string;
+  };
   label?: string;
   variant?: "primary" | "ghost";
 }) {
@@ -77,6 +89,18 @@ export function NewSchool({
       [k]: v,
       ...(k === "name" && !slugTouched ? { slug: slugFrom(v) } : {}),
     }));
+  // The state boards come from the board list; it loads only when the dialog opens.
+  const boards = useAsync(
+    () => (open ? apiRequest<BoardRow[]>("/boards") : Promise.resolve([] as BoardRow[])),
+    [open],
+  );
+  const all = boards.data ?? [];
+  const national: { code: string; label: string }[] = all.length
+    ? all.filter((b) => b.kind !== "state").map((b) => ({ code: b.code, label: b.code }))
+    : BOARDS.map((b) => ({ code: b, label: b }));
+  const stateBoards = all
+    .filter((b) => b.kind === "state")
+    .map((b) => ({ code: b.code, label: b.name }));
   const bind = (k: keyof ReturnType<typeof empty>) => ({
     value: form[k],
     onChange: (e: { target: { value: string } }) => set(k, e.target.value),
@@ -225,11 +249,20 @@ export function NewSchool({
             <Field id="ns-board" label="Board" error={errors.boardCodes?.[0]}>
               {(a) => (
                 <Select {...a} {...bind("board")}>
-                  {BOARDS.map((b) => (
-                    <option key={b} value={b}>
-                      {b}
+                  {national.map((b) => (
+                    <option key={b.code} value={b.code}>
+                      {b.label}
                     </option>
                   ))}
+                  {stateBoards.length ? (
+                    <optgroup label="State boards">
+                      {stateBoards.map((b) => (
+                        <option key={b.code} value={b.code}>
+                          {b.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
                 </Select>
               )}
             </Field>
