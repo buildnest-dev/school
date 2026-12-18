@@ -39,7 +39,7 @@ export function Files({
   entityId,
   canAdd = false,
 }: {
-  entity: "student" | "material";
+  entity: "student" | "material" | "admission";
   entityId: string;
   canAdd?: boolean;
 }) {

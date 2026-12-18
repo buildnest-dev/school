@@ -1,0 +1,140 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { apiRequest } from "@/lib/api/client";
+import { env } from "@/config/env";
+
+/** The pictures and scans kept with an admission file. A file is named "<kind> - <file name>". */
+export const ADMISSION_KINDS = [
+  { kind: "photo", label: "Student’s passport-size photo", hint: "JPEG or PNG." },
+  { kind: "birth", label: "Birth certificate", hint: "PDF, JPEG or PNG." },
+  {
+    kind: "tc",
+    label: "Transfer certificate (TC)",
+    hint: "For a student coming from another school.",
+    transferOnly: true,
+  },
+] as const;
+type Kind = (typeof ADMISSION_KINDS)[number]["kind"];
+
+interface FileRow {
+  id: string;
+  name: string;
+  size: number;
+}
+const MAX = 1024 * 1024;
+const asBase64 = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(new Error("The file could not be read."));
+    r.readAsDataURL(file);
+  });
+const kindOf = (name: string) => name.split(" - ")[0];
+const shown = (name: string) => name.split(" - ").slice(1).join(" - ") || name;
+
+/** Saves the chosen files against the admission, replacing an earlier file of the same kind. */
+export async function saveAdmissionFiles(admissionId: string, picked: Partial<Record<Kind, File>>) {
+  const entries = Object.entries(picked) as [Kind, File][];
+  if (!entries.length) return;
+  const old = await apiRequest<FileRow[]>(`/attachments?entity=admission&entityId=${admissionId}`);
+  for (const [kind, file] of entries) {
+    for (const o of old.filter((f) => kindOf(f.name) === kind))
+      await apiRequest(`/attachments/${o.id}`, { method: "DELETE" });
+    await apiRequest("/attachments", {
+      method: "POST",
+      body: {
+        entity: "admission",
+        entityId: admissionId,
+        name: `${kind} - ${file.name}`,
+        data: await asBase64(file),
+      },
+    });
+  }
+}
+
+/**
+ * The photo, the birth certificate and, for a transfer student, the TC. A file chosen here is sent
+ * when the admission file is saved; one already saved shows with a download link.
+ */
+export function AdmissionFiles({
+  admissionId,
+  transfer,
+  picked,
+  onPick,
+}: {
+  admissionId: string | null;
+  transfer: boolean;
+  picked: Partial<Record<Kind, File>>;
+  onPick: (kind: Kind, file: File | undefined) => void;
+}) {
+  const [saved, setSaved] = useState<FileRow[]>([]);
+  const reload = useCallback(() => {
+    if (!admissionId) return;
+    apiRequest<FileRow[]>(`/attachments?entity=admission&entityId=${admissionId}`)
+      .then(setSaved)
+      .catch(() => setSaved([]));
+  }, [admissionId]);
+  useEffect(reload, [reload]);
+  const [problem, setProblem] = useState("");
+
+  return (
+    <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
+      {ADMISSION_KINDS.filter((k) => !("transferOnly" in k) || transfer).map((k) => {
+        const have = saved.find((f) => kindOf(f.name) === k.kind);
+        const chosen = picked[k.kind];
+        return (
+          <div key={k.kind} className="grid gap-1.5">
+            <label htmlFor={`adm-file-${k.kind}`} className="text-sm font-semibold">
+              {k.label}
+            </label>
+            <p className="text-muted text-xs">{k.hint} Up to 1 MB.</p>
+            {have && !chosen ? (
+              <p className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="break-all">{shown(have.name)}</span>
+                <Button asChild variant="ghost" size="sm">
+                  <a href={`${env.apiBaseUrl.replace(/\/$/, "")}/attachments/${have.id}`}>
+                    Download
+                  </a>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  onClick={() =>
+                    apiRequest(`/attachments/${have.id}`, { method: "DELETE" }).then(reload)
+                  }
+                >
+                  Remove
+                </Button>
+              </p>
+            ) : null}
+            {chosen ? <p className="text-sm">Will be saved: {chosen.name}</p> : null}
+            <input
+              id={`adm-file-${k.kind}`}
+              type="file"
+              accept={
+                k.kind === "photo" ? "image/jpeg,image/png" : "application/pdf,image/jpeg,image/png"
+              }
+              className="block w-full text-sm"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f && f.size > MAX)
+                  return setProblem(`${k.label}: the file is larger than 1 MB.`);
+                setProblem("");
+                onPick(k.kind, f);
+              }}
+            />
+          </div>
+        );
+      })}
+      {problem ? (
+        <p role="alert" className="text-bad text-sm font-medium sm:col-span-2">
+          {problem}
+        </p>
+      ) : null}
+    </div>
+  );
+}

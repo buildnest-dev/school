@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { ApiError, apiRequest } from "@/lib/api/client";
+import { AdmissionFiles, saveAdmissionFiles } from "./admission-files";
 
 /** Same list as server/admission-form.ts (kept here so the browser bundle stays free of server code). */
 const DOCUMENTS = [
@@ -199,6 +200,7 @@ export function AdmissionForm() {
     source: "walk-in",
   });
   const [d, setD] = useState<Obj>({});
+  const [picked, setPicked] = useState<Partial<Record<"photo" | "birth" | "tc", File>>>({});
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(!!editId);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
@@ -301,10 +303,22 @@ export function AdmissionForm() {
     };
     setBusy(true);
     try {
-      await apiRequest(editId ? `/admissions/enquiries/${editId}` : "/admissions/enquiries", {
-        method: editId ? "PATCH" : "POST",
-        body,
-      });
+      const saved = await apiRequest<{ id?: string }>(
+        editId ? `/admissions/enquiries/${editId}` : "/admissions/enquiries",
+        { method: editId ? "PATCH" : "POST", body },
+      );
+      const fileId = editId ?? saved?.id;
+      if (fileId) {
+        try {
+          await saveAdmissionFiles(fileId, picked);
+        } catch (err) {
+          toast({
+            title: "The file is saved, but a document did not upload",
+            description: err instanceof Error ? err.message : "Open the file and add it again.",
+            tone: "error",
+          });
+        }
+      }
       toast({
         title: editId ? "File updated" : "Admission file saved",
         description:
@@ -414,6 +428,25 @@ export function AdmissionForm() {
         note="Seen by the office, the class teacher and, for bus riders, transport."
       >
         {MEDICAL.map(cell)}
+      </Card>
+
+      <Card
+        title="Photo and documents"
+        note="Attach the student’s photo and the birth certificate. For a student coming from another school, the transfer certificate too."
+      >
+        <AdmissionFiles
+          admissionId={editId}
+          transfer={get(d, "academic.admissionType") === "transfer"}
+          picked={picked}
+          onPick={(kind, file) =>
+            setPicked((p) => {
+              const n = { ...p };
+              if (file) n[kind] = file;
+              else delete n[kind];
+              return n;
+            })
+          }
+        />
       </Card>
 
       <Card title="F. Documents received">

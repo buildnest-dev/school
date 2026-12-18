@@ -89,6 +89,23 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
         profile: a.details,
       },
     });
+    // The photo and certificates kept with the admission file go with the student.
+    const kept = await tx.attachment.findMany({
+      where: { tenantId, entity: "admission", entityId: id },
+    });
+    for (const f of kept)
+      await tx.attachment.create({
+        data: {
+          tenantId,
+          entity: "student",
+          entityId: s.id,
+          name: f.name,
+          mime: f.mime,
+          size: f.size,
+          bytes: f.bytes,
+          uploadedById: f.uploadedById,
+        },
+      });
     await tx.admission.update({ where: { id }, data: { studentId: s.id } });
     await tx.auditLog.create({
       data: {

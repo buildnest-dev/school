@@ -6,7 +6,7 @@ import { prisma } from "@/server/db";
 import { dayStr } from "@/server/homework";
 import { assertSameOrigin, handle, throttle } from "@/server/http";
 
-const Entity = z.enum(["student", "material"]);
+const Entity = z.enum(["student", "material", "admission"]);
 
 export const GET = handle(async (req: Request) => {
   const { tenantId, user } = await requireTenant();

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ErrorState, LoadingBlock } from "@/components/ui/states";
 import { useAsync } from "@/hooks/use-async";
 import { apiRequest } from "@/lib/api/client";
+import { Files } from "../shared/files";
 import { DOC_LABEL, FILE_SECTIONS, readPath } from "./admission-form";
 
 interface Item {
@@ -113,6 +114,14 @@ export function NewAdmissions() {
                   </section>
                 );
               })}
+              <section className="bg-paper rounded-xl p-3 sm:col-span-2">
+                <h3 className="text-ink font-sans text-xs font-bold tracking-wide uppercase">
+                  Photo and documents
+                </h3>
+                <div className="mt-1.5">
+                  <Files entity="student" entityId={s.studentId} />
+                </div>
+              </section>
               {Array.isArray(s.file.documents) ? (
                 <section className="bg-paper rounded-xl p-3">
                   <h3 className="text-ink font-sans text-xs font-bold tracking-wide uppercase">

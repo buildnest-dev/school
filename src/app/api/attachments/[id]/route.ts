@@ -12,7 +12,7 @@ async function find(ctx: Ctx, write: boolean) {
     where: { id: (await ctx.params).id, tenantId },
   });
   if (!row) throw new HttpError(404, "not_found", "File not found.");
-  await assertFileAccess(tenantId, user, row.entity as "student" | "material", row.entityId, write);
+  await assertFileAccess(tenantId, user, row.entity as "student" | "material" | "admission", row.entityId, write);
   return { row, user };
 }
 

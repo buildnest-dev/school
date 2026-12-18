@@ -34,12 +34,19 @@ const OFFICE = ["school_owner", "principal", "vice_principal", "admission_office
 export async function assertFileAccess(
   tenantId: string,
   user: SessionUser,
-  entity: "student" | "material",
+  entity: "student" | "material" | "admission",
   entityId: string,
   write: boolean,
 ) {
   const notFound = new HttpError(404, "not_found", "File not found.");
   const family = user.role === "parent" || user.role === "student";
+  if (entity === "admission") {
+    // Admission files are for the office only; the family gets them through the enrolled student.
+    if (OFFICE.includes(user.role)) {
+      if (await prisma.admission.findFirst({ where: { id: entityId, tenantId } })) return;
+    }
+    throw notFound;
+  }
   if (entity === "student") {
     if (OFFICE.includes(user.role)) {
       if (await prisma.student.findFirst({ where: { id: entityId, tenantId } })) return;
