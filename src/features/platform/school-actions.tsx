@@ -4,8 +4,9 @@ import { Check, Circle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api/client";
 import { ApiAction, QuickAdd } from "../shared/quick-add";
+import { ChangePlan, type PlanDetail } from "./change-plan";
 
-type Detail = {
+type Detail = PlanDetail & {
   status: string;
   checklist: { key: string; label: string; ok: boolean; detail: string }[];
 };
@@ -85,6 +86,7 @@ export function SchoolActions({ id, onDone }: { id: string; onDone: () => void }
             onDone={onDone}
           />
         )}
+        <ChangePlan endpoint={endpoint} current={d} onDone={onDone} />
         <QuickAdd
           label="Invite another owner"
           title="Invite an owner"
