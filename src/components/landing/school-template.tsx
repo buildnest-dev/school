@@ -27,6 +27,35 @@
 // The default photographs are from Unsplash (Unsplash License), served by its
 // CDN at the width each slot needs. Every picture and every string is a prop.
 import * as React from "react"
+import {
+  ArrowRightIcon,
+  ArrowsLeftRightIcon,
+  BagIcon,
+  BookOpenIcon,
+  CalendarDotsIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
+  ChartBarIcon,
+  CheckIcon,
+  ClockIcon,
+  DeviceMobileIcon,
+  FireIcon,
+  HeartIcon,
+  HouseIcon,
+  LeafIcon,
+  LightningIcon,
+  ListIcon,
+  MagnifyingGlassIcon,
+  MinusIcon,
+  MoonIcon,
+  PauseIcon,
+  PlayIcon,
+  PlusIcon,
+  SunIcon,
+  UserIcon,
+  XIcon,
+} from "@phosphor-icons/react/dist/ssr"
+import type { Icon as PhosphorIcon, IconWeight } from "@phosphor-icons/react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 
@@ -853,46 +882,38 @@ function Words({ text }: { text: string }) {
 
 type IconName = "arrow" | "left" | "right" | "heart" | "search" | "x" | "check" | "menu" | "moon" | "sun" | "bag" | "clock" | "flame" | "minus" | "plus" | "play" | "pause" | "chart" | "calendar" | "swap" | "home" | "book" | "user" | "bolt" | "leaf" | "phone"
 
+const GLYPHS: Record<IconName, [PhosphorIcon, IconWeight]> = {
+  arrow: [ArrowRightIcon, "bold"],
+  left: [CaretLeftIcon, "bold"],
+  right: [CaretRightIcon, "bold"],
+  heart: [HeartIcon, "duotone"],
+  search: [MagnifyingGlassIcon, "bold"],
+  x: [XIcon, "bold"],
+  check: [CheckIcon, "bold"],
+  menu: [ListIcon, "bold"],
+  moon: [MoonIcon, "duotone"],
+  sun: [SunIcon, "duotone"],
+  bag: [BagIcon, "duotone"],
+  clock: [ClockIcon, "duotone"],
+  flame: [FireIcon, "duotone"],
+  minus: [MinusIcon, "bold"],
+  plus: [PlusIcon, "bold"],
+  play: [PlayIcon, "fill"],
+  pause: [PauseIcon, "fill"],
+  chart: [ChartBarIcon, "duotone"],
+  calendar: [CalendarDotsIcon, "duotone"],
+  swap: [ArrowsLeftRightIcon, "bold"],
+  home: [HouseIcon, "duotone"],
+  book: [BookOpenIcon, "duotone"],
+  user: [UserIcon, "duotone"],
+  bolt: [LightningIcon, "duotone"],
+  leaf: [LeafIcon, "duotone"],
+  phone: [DeviceMobileIcon, "duotone"],
+}
+
 function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
-  const p = {
-    width: size,
-    height: size,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
-  }
-  switch (name) {
-    case "arrow": return <svg {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-    case "left": return <svg {...p}><path d="M15 6l-6 6 6 6" /></svg>
-    case "right": return <svg {...p}><path d="M9 6l6 6-6 6" /></svg>
-    case "heart": return <svg {...p}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
-    case "search": return <svg {...p}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
-    case "x": return <svg {...p}><path d="M6 6l12 12M18 6L6 18" /></svg>
-    case "check": return <svg {...p} strokeWidth={2.6}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-    case "menu": return <svg {...p}><path d="M4 8h16M4 16h16" /></svg>
-    case "moon": return <svg {...p}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
-    case "sun": return <svg {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-    case "bag": return <svg {...p}><path d="M5 8h14l-1 12H6L5 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
-    case "clock": return <svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
-    case "flame": return <svg {...p}><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.6-5.3 3.9-8.3 1 1.9 1.6 2.6 2.6 3.3.4-2.2 1.3-4.1 2.6-5.8.6 3.3 3.9 5.6 3.9 10.2 0 4-2.6 6.8-6.5 6.8z" /></svg>
-    case "minus": return <svg {...p}><path d="M6 12h12" /></svg>
-    case "plus": return <svg {...p}><path d="M12 6v12M6 12h12" /></svg>
-    case "play": return <svg {...p} fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5z" /></svg>
-    case "pause": return <svg {...p} fill="currentColor" stroke="none"><rect x="6.5" y="5" width="4" height="14" rx="1.2" /><rect x="13.5" y="5" width="4" height="14" rx="1.2" /></svg>
-    case "chart": return <svg {...p}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
-    case "calendar": return <svg {...p}><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
-    case "swap": return <svg {...p}><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" /></svg>
-    case "home": return <svg {...p}><path d="M4 11l8-7 8 7v9H4z" /></svg>
-    case "book": return <svg {...p}><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M5 17a3 3 0 0 1 3-3h11" /></svg>
-    case "user": return <svg {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-    case "bolt": return <svg {...p}><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg>
-    case "leaf": return <svg {...p}><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15" /><path d="M5 19c3-4 6-6 10-8" /></svg>
-    case "phone": return <svg {...p}><rect x="6.5" y="2.5" width="11" height="19" rx="3" /><path d="M10.5 18.5h3" /></svg>
-  }
+  const [Glyph, weight] = GLYPHS[name]
+  return <Glyph size={size} weight={weight} aria-hidden />
 }
 
 /** The real ZAQSA School logo: dark letters on light backgrounds, white letters on dark ones. */

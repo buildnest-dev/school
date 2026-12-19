@@ -1,7 +1,7 @@
 "use client";
 
 import * as RadixDialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";

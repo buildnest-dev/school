@@ -32,7 +32,7 @@ import {
   UserPlus,
   Users,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 /** Icon keys used in `config/screens.ts`. */
 export const NAV_ICONS: Record<string, LucideIcon> = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Minus } from "lucide-react";
+import { Check, Minus } from "@/components/ui/icons";
 import { useState } from "react";
 import { DevNote, FileUpload, PageHeader } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";

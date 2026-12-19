@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ClipboardList, Pencil, Plane } from "lucide-react";
+import { ArrowRight, ClipboardList, Pencil, Plane } from "@/components/ui/icons";
 import Link from "next/link";
 import { WelcomeBanner } from "@/components/shared/welcome-banner";
 import { Button } from "@/components/ui/button";

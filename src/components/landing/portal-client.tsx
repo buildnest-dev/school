@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight, Search } from "@/components/ui/icons";
 import { useState, type FormEvent } from "react";
 import { CAPABILITIES, featureId, ROLES } from "@/lib/data/content";
 

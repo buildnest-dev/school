@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Printer } from "lucide-react";
+import { Download, Printer } from "@/components/ui/icons";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { PageHeader } from "@/components/shared/blocks";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
-import { LifeBuoy, Mail, Menu, X } from "lucide-react";
+import { LifeBuoy, Mail, Menu, X } from "@/components/ui/icons";
 import { infoHref, NAV_LINKS, ROUTES } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "./brand-logo";

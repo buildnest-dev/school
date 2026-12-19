@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, ClipboardCheck, IndianRupee, MessageSquare } from "lucide-react";
+import { Building2, ClipboardCheck, IndianRupee, MessageSquare } from "@/components/ui/icons";
 import { useState } from "react";
 
 /**

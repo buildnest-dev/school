@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, FileText } from "lucide-react";
+import { Download, FileText } from "@/components/ui/icons";
 import { useState } from "react";
 import { PageHeader } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";

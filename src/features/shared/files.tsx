@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Paperclip } from "lucide-react";
+import { Download, Paperclip } from "@/components/ui/icons";
 import { useState } from "react";
 import { PageHeader } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";

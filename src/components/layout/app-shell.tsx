@@ -3,7 +3,7 @@
 import { AppBanner } from "@/components/app/app-banner";
 import { NotificationBell } from "@/components/app/notification-bell";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronDown, FlaskConical, LogOut, Menu, Search, X } from "lucide-react";
+import { ChevronDown, FlaskConical, LogOut, Menu, Search, X } from "@/components/ui/icons";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -61,10 +61,19 @@ function useNav(area: Area, role: Role | undefined, off: string[] | undefined) {
   }, [area, role, off]);
 }
 
-function isActive(pathname: string, s: ScreenDef) {
+const covers = (pathname: string, s: ScreenDef) => {
   const href = screenHref(s);
   if (s.path === "") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
+};
+
+/** Only the closest menu item lights up: on "fees/structure", not on "fees" as well. */
+function isActive(pathname: string, s: ScreenDef) {
+  if (!covers(pathname, s)) return false;
+  const length = screenHref(s).length;
+  return !SCREENS.some(
+    (o) => o.area === s.area && o.nav && screenHref(o).length > length && covers(pathname, o),
+  );
 }
 
 function Breadcrumbs({ area, pathname, role }: { area: Area; pathname: string; role?: Role }) {
@@ -137,7 +146,7 @@ function NavList({
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "group/nav flex items-center gap-3 rounded-full py-1 pr-3 pl-1.5 text-white/85 transition-[background-color,color,transform] duration-200 hover:translate-x-0.5 hover:bg-white/10 hover:text-white",
+                      "group/nav flex scroll-mb-40 items-center gap-3 rounded-full py-1 pr-3 pl-1.5 text-white/85 transition-[background-color,color,transform] duration-200 hover:translate-x-0.5 hover:bg-white/10 hover:text-white",
                       large ? "min-h-12 text-base" : "min-h-11 text-sm",
                       active &&
                         "bg-accent-light hover:bg-accent-light text-ink hover:text-ink font-semibold shadow-[0_6px_16px_rgb(0_0_0/0.25)] hover:translate-x-0",
@@ -275,7 +284,7 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
     el.scrollTop = menuScroll;
     el.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
     menuScroll = el.scrollTop;
-  }, [signedIn, pathname]);
+  }, [signedIn, pathname, school]);
   if (!user) return null;
 
   const comfortable = area === "teacher" || area === "parent" || area === "student";
@@ -303,7 +312,7 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
   const withBar = bottom.length > 0;
 
   const userCard = (
-    <div className="border-ink-line sticky bottom-0 z-10 -mx-4 mt-auto -mb-5 border-t bg-[#11130f]/95 px-4 pt-4 pb-5 backdrop-blur">
+    <div className="border-ink-line sticky -bottom-5 z-10 -mx-4 mt-auto -mb-5 border-t bg-[#11130f] px-4 pt-4 pb-5 backdrop-blur">
       <div className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-2.5">
         <Avatar name={user.name} className="bg-accent-light text-ink" />
         <div className="min-w-0 text-sm">

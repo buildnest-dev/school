@@ -16,7 +16,7 @@ import {
   SlidersHorizontal,
   UserPlus,
   type LucideProps,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import type { ComponentType } from "react";
 
 const ICONS = {
@@ -40,8 +40,8 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-/** One icon family (Lucide), one stroke weight, decorative by default. */
+/** Icons picked by name (from content lists), decorative by default. */
 export function Icon({ name, className, ...props }: { name: IconName } & LucideProps) {
   const Component = ICONS[name];
-  return <Component aria-hidden="true" strokeWidth={1.6} className={className} {...props} />;
+  return <Component aria-hidden="true" className={className} {...props} />;
 }

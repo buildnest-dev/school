@@ -1,4 +1,4 @@
-import { Construction } from "lucide-react";
+import { Construction } from "@/components/ui/icons";
 import { PageHeader } from "@/components/shared/blocks";
 import { Card } from "@/components/ui/card";
 import { env } from "@/config/env";

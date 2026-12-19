@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, FileText } from "lucide-react";
+import { Award, FileText } from "@/components/ui/icons";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { PageHeader } from "@/components/shared/blocks";

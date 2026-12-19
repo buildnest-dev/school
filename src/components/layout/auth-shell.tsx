@@ -1,4 +1,4 @@
-import { CalendarCheck, Coins, GraduationCap, ShieldCheck, type LucideIcon } from "lucide-react";
+import { CalendarCheck, Coins, GraduationCap, ShieldCheck, type LucideIcon } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 import { BrandLogo } from "./brand-logo";
 

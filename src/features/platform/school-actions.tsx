@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Circle } from "lucide-react";
+import { Check, Circle } from "@/components/ui/icons";
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api/client";
 import { ApiAction, QuickAdd } from "../shared/quick-add";

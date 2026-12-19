@@ -1,4 +1,4 @@
-import { Trophy } from "lucide-react";
+import { Trophy } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 
 /** The school at sunrise, drawn in code so it needs no picture file. Decorative only. */
@@ -109,7 +109,7 @@ export function WelcomeBanner({
         <p className="text-on-dark max-w-[40ch]">{subtitle}</p>
         {actions ? <div className="mt-2 flex flex-wrap gap-2">{actions}</div> : null}
       </div>
-      <div className="absolute right-0 bottom-0 z-10 flex items-center gap-3 rounded-tl-[2.5rem] bg-[#2f5b3c] py-3 pr-6 pl-8 text-[#f6e7c3]">
+      <div className="absolute right-0 bottom-0 z-10 hidden items-center gap-3 rounded-tl-[2.5rem] sm:flex bg-[#2f5b3c] py-3 pr-6 pl-8 text-[#f6e7c3]">
         <Trophy className="size-8 text-[#e8b84a]" aria-hidden="true" />
         <span className="font-display text-xl leading-tight">{badge}</span>
       </div>

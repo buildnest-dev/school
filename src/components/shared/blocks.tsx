@@ -10,7 +10,7 @@ import {
   GraduationCap,
   Upload,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";

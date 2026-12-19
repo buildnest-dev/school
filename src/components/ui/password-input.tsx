@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "@/components/ui/icons";
 import { useState, type ComponentPropsWithoutRef } from "react";
 import { Input } from "./field";
 

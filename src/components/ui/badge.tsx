@@ -8,7 +8,7 @@ import {
   MinusCircle,
   XCircle,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 type Tone = "ok" | "warn" | "bad" | "info" | "neutral";

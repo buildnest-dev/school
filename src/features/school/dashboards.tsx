@@ -14,7 +14,7 @@ import {
   BookText,
   Undo2,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import Link from "next/link";
 import { BarList, PageHeader, StatGrid } from "@/components/shared/blocks";
 import { WelcomeBanner, greeting } from "@/components/shared/welcome-banner";
