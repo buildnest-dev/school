@@ -92,6 +92,7 @@ test("the demo form creates a lead and is spam protected", async () => {
       email: `host.${Date.now()}@lead-test.example`,
       organisation: "Test School",
       productKey: "school",
+      consent: true,
     },
   });
   expect(ok.status()).toBe(201);
@@ -101,6 +102,7 @@ test("the demo form creates a lead and is spam protected", async () => {
       email: "bot@lead-test.example",
       organisation: "X",
       productKey: "school",
+      consent: true,
       website: "http://spam",
     },
   });

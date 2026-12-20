@@ -75,6 +75,7 @@ test("a demo request keeps the board, and an Other board is created at setup", a
           organisation: "Board School",
           board: "Other: Tagore Board",
           productKey: "school",
+          consent: true,
         },
       })
     ).status(),

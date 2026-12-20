@@ -18,6 +18,7 @@ export const INFO_TITLES = {
   contact: "Contact",
   privacy: "Privacy Policy",
   terms: "Terms of Service",
+  cookies: "Cookie Policy",
 } as const;
 export type InfoSlug = keyof typeof INFO_TITLES;
 export const infoHref = (slug: InfoSlug) => `/info/${slug}`;

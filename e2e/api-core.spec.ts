@@ -56,6 +56,7 @@ test("a website visitor can request a demo, with abuse checks", async () => {
     email: `anita.${run}@lead-test.example`,
     organisation: "Sunrise School",
     productKey: "school",
+    consent: true,
     message: "We would like a demo.",
   };
   expect((await anon.post("/api/public/leads", { data: lead })).status()).toBe(201);
@@ -65,6 +66,10 @@ test("a website visitor can request a demo, with abuse checks", async () => {
   expect((await anon.post("/api/public/leads", { data: { ...lead, email: "bad" } })).status()).toBe(
     422,
   );
+  // Nothing is stored without consent.
+  expect(
+    (await anon.post("/api/public/leads", { data: { ...lead, consent: false } })).status(),
+  ).toBe(422);
   // The honeypot rejects bots.
   expect(
     (await anon.post("/api/public/leads", { data: { ...lead, website: "http://spam" } })).status(),
@@ -114,6 +119,7 @@ test("activation needs verification and approval, and cannot skip steps", async 
   const create = await sales.post("/api/platform/provisioning-requests", {
     data: {
       productKey: "school",
+      consent: true,
       organisation: "Sunrise School",
       contactEmail: `anita.${run}@lead-test.example`,
       leadId,

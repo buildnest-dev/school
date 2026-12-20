@@ -22,6 +22,7 @@ test("a demo request keeps phone and address, and the team sees them on the enqu
           phone: "9876543210",
           address: "12 Park Road, Pune",
           productKey: "school",
+          consent: true,
         },
       })
     ).status(),
@@ -52,7 +53,13 @@ test("an enquiry keeps its history: stage changes and notes, with who and when",
   });
   const email = `hist.${run}@school-test.example`;
   await anon.post("/api/public/leads", {
-    data: { name: "Hari Om", email, organisation: "Hist School", productKey: "school" },
+    data: {
+      name: "Hari Om",
+      email,
+      organisation: "Hist School",
+      productKey: "school",
+      consent: true,
+    },
   });
   const sales = await pwRequest.newContext({ baseURL: base });
   await sales.post("/api/auth/login", {

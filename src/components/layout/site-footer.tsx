@@ -81,7 +81,7 @@ export function SiteFooter() {
           © {new Date().getFullYear()} {BRAND}. All rights reserved.
         </p>
         <ul className="flex gap-6">
-          {(["privacy", "terms"] as const).map((slug) => (
+          {(["privacy", "terms", "cookies"] as const).map((slug) => (
             <li key={slug}>
               <Link href={infoHref(slug)} className={linkClass}>
                 {INFO_TITLES[slug]}

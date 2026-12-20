@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { ConsentNotice } from "@/components/app/consent-notice";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { demoRequestSchema, ROLE_OPTIONS, type DemoRequest } from "@/lib/schemas";
@@ -16,6 +17,7 @@ import { boardValue, usePublicBoards } from "@/lib/use-public-boards";
 export function GetStartedForm() {
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState("");
+  const [consent, setConsent] = useState(false);
   const {
     register,
     handleSubmit,
@@ -41,6 +43,7 @@ export function GetStartedForm() {
   const state = boards.filter((b) => b.kind === "state");
   const onSubmit = async (v: DemoRequest) => {
     setFailed("");
+    if (!consent) return setFailed("Please tick the consent box to send your details.");
     try {
       const trap = (document.getElementById("gs-website") as HTMLInputElement | null)?.value ?? "";
       const res = await fetch("/api/public/leads", {
@@ -55,6 +58,7 @@ export function GetStartedForm() {
           board: boardValue(v.board, v.boardOther),
           productKey: "school",
           message: `Sign-up request. Role: ${v.role}`,
+          consent,
           website: trap,
         }),
       });
@@ -156,6 +160,11 @@ export function GetStartedForm() {
           </Select>
         )}
       </Field>
+      <ConsentNotice
+        id="gs-consent"
+        checked={consent}
+        onChange={(e) => setConsent(e.target.checked)}
+      />
       {failed ? (
         <p role="alert" className="text-bad text-sm font-medium">
           {failed}

@@ -40,6 +40,7 @@ const FOOTER = {
       links: [
         { label: "Privacy", href: "/info/privacy" },
         { label: "Terms", href: "/info/terms" },
+        { label: "Cookies", href: "/info/cookies" },
       ],
     },
   ],

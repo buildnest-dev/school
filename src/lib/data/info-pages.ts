@@ -1,4 +1,5 @@
-import { BRAND, type InfoSlug } from "@/lib/site";
+import type { InfoSlug } from "@/lib/site";
+import { COOKIES, PRIVACY, TERMS } from "./legal-pages";
 
 export interface InfoPage {
   intro: string;
@@ -97,60 +98,7 @@ export const INFO_PAGES: Record<InfoSlug, InfoPage> = {
       },
     ],
   },
-  privacy: {
-    draft: true,
-    intro: `How ${BRAND} handles personal information.`,
-    sections: [
-      {
-        title: "What is kept",
-        body: [
-          "Records a school enters to run itself: student, parent and staff details, attendance, marks, fees and messages.",
-          "Details you send in a demo or sign-up request.",
-        ],
-      },
-      {
-        title: "Who can see it",
-        body: [
-          "People at the same school, limited by their role. Parents see only their own children.",
-          "The ZAQSA team, where needed to run and support the service.",
-        ],
-      },
-      {
-        title: "Cookies",
-        body: ["A sign-in cookie keeps you signed in. It is needed for the product to work."],
-      },
-      {
-        title: "Your requests",
-        body: ["To correct or remove a record, ask your school, which decides what it keeps."],
-      },
-    ],
-  },
-  terms: {
-    draft: true,
-    intro: `The rules for using ${BRAND}.`,
-    sections: [
-      {
-        title: "Accounts",
-        body: [
-          "Keep your password to yourself. Tell your school if someone else may have used your account.",
-        ],
-      },
-      {
-        title: "Acceptable use",
-        body: [
-          "Use the product only for school work. Do not try to reach records you are not allowed to see.",
-        ],
-      },
-      {
-        title: "School records",
-        body: ["Each school is responsible for the accuracy of what it enters."],
-      },
-      {
-        title: "Plans",
-        body: [
-          "A school's plan sets its limits. When a plan lapses, records can still be read and exported.",
-        ],
-      },
-    ],
-  },
+  privacy: PRIVACY,
+  terms: TERMS,
+  cookies: COOKIES,
 };

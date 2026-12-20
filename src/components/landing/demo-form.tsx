@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { ConsentNotice } from "@/components/app/consent-notice";
 import { demoRequestSchema, ROLE_OPTIONS, type DemoRequest } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { boardValue, usePublicBoards } from "@/lib/use-public-boards";
@@ -18,6 +19,7 @@ const inputClass =
 export function DemoForm() {
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState("");
+  const [consent, setConsent] = useState(false);
   const {
     register,
     handleSubmit,
@@ -43,6 +45,7 @@ export function DemoForm() {
   const state = boards.filter((b) => b.kind === "state");
   const onSubmit = async (v: DemoRequest) => {
     setFailed("");
+    if (!consent) return setFailed("Please tick the consent box to send your details.");
     try {
       const trap =
         (document.getElementById("demo-website") as HTMLInputElement | null)?.value ?? "";
@@ -58,6 +61,7 @@ export function DemoForm() {
           board: boardValue(v.board, v.boardOther),
           productKey: "school",
           message: `Role: ${v.role}`,
+          consent,
           website: trap,
         }),
       });
@@ -72,6 +76,7 @@ export function DemoForm() {
       }
       setDone(true);
       reset();
+      setConsent(false);
     } catch {
       setFailed("Could not reach the server. Please check your connection and try again.");
     }
@@ -152,6 +157,11 @@ export function DemoForm() {
           ))}
         </select>
       </div>
+      <ConsentNotice
+        id="demo-consent"
+        checked={consent}
+        onChange={(e) => setConsent(e.target.checked)}
+      />
       <button
         type="submit"
         disabled={isSubmitting}
