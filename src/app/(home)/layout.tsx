@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CookieBanner } from "@/components/app/cookie-banner";
 
 /** The home page brings its own floating menu and footer, so it skips the shared site header. */
 export default function HomeLayout({ children }: { children: ReactNode }) {
@@ -11,6 +12,7 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
       <div id="main">{children}</div>
+      <CookieBanner />
     </div>
   );
 }

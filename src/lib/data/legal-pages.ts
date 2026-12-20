@@ -218,13 +218,14 @@ export const COOKIES: InfoPage = {
     {
       title: "3. Browser storage",
       body: [
-        "Small items that remember a notice you closed, the newest notification you have seen, and when a page last reloaded itself after an update.",
+        "Small items that remember your answer to the cookie pop-up, a notice you closed, the newest notification you have seen, and when a page last reloaded itself after an update.",
       ],
     },
     {
       title: "4. No advertising or analytics cookies",
       body: [
-        "We do not set advertising, tracking or analytics cookies. That is why there is no cookie pop-up. If we add any, we will ask for your consent first.",
+        "We do not set advertising, tracking or analytics cookies.",
+        "The pop-up on our public pages tells you this and keeps your answer (“Accept” or “Only necessary”) in your browser storage. If we ever want to add optional cookies, we will say what they are for and ask you again before setting them.",
       ],
     },
     {
