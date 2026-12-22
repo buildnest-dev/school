@@ -67,7 +67,7 @@ export function PaymentDetails() {
   const [loaded, setLoaded] = useState(env.dataSource !== "api");
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
-  const [qrUrl, setQrUrl] = useState<string | null>(null);
+  const [qr, setQr] = useState<{ uri: string; url: string } | null>(null);
 
   useEffect(() => {
     if (env.dataSource !== "api") return;
@@ -101,20 +101,19 @@ export function PaymentDetails() {
     ? `upi://pay?${new URLSearchParams({ pa: cleanUpi, pn: payeeName, cu: "INR" }).toString()}`
     : null;
 
-  // Live QR generation whenever UPI ID or payee name changes.
+  // Live QR generation whenever UPI ID or payee name changes. The picture is kept together with the
+  // address it was made for, so a stale one is never shown for a newer address.
   useEffect(() => {
-    if (!upiUri) {
-      setQrUrl(null);
-      return;
-    }
+    if (!upiUri) return;
     let alive = true;
     QRCode.toDataURL(upiUri, { margin: 1, width: 220, color: { dark: "#142019", light: "#ffffff" } })
-      .then((url) => alive && setQrUrl(url))
-      .catch(() => alive && setQrUrl(null));
+      .then((url) => alive && setQr({ uri: upiUri, url }))
+      .catch(() => alive && setQr(null));
     return () => {
       alive = false;
     };
   }, [upiUri]);
+  const qrUrl = upiUri && qr?.uri === upiUri ? qr.url : null;
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
