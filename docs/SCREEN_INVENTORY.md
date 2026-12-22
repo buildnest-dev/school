@@ -134,20 +134,20 @@ Root: `/parent`
 
 | Route | Screen | Roles | Status | Catalogue § |
 |---|---|---|---|---|
-| `/parent` | Home | Parent | Implemented (mock data) | 12 |
+| `/parent` | Dashboard / Home | Parent | Implemented (mock data) | 12 |
 | `/parent/attendance` | Attendance | Parent | Implemented (mock data) | 6 |
-| `/parent/homework` | Homework | Parent | Implemented (mock data) | 8 |
-| `/parent/results` | Results | Parent | Implemented (mock data) | 9 |
-| `/parent/fees` | Fees | Parent | Implemented (mock data) | 10 |
+| `/parent/homework` | Homework & Tasks | Parent | Implemented (mock data) | 8 |
+| `/parent/results` | Academics & Grades | Parent | Implemented (mock data) | 9 |
+| `/parent/fees` | Fee Management | Parent | Implemented (mock data) | 10 |
 | `/parent/notices` | Notices | Parent | Implemented (mock data) | 12 |
-| `/parent/calendar` | Calendar | Parent | Implemented (mock data) | 2 |
+| `/parent/calendar` | Calendar & Term Events | Parent | Implemented (mock data) | 2 |
 | `/parent/timetable` | Timetable | Parent | Implemented (mock data) | 7 |
-| `/parent/ptm` | Meet a teacher | Parent | Implemented (mock data) | 12 |
+| `/parent/ptm` | Teacher PTM Bookings | Parent | Implemented (mock data) | 12 |
 | `/parent/ask` | Ask the school | Parent | Implemented (mock data) | 12 |
-| `/parent/certificates` | Certificates | Parent | Implemented (mock data) | 5 |
-| `/parent/documents` | Documents | Parent | Implemented (mock data) | 16 |
+| `/parent/certificates` | Certificates & Requests | Parent | Implemented (mock data) | 5 |
+| `/parent/documents` | Official Documents | Parent | Implemented (mock data) | 16 |
 | `/parent/profile` | Profile & preferences | Parent | Implemented (mock data) | 12 |
-| `/parent/messages` | Teacher messages | Parent | Implemented (mock data) | 12 |
+| `/parent/messages` | Messages & Notices | Parent | Implemented (mock data) | 12 |
 | `/parent/achievements` | Achievements | Parent | Implemented (mock data) | 13 |
 | `/parent/bus` | Bus tracking | Parent | Implemented (mock data) | 14 |
 | `/parent/id-card` | Digital ID card | Parent | Implemented (mock data) | 4 |

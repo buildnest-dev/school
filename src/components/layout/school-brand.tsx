@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import Image from "next/image";
 import { useEffect } from "react";
 import { env } from "@/config/env";
@@ -63,17 +64,18 @@ export function SchoolMark({ school, size = 28 }: { school: SchoolIdentity; size
 
 /** Ornate golden crest shield with laurel leaves when no custom logo is uploaded. */
 function SchoolCrest({ letter }: { letter: string }) {
+  const gradId = useId();
   return (
     <svg viewBox="0 0 96 86" className="size-[68px]" aria-hidden="true" fill="none">
       <defs>
-        <linearGradient id="crest-gold" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f3d98c" />
           <stop offset="0.5" stopColor="#d4a648" />
           <stop offset="1" stopColor="#a87924" />
         </linearGradient>
       </defs>
       {/* Left laurel wreath */}
-      <g stroke="url(#crest-gold)" strokeWidth="1.8" strokeLinecap="round" fill="url(#crest-gold)" fillOpacity="0.22">
+      <g stroke={`url(#${gradId})`} strokeWidth="1.8" strokeLinecap="round" fill={`url(#${gradId})`} fillOpacity="0.22">
         <path d="M22 66C14 56 12 40 19 26" fill="none" />
         <ellipse cx="14" cy="54" rx="4.5" ry="2.2" transform="rotate(-35 14 54)" />
         <ellipse cx="12" cy="43" rx="4.5" ry="2.2" transform="rotate(-12 12 43)" />
@@ -81,7 +83,7 @@ function SchoolCrest({ letter }: { letter: string }) {
         <ellipse cx="21" cy="63" rx="4.5" ry="2.2" transform="rotate(-55 21 63)" />
       </g>
       {/* Right laurel wreath */}
-      <g stroke="url(#crest-gold)" strokeWidth="1.8" strokeLinecap="round" fill="url(#crest-gold)" fillOpacity="0.22">
+      <g stroke={`url(#${gradId})`} strokeWidth="1.8" strokeLinecap="round" fill={`url(#${gradId})`} fillOpacity="0.22">
         <path d="M74 66C82 56 84 40 77 26" fill="none" />
         <ellipse cx="82" cy="54" rx="4.5" ry="2.2" transform="rotate(35 82 54)" />
         <ellipse cx="84" cy="43" rx="4.5" ry="2.2" transform="rotate(12 84 43)" />
@@ -92,7 +94,7 @@ function SchoolCrest({ letter }: { letter: string }) {
       <path
         d="M48 12L70 20V43C70 57 60 67 48 73C36 67 26 57 26 43V20L48 12Z"
         fill="#0d3524"
-        stroke="url(#crest-gold)"
+        stroke={`url(#${gradId})`}
         strokeWidth="2.8"
       />
       <path
@@ -113,7 +115,7 @@ function SchoolCrest({ letter }: { letter: string }) {
         {letter}
       </text>
       {/* Bottom ribbon */}
-      <path d="M31 74C38 78 58 78 65 74" stroke="url(#crest-gold)" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M31 74C38 78 58 78 65 74" stroke={`url(#${gradId})`} strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }
@@ -139,12 +141,14 @@ export function SchoolSidebarBrand({
       ) : (
         <SchoolCrest letter={initial} />
       )}
-      <p className="mt-2.5 text-[0.95rem] leading-tight font-bold tracking-tight text-white">
+      <p className="mt-2.5 text-[1rem] leading-tight font-bold tracking-tight text-white">
         {school.name.replace(/\s*\(fictional\)\s*/i, "")}
       </p>
-      <p className="mt-0.5 text-[0.7rem] text-white/55">{subtitle}</p>
-      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/25 px-3 py-1">
-        <span className="text-[0.58rem] font-semibold tracking-[0.12em] text-white/60 uppercase">
+      <p className="mt-0.5 text-[0.62rem] font-semibold tracking-[0.14em] text-white/55 uppercase">
+        {subtitle}
+      </p>
+      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#d4a648]/35 bg-[#123d2b]/70 px-3 py-1">
+        <span className="text-[0.55rem] font-semibold tracking-[0.14em] text-[#f3d98c]/85 uppercase">
           Powered by
         </span>
         <Image
@@ -152,7 +156,7 @@ export function SchoolSidebarBrand({
           alt="ZAQSA School"
           width={600}
           height={198}
-          className="h-3.5 w-auto"
+          className="h-3 w-auto"
         />
       </div>
     </div>

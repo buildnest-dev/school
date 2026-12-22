@@ -3,9 +3,8 @@
 import { Award, FileText } from "@/components/ui/icons";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { PageHeader } from "@/components/shared/blocks";
+import { Avatar } from "@/components/shared/blocks";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
@@ -17,6 +16,7 @@ import { fmtDate, fmtDateTime, prettyKey } from "../shared/format";
 import { useData } from "../shared/use-data";
 import { MaterialList, SAMPLE_MATERIALS, type Material } from "../teacher/classwork";
 import { ChildPage } from "./child";
+import { PARENT_CARD, PARENT_OUTLINE_BTN, PARENT_PRIMARY_BTN, ParentSectionHeader } from "./ui";
 
 /** Loads one child's list and draws it, with the loading, error and empty states. */
 function ChildList<T extends { id: string }>({
@@ -37,7 +37,7 @@ function ChildList<T extends { id: string }>({
   if (d.loading || !d.data) return <LoadingBlock rows={3} />;
   if (!d.data.length) return <EmptyState title={empty} />;
   return (
-    <ul className="grid max-w-3xl gap-3">
+    <ul className="grid gap-3">
       {d.data.map((x) => (
         <li key={x.id}>{render(x)}</li>
       ))}
@@ -129,12 +129,17 @@ export function ParentMessages() {
             },
           ]}
           render={(m) => (
-            <Card>
-              <p className="text-ink font-semibold">{m.from}</p>
-              <p className="text-muted text-xs">{fmtDateTime(m.sentAt)}</p>
-              <p className="mt-2 text-sm whitespace-pre-wrap">{m.body}</p>
+            <section className={PARENT_CARD}>
+              <div className="flex items-center gap-3">
+                <Avatar name={m.from} className="size-9 bg-[#e6ebe8] font-bold text-[#0A3323]" />
+                <div>
+                  <p className="font-semibold text-[#142019]">{m.from}</p>
+                  <p className="text-xs text-[#66706a]">{fmtDateTime(m.sentAt)}</p>
+                </div>
+              </div>
+              <p className="mt-3 text-sm whitespace-pre-wrap text-[#2c3831]">{m.body}</p>
               <ReplyBox childId={id} message={m} />
-            </Card>
+            </section>
           )}
         />
       )}
@@ -154,11 +159,12 @@ export function ParentDocuments() {
   return (
     <ChildPage title="Documents" description="Certificates and fee payments on record.">
       {(id) => (
-        <div key={id} className="grid max-w-3xl gap-5">
+        <div key={id} className="grid gap-5">
           <div>
-            <Button asChild variant="ghost" size="sm">
-              <Link href={`/parent/print/reportcard/${id}`}>Report card</Link>
-            </Button>
+            <Link href={`/parent/print/reportcard/${id}`} className={PARENT_OUTLINE_BTN}>
+              <FileText className="size-3.5" aria-hidden="true" />
+              Report card
+            </Link>
           </div>
           <ChildList<Doc>
             childId={id}
@@ -181,34 +187,35 @@ export function ParentDocuments() {
               },
             ]}
             render={(x) => (
-              <Card className="flex items-center gap-4">
+              <section className={`${PARENT_CARD} flex items-center gap-4 p-4`}>
                 <span
                   aria-hidden="true"
-                  className="grid size-11 flex-none place-items-center rounded-xl bg-[#f4e3c1] text-[#8a5a0c]"
+                  className="grid size-10 flex-none place-items-center rounded-xl bg-[#fef3dc] text-[#9b660b]"
                 >
                   <FileText className="size-5" />
                 </span>
                 <span className="min-w-0">
-                  <span className="text-ink block font-semibold">{x.title}</span>
-                  <span className="text-muted text-sm">
+                  <span className="block font-semibold text-[#142019]">{x.title}</span>
+                  <span className="text-xs text-[#66706a]">
                     {x.kind}
                     {x.reference ? ` · ${x.reference}` : ""} · {fmtDate(x.date)}
                   </span>
                 </span>
-                <Button asChild variant="ghost" size="sm" className="ml-auto">
-                  <Link
-                    href={`/parent/print/${x.kind === "Certificate" ? "certificate" : "receipt"}/${x.id}`}
-                  >
-                    View
-                  </Link>
-                </Button>
-              </Card>
+                <Link
+                  href={`/parent/print/${x.kind === "Certificate" ? "certificate" : "receipt"}/${x.id}`}
+                  className={`${PARENT_OUTLINE_BTN} ml-auto`}
+                >
+                  View
+                </Link>
+              </section>
             )}
           />
-          <Card>
-            <CardHeader title="Papers shared with the school" />
+          <section className={`${PARENT_CARD} max-w-3xl`}>
+            <h2 className="mb-3 text-[1rem] font-bold text-[#142019]">
+              Papers shared with the school
+            </h2>
             <Files entity="student" entityId={id} canAdd />
-          </Card>
+          </section>
         </div>
       )}
     </ChildPage>
@@ -242,21 +249,21 @@ export function FamilyAchievements() {
             },
           ]}
           render={(x) => (
-            <Card className="flex items-start gap-4">
+            <section className={`${PARENT_CARD} flex items-start gap-4 p-4`}>
               <span
                 aria-hidden="true"
-                className="grid size-11 flex-none place-items-center rounded-xl bg-[#e0e9d1] text-[#244a30]"
+                className="grid size-10 flex-none place-items-center rounded-xl bg-[#e3f4ec] text-[#177a52]"
               >
                 <Award className="size-5" />
               </span>
               <span className="min-w-0">
-                <span className="text-ink block font-semibold">{x.title}</span>
-                <span className="text-muted text-sm">
+                <span className="block font-semibold text-[#142019]">{x.title}</span>
+                <span className="text-xs text-[#66706a]">
                   {prettyKey(x.category)} · {fmtDate(x.awardedOn)}
                 </span>
-                {x.note ? <span className="mt-1 block text-sm">{x.note}</span> : null}
+                {x.note ? <span className="mt-1 block text-sm text-[#3f4a43]">{x.note}</span> : null}
               </span>
-            </Card>
+            </section>
           )}
         />
       )}
@@ -289,19 +296,25 @@ export function ParentProfile() {
     if (ok) setPhone(null);
   };
   return (
-    <>
-      <PageHeader title="Profile & preferences" description="Your contact details and password." />
-      <div className="grid max-w-4xl items-start gap-5 md:grid-cols-2">
-        <Card>
-          <CardHeader
-            title="Contact details"
-            hint="To change your name or e-mail, ask the school."
-          />
-          <form onSubmit={save} className="grid gap-3">
-            <p className="text-sm">
-              <span className="text-ink block font-semibold">{d.data.name}</span>
-              <span className="text-muted">{d.data.email}</span>
-            </p>
+    <div className="grid gap-5">
+      <ParentSectionHeader
+        title="Profile & preferences"
+        description="Your contact details and password."
+      />
+      <div className="grid items-start gap-5 md:grid-cols-2">
+        <section className={PARENT_CARD}>
+          <div className="mb-4">
+            <h2 className="text-[1rem] font-bold text-[#142019]">Contact details</h2>
+            <p className="text-xs text-[#66706a]">To change your name or e-mail, ask the school.</p>
+          </div>
+          <form onSubmit={save} className="grid gap-4">
+            <div className="flex items-center gap-3 rounded-xl bg-[#F6F7F4] p-3">
+              <Avatar name={d.data.name} className="size-10 bg-[#0A3323] font-bold text-[#f3d98c]" />
+              <div className="min-w-0 text-sm">
+                <span className="block truncate font-semibold text-[#142019]">{d.data.name}</span>
+                <span className="block truncate text-xs text-[#66706a]">{d.data.email}</span>
+              </div>
+            </div>
             <Field id="phone" label="Phone (10 digits)" required>
               {(a) => (
                 <Input
@@ -309,17 +322,24 @@ export function ParentProfile() {
                   inputMode="tel"
                   value={value}
                   onChange={(e) => setPhone(e.target.value)}
+                  className="border-[#E5E7EB] bg-[#F6F7F4]/50"
                 />
               )}
             </Field>
-            <Button type="submit" disabled={d.busy || phone === null || phone === d.data.phone}>
-              Save number
-            </Button>
+            <div>
+              <button
+                type="submit"
+                disabled={d.busy || phone === null || phone === d.data.phone}
+                className={PARENT_PRIMARY_BTN}
+              >
+                Save number
+              </button>
+            </div>
           </form>
-        </Card>
+        </section>
         <ChangePassword />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -344,9 +364,12 @@ function ChangePassword() {
     }
   };
   return (
-    <Card>
-      <CardHeader title="Change password" hint="Your other devices are signed out." />
-      <form onSubmit={submit} className="grid gap-3">
+    <section className={PARENT_CARD}>
+      <div className="mb-4">
+        <h2 className="text-[1rem] font-bold text-[#142019]">Change password</h2>
+        <p className="text-xs text-[#66706a]">Your other devices are signed out.</p>
+      </div>
+      <form onSubmit={submit} className="grid gap-4">
         <Field id="currentPassword" label="Current password" required>
           {(a) => (
             <PasswordInput
@@ -354,6 +377,7 @@ function ChangePassword() {
               autoComplete="current-password"
               value={f.currentPassword}
               onChange={(e) => setF({ ...f, currentPassword: e.target.value })}
+              className="border-[#E5E7EB] bg-[#F6F7F4]/50"
             />
           )}
         </Field>
@@ -364,13 +388,20 @@ function ChangePassword() {
               autoComplete="new-password"
               value={f.newPassword}
               onChange={(e) => setF({ ...f, newPassword: e.target.value })}
+              className="border-[#E5E7EB] bg-[#F6F7F4]/50"
             />
           )}
         </Field>
-        <Button type="submit" disabled={busy || !f.currentPassword || !f.newPassword}>
-          Change password
-        </Button>
+        <div>
+          <button
+            type="submit"
+            disabled={busy || !f.currentPassword || !f.newPassword}
+            className={PARENT_PRIMARY_BTN}
+          >
+            Change password
+          </button>
+        </div>
       </form>
-    </Card>
+    </section>
   );
 }

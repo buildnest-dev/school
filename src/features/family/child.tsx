@@ -1,7 +1,6 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { PageHeader } from "@/components/shared/blocks";
 import { WelcomeBanner } from "@/components/shared/welcome-banner";
 import { Select } from "@/components/ui/field";
 import { LoadingBlock, ErrorState } from "@/components/ui/states";
@@ -9,6 +8,7 @@ import { useAsync } from "@/hooks/use-async";
 import { useServices } from "@/hooks/use-services";
 import { useSession } from "@/hooks/use-session";
 import type { Child } from "@/types";
+import { ParentSectionHeader } from "./ui";
 
 /** Tiny store for "which child is selected" (a UI preference, not data). */
 let selected: string | null = null;
@@ -58,28 +58,33 @@ export function ChildPage({
   title,
   description,
   banner,
+  eyebrow,
+  bannerActions,
   children,
 }: {
   title: string;
   description?: string;
   /** Show the welcome banner (home pages) instead of the plain page title. */
   banner?: boolean;
+  eyebrow?: string;
+  bannerActions?: React.ReactNode;
   children: (childId: string) => React.ReactNode;
 }) {
   const a = useActiveChild();
   if (a.error) return <ErrorState message={a.error.message} onRetry={a.reload} />;
   if (a.loading || !a.child) return <LoadingBlock />;
+  const backHref = a.isParent ? "/parent" : "/student";
   const picker =
     a.isParent && a.children.length > 1 ? (
-      <div>
-        <label htmlFor="child-select" className="text-muted mb-1 block text-xs font-semibold">
+      <div className="flex items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 shadow-[0_2px_10px_-6px_rgba(10,51,35,0.12)]">
+        <label htmlFor="child-select" className="text-[0.68rem] font-bold tracking-[0.06em] text-[#5c6861] uppercase">
           Showing
         </label>
         <Select
           id="child-select"
           value={a.child.id}
           onChange={(e) => a.select(e.target.value)}
-          className="min-w-48"
+          className="min-h-9 min-w-44 border-[#E5E7EB] bg-[#F6F7F4] text-sm font-semibold text-[#142019]"
         >
           {a.children.map((c) => (
             <option key={c.id} value={c.id}>
@@ -94,16 +99,20 @@ export function ChildPage({
       {banner ? (
         <>
           <WelcomeBanner
+            eyebrow={eyebrow}
             title={`${title}!`}
             subtitle={`${description ?? ""} ${a.child.name}, Class ${a.child.classSection}.`.trim()}
-            badge="Parent and student portal"
+            badge={a.isParent ? "Parent Portal" : "Student Portal"}
+            actions={bannerActions}
           />
-          {picker ? <div className="mb-6">{picker}</div> : null}
+          {picker ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3">{picker}</div> : null}
         </>
       ) : (
-        <PageHeader
+        <ParentSectionHeader
           title={title}
           description={`${description ?? ""} ${a.child.name}, Class ${a.child.classSection}.`.trim()}
+          backHref={backHref}
+          backLabel="Back to Dashboard"
           actions={picker}
         />
       )}

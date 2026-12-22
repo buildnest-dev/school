@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { PageHeader } from "@/components/shared/blocks";
-import { Card } from "@/components/ui/card";
+import { Avatar } from "@/components/shared/blocks";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
 import { useAsync } from "@/hooks/use-async";
 import { apiRequest } from "@/lib/api/client";
 import { BusMap } from "../shared/bus-map";
+import { PARENT_CARD, ParentSectionHeader } from "./ui";
 
 interface Trip {
   id: string;
@@ -54,8 +54,8 @@ export function FamilyBus() {
     return () => clearInterval(t);
   }, [reload]);
   return (
-    <>
-      <PageHeader
+    <div className="grid gap-5">
+      <ParentSectionHeader
         title="Bus tracking"
         description="Which bus your child is on today, where they are on the trip, and where the bus is right now."
       />
@@ -64,34 +64,50 @@ export function FamilyBus() {
       ) : !d.data ? (
         <LoadingBlock rows={3} />
       ) : d.data.items.length === 0 ? (
-        <EmptyState title="No child found" hint="Ask the school office." />
+        <div className={PARENT_CARD}>
+          <EmptyState title="No child found" hint="Ask the school office." />
+        </div>
       ) : (
-        <div className="grid max-w-2xl gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           {d.data.items.map((k) => (
-            <Card key={k.id} className="grid gap-3 p-4">
-              <div>
-                <p className="text-lg font-semibold">{k.name}</p>
-                {k.usesBus ? (
-                  <p className="text-muted text-sm">
-                    {k.route} · bus {k.bus ?? "not linked"} · stop {k.stop}
-                    {k.pickupTime ? ` · pick-up ${k.pickupTime}` : ""}
-                  </p>
-                ) : (
-                  <p className="text-muted text-sm">Does not use the school bus.</p>
-                )}
+            <section key={k.id} className={`${PARENT_CARD} grid gap-3`}>
+              <div className="flex items-center gap-3">
+                <Avatar name={k.name} className="size-10 bg-[#e6ebe8] font-bold text-[#0A3323]" />
+                <div className="min-w-0">
+                  <p className="truncate text-base font-bold text-[#142019]">{k.name}</p>
+                  {k.usesBus ? (
+                    <p className="text-xs text-[#66706a]">
+                      {k.route} · bus {k.bus ?? "not linked"} · stop {k.stop}
+                      {k.pickupTime ? ` · pick-up ${k.pickupTime}` : ""}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-[#66706a]">Does not use the school bus.</p>
+                  )}
+                </div>
               </div>
               {k.usesBus && k.trips.length === 0 ? (
-                <p className="text-sm">The bus has not started today.</p>
+                <p className="rounded-xl bg-[#F6F7F4] px-3.5 py-2.5 text-sm text-[#4a554f]">
+                  The bus has not started today.
+                </p>
               ) : null}
               {k.trips.map((t) => (
-                <div key={t.id} className="grid gap-2 rounded-lg border p-3">
+                <div
+                  key={t.id}
+                  className="grid gap-2 rounded-xl border border-[#E5E7EB] bg-[#F6F7F4]/50 p-3.5"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-medium">{t.directionLabel}</p>
-                    <span className="text-muted text-xs">
+                    <p className="font-semibold text-[#142019]">{t.directionLabel}</p>
+                    <span
+                      className={
+                        t.status === "running"
+                          ? "rounded-full bg-[#e3f4ec] px-2.5 py-0.5 text-[0.7rem] font-semibold text-[#177a52]"
+                          : "rounded-full bg-[#f1f3f2] px-2.5 py-0.5 text-[0.7rem] font-semibold text-[#66706a]"
+                      }
+                    >
                       {t.status === "running" ? "Bus is running" : "Trip ended"} · helper {t.helper}
                     </span>
                   </div>
-                  <p className="text-sm">
+                  <p className="text-sm text-[#3f4a43]">
                     <strong>{k.name.split(" ")[0]}:</strong> {t.childStatusLabel}
                     {t.childAt ? ` (${time(t.childAt)})` : ""}
                     {t.note ? `. ${t.note}` : ""}
@@ -99,14 +115,16 @@ export function FamilyBus() {
                   {t.status === "running" && t.location ? (
                     <BusMap lat={t.location.lat} lng={t.location.lng} at={t.location.at} />
                   ) : t.status === "running" ? (
-                    <p className="text-muted text-xs">The bus has not shared its location yet.</p>
+                    <p className="text-xs text-[#66706a]">
+                      The bus has not shared its location yet.
+                    </p>
                   ) : null}
                 </div>
               ))}
-            </Card>
+            </section>
           ))}
         </div>
       )}
-    </>
+    </div>
   );
 }
