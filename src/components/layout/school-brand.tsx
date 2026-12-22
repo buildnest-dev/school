@@ -40,7 +40,7 @@ export function SchoolFavicon({ logo, path }: { logo: string | null | undefined;
   return null;
 }
 
-/** The round school logo, or the first letter of the school's name. */
+/** The round/square school logo, or the first letter of the school's name. */
 export function SchoolMark({ school, size = 28 }: { school: SchoolIdentity; size?: number }) {
   return school.logo ? (
     // eslint-disable-next-line @next/next/no-img-element
@@ -54,23 +54,97 @@ export function SchoolMark({ school, size = 28 }: { school: SchoolIdentity; size
     <span
       aria-hidden="true"
       style={{ width: size, height: size, fontSize: size / 2 }}
-      className="bg-deep-green text-accent-light inline-flex flex-none items-center justify-center rounded-md font-bold"
+      className="inline-flex flex-none items-center justify-center rounded-md bg-[#12452f] font-bold text-[#e8c673]"
     >
       {school.name.trim().charAt(0).toUpperCase()}
     </span>
   );
 }
 
-/** Top of the sidebar for a school: its logo and name, with ZAQSA School shown as the platform. */
-export function SchoolSidebarBrand({ school }: { school: SchoolIdentity }) {
+/** Ornate golden crest shield with laurel leaves when no custom logo is uploaded. */
+function SchoolCrest({ letter }: { letter: string }) {
   return (
-    <div className="mb-5 px-1">
-      <div className="flex items-center gap-3">
-        <SchoolMark school={school} size={52} />
-        <p className="text-sm leading-tight font-bold text-white">{school.name}</p>
-      </div>
-      <div className="mt-4 grid gap-1">
-        <span className="text-on-dark text-[0.68rem] tracking-wide whitespace-nowrap uppercase">
+    <svg viewBox="0 0 96 86" className="size-[68px]" aria-hidden="true" fill="none">
+      <defs>
+        <linearGradient id="crest-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f3d98c" />
+          <stop offset="0.5" stopColor="#d4a648" />
+          <stop offset="1" stopColor="#a87924" />
+        </linearGradient>
+      </defs>
+      {/* Left laurel wreath */}
+      <g stroke="url(#crest-gold)" strokeWidth="1.8" strokeLinecap="round" fill="url(#crest-gold)" fillOpacity="0.22">
+        <path d="M22 66C14 56 12 40 19 26" fill="none" />
+        <ellipse cx="14" cy="54" rx="4.5" ry="2.2" transform="rotate(-35 14 54)" />
+        <ellipse cx="12" cy="43" rx="4.5" ry="2.2" transform="rotate(-12 12 43)" />
+        <ellipse cx="14" cy="32" rx="4.5" ry="2.2" transform="rotate(14 14 32)" />
+        <ellipse cx="21" cy="63" rx="4.5" ry="2.2" transform="rotate(-55 21 63)" />
+      </g>
+      {/* Right laurel wreath */}
+      <g stroke="url(#crest-gold)" strokeWidth="1.8" strokeLinecap="round" fill="url(#crest-gold)" fillOpacity="0.22">
+        <path d="M74 66C82 56 84 40 77 26" fill="none" />
+        <ellipse cx="82" cy="54" rx="4.5" ry="2.2" transform="rotate(35 82 54)" />
+        <ellipse cx="84" cy="43" rx="4.5" ry="2.2" transform="rotate(12 84 43)" />
+        <ellipse cx="82" cy="32" rx="4.5" ry="2.2" transform="rotate(-14 82 32)" />
+        <ellipse cx="75" cy="63" rx="4.5" ry="2.2" transform="rotate(55 75 63)" />
+      </g>
+      {/* Center shield */}
+      <path
+        d="M48 12L70 20V43C70 57 60 67 48 73C36 67 26 57 26 43V20L48 12Z"
+        fill="#0d3524"
+        stroke="url(#crest-gold)"
+        strokeWidth="2.8"
+      />
+      <path
+        d="M48 18L64 24V42C64 53 56 61 48 66C40 61 32 53 32 42V24L48 18Z"
+        stroke="#f3d98c"
+        strokeOpacity="0.35"
+        strokeWidth="1"
+      />
+      <text
+        x="48"
+        y="50"
+        textAnchor="middle"
+        fill="#f3d98c"
+        fontSize="30"
+        fontWeight="700"
+        fontFamily="Georgia, serif"
+      >
+        {letter}
+      </text>
+      {/* Bottom ribbon */}
+      <path d="M31 74C38 78 58 78 65 74" stroke="url(#crest-gold)" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Top of the sidebar for a school: centered golden crest, name, subtitle and Powered by ZAQSA pill. */
+export function SchoolSidebarBrand({
+  school,
+  subtitle = "School Administration",
+}: {
+  school: SchoolIdentity;
+  subtitle?: string;
+}) {
+  const initial = school.name.trim().charAt(0).toUpperCase() || "S";
+  return (
+    <div className="mb-4 flex flex-col items-center px-2 pt-1 text-center">
+      {school.logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={school.logo}
+          alt=""
+          className="size-16 rounded-2xl bg-white object-contain p-1.5 shadow-lg ring-2 ring-[#d4a648]/40"
+        />
+      ) : (
+        <SchoolCrest letter={initial} />
+      )}
+      <p className="mt-2.5 text-[0.95rem] leading-tight font-bold tracking-tight text-white">
+        {school.name.replace(/\s*\(fictional\)\s*/i, "")}
+      </p>
+      <p className="mt-0.5 text-[0.7rem] text-white/55">{subtitle}</p>
+      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/25 px-3 py-1">
+        <span className="text-[0.58rem] font-semibold tracking-[0.12em] text-white/60 uppercase">
           Powered by
         </span>
         <Image
@@ -78,7 +152,7 @@ export function SchoolSidebarBrand({ school }: { school: SchoolIdentity }) {
           alt="ZAQSA School"
           width={600}
           height={198}
-          className="h-10 w-auto"
+          className="h-3.5 w-auto"
         />
       </div>
     </div>

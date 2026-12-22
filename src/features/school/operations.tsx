@@ -138,12 +138,17 @@ export function CalendarScreen({ screen }: ScreenProps) {
         <>
           <MonthCalendar events={d.data.items} initial={todayIso()} />
           {env.dataSource === "api" && screen.area === "school" && canAdd ? (
-            <details className="mt-5 text-sm">
-              <summary className="cursor-pointer font-semibold">Remove an event</summary>
+            <details className="mt-5 rounded-2xl border border-black/[0.08] bg-white px-5 py-3.5 text-sm shadow-[0_4px_18px_-14px_rgba(11,45,31,0.14)]">
+              <summary className="cursor-pointer font-semibold text-[#142019] hover:text-[#187952]">
+                Remove an event
+              </summary>
               <ul className="mt-3 grid max-w-xl gap-2">
                 {d.data.items.map((e) => (
-                  <li key={e.id} className="flex items-center justify-between gap-3">
-                    <span>
+                  <li
+                    key={e.id}
+                    className="flex items-center justify-between gap-3 rounded-xl bg-[#f8faf9] px-3 py-2"
+                  >
+                    <span className="min-w-0 truncate">
                       {fmtDate(e.date)} · {e.title}
                     </span>
                     <ApiAction

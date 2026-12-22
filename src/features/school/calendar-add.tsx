@@ -111,7 +111,13 @@ export function AddCalendarEvent({ onCreated }: { onCreated: () => void }) {
   };
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Add to calendar</Button>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#187952] px-4 text-xs font-semibold text-white shadow-[0_6px_14px_-8px_rgba(24,121,82,0.75)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#11593c] active:translate-y-0"
+      >
+        + Add to calendar
+      </button>
       <Dialog
         open={open}
         onOpenChange={setOpen}

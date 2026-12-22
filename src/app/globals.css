@@ -49,14 +49,13 @@ h3 {
 
 /* Page and sidebar backgrounds used by the app shell. */
 .bg-page {
-  background: linear-gradient(160deg, #f3f1eb 0%, #ebe8df 100%);
-  background-attachment: fixed;
+  background: #f4f6f4;
 }
 .bg-sidebar {
   background:
-    radial-gradient(90% 26% at 100% 0%, rgb(201 154 75 / 0.3), transparent 62%),
-    radial-gradient(90% 26% at 0% 100%, rgb(201 154 75 / 0.26), transparent 65%),
-    linear-gradient(180deg, #1b1d18, #11130f);
+    radial-gradient(85% 28% at 50% 0%, rgb(36 142 97 / 0.28), transparent 65%),
+    radial-gradient(80% 24% at 100% 100%, rgb(201 154 75 / 0.14), transparent 65%),
+    linear-gradient(180deg, #0f3a29 0%, #0b2d1f 55%, #072116 100%);
 }
 
 @layer base {
@@ -64,6 +63,7 @@ h3 {
     scroll-behavior: smooth;
     scroll-padding-top: 84px;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
   body {
     background: var(--color-paper);
@@ -93,6 +93,15 @@ h3 {
   }
   [hidden] {
     display: none !important;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+    transition: transform 180ms var(--ease-soft), background-color 180ms var(--ease-soft), color 180ms var(--ease-soft), border-color 180ms var(--ease-soft), box-shadow 180ms var(--ease-soft), opacity 180ms var(--ease-soft);
+  }
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: translateY(0) scale(0.98);
   }
 }
 
@@ -266,3 +275,84 @@ h3 {
 
 .school-fpt :is(h1, h2, h3, h4) { font-weight: 600 !important; }
 .school-fpt .fpt-hero h1 { letter-spacing: -0.035em; }
+
+/* Dark mode for all home-page Tailwind sections, cards, inputs, body and cookie banner. */
+body:has(.school-fpt.fpt-root[data-theme="dark"]) {
+  background: #11130f;
+  color: #efede4;
+  color-scheme: dark;
+}
+body:has(.school-fpt.fpt-root[data-theme="dark"]) section[aria-label="Cookies"] {
+  --color-ink: #efede4;
+  --color-paper: #11130f;
+  --color-paper-2: #191c16;
+  --color-surface: #1f231c;
+  --color-line: rgba(239, 237, 228, 0.14);
+  --color-muted: #a4a698;
+  color: #efede4;
+}
+body:has(.school-fpt.fpt-root[data-theme="dark"]) section[aria-label="Cookies"] .text-accent-ink {
+  color: #b5dca7;
+}
+.school-fpt.fpt-root[data-theme="dark"] {
+  --color-ink: #efede4;
+  --color-paper: #11130f;
+  --color-paper-2: #191c16;
+  --color-surface: #1f231c;
+  --color-surface-muted: #242920;
+  --color-line: rgba(239, 237, 228, 0.14);
+  --color-muted: #a4a698;
+  --color-accent-light: #2b4129;
+  color-scheme: dark;
+}
+.school-fpt.fpt-root[data-theme="dark"] .text-accent-ink {
+  color: #b5dca7;
+}
+.school-fpt.fpt-root[data-theme="dark"] .bg-white {
+  background-color: #23281f;
+}
+.school-fpt.fpt-root[data-theme="dark"] .bg-white\/60 {
+  background-color: rgba(35, 40, 31, 0.72);
+}
+.school-fpt.fpt-root[data-theme="dark"] .bg-ink.text-white {
+  background-color: #2f5b3c;
+  color: #fff;
+}
+.school-fpt.fpt-root[data-theme="dark"] .bg-\[\#e0e9d1\] {
+  background-color: #1e2a1d;
+}
+.school-fpt.fpt-root[data-theme="dark"] .bg-\[\#f8e2d1\] {
+  background-color: #2d211b;
+}
+.school-fpt.fpt-root[data-theme="dark"] .bg-\[\#dce6f9\] {
+  background-color: #1b2433;
+}
+.school-fpt.fpt-root[data-theme="dark"] .bg-\[\#f3ead0\] {
+  background-color: #2b2719;
+}
+.school-fpt.fpt-root[data-theme="dark"] .bg-\[\#e5def2\] {
+  background-color: #262032;
+}
+.school-fpt.fpt-root[data-theme="dark"] .bg-\[\#d9ebe6\] {
+  background-color: #1a2926;
+}
+.school-fpt.fpt-root[data-theme="dark"] .text-red-600 {
+  color: #f87171;
+}
+.school-fpt.fpt-root[data-theme="dark"] :is(input, select, textarea) {
+  color: #efede4;
+}
+.school-fpt.fpt-root[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: #8b8d80;
+}
+.school-fpt.fpt-root[data-theme="dark"] .fpt-plate {
+  background: rgba(24, 28, 22, 0.78);
+  color: #efede4;
+  border: 1px solid rgba(239, 237, 228, 0.16);
+}
+.school-fpt.fpt-root[data-theme="dark"] .fpt-plate :is(small, .fpt-plate-bars) {
+  color: #c2c4b6;
+}
+.school-fpt.fpt-root[data-theme="dark"] .fpt-bar {
+  background: rgba(239, 237, 228, 0.18);
+}

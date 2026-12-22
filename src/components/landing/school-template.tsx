@@ -466,7 +466,10 @@ const FPT_CSS = `
 .fpt-btn-accent{background:var(--fpt-accent);color:#fff;box-shadow:0 8px 20px -10px var(--fpt-accent)}
 .fpt-btn-light{background:#fff;color:#1b1d18}
 .fpt-btn-ghost{background:var(--fpt-card);color:var(--fpt-ink);box-shadow:inset 0 0 0 1px var(--fpt-line)}
-.fpt-dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.9}
+.fpt-dot{position:relative;width:8px;height:8px;flex:none;border-radius:50%;background:currentColor;animation:fpt-dot-blink 1.5s ease-in-out infinite}
+.fpt-dot::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:inherit;opacity:.65;animation:fpt-dot-ping 1.5s cubic-bezier(0,0,.2,1) infinite}
+@keyframes fpt-dot-blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
+@keyframes fpt-dot-ping{0%{transform:scale(1);opacity:.65}80%,100%{transform:scale(2.4);opacity:0}}
 .fpt-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:11.5px;background:var(--fpt-card);box-shadow:inset 0 0 0 1px var(--fpt-line);color:var(--fpt-ink);white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s}
 .fpt-chip[aria-pressed="true"]{background:var(--fpt-accent);color:#fff;box-shadow:none}
 .fpt-pic{position:relative;overflow:hidden;background:var(--tone,#ccc)}
@@ -475,26 +478,44 @@ const FPT_CSS = `
 .fpt-pic[data-state="failed"] img{display:none}
 /* nav */
 .fpt-navwrap{position:sticky;top:0;z-index:60;height:0}
-.fpt-nav{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(1180px,100% - 32px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;height:52px;padding:0 8px 0 18px;border-radius:999px;color:#fff;transition:width .6s cubic-bezier(.2,.8,.2,1),background .4s,color .4s,box-shadow .4s,backdrop-filter .4s}
-.fpt-nav[data-compact="true"]{width:min(860px,100% - 24px);background:color-mix(in srgb,var(--fpt-bg) 78%,transparent);color:var(--fpt-ink);box-shadow:0 0 0 1px var(--fpt-line),0 10px 30px -14px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
-.fpt-nav-links{display:flex;gap:4px}
-.fpt-nav-links a,.fpt-nav-links button{font-size:12.5px;padding:7px 11px;border-radius:999px;opacity:.86;transition:background .2s,opacity .2s}
-.fpt-nav-links a:hover,.fpt-nav-links button:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
-.fpt-logo{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px;letter-spacing:-.02em}
-.fpt-brandimg{display:block;height:34px;width:auto;max-width:none}
+.fpt-nav{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(1020px,100% - 32px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;height:86px;padding:0 16px;border-radius:999px;color:#fff;transition:width .6s cubic-bezier(.2,.8,.2,1),height .4s cubic-bezier(.2,.8,.2,1),background .4s,color .4s,box-shadow .4s,backdrop-filter .4s}
+.fpt-nav[data-compact="true"]{width:min(980px,100% - 24px);height:68px;padding:0 14px 0 18px;background:color-mix(in srgb,var(--fpt-bg) 82%,transparent);color:var(--fpt-ink);box-shadow:0 0 0 1px var(--fpt-line),0 10px 30px -14px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+.fpt-nav-links{position:relative;display:flex;align-items:center;justify-self:center;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 8px 24px -14px rgba(0,0,0,.45)}
+.fpt-nav[data-compact="true"] .fpt-nav-links{padding:4px;background:color-mix(in srgb,var(--fpt-ink) 6%,transparent);border-color:var(--fpt-line);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.fpt-root[data-theme="dark"] .fpt-nav[data-compact="true"] .fpt-nav-links{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+.fpt-nav-ind{position:absolute;z-index:0;top:5px;bottom:5px;border-radius:999px;background:#fff;box-shadow:0 2px 10px -2px rgba(0,0,0,.22);overflow:hidden;pointer-events:none;transition:left .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .3s}
+.fpt-nav-ind i{position:absolute;inset:0;background:rgba(47,91,60,.14);transform-origin:left;transform:scaleX(var(--fpt-np,0))}
+.fpt-nav[data-compact="true"] .fpt-nav-ind{top:4px;bottom:4px;background:var(--fpt-accent);box-shadow:0 2px 8px -3px rgba(0,0,0,.2)}
+.fpt-nav[data-compact="true"] .fpt-nav-ind i{background:rgba(255,255,255,.18)}
+.fpt-nav-links a,.fpt-nav-links button{position:relative;z-index:1;font-size:13.5px;font-weight:500;padding:9px 18px;border-radius:999px;line-height:1.1;opacity:.92;white-space:nowrap;transition:background .25s,color .3s,opacity .25s}
+.fpt-nav[data-compact="true"] .fpt-nav-links a,.fpt-nav[data-compact="true"] .fpt-nav-links button{padding:8px 16px;font-size:13px}
+.fpt-nav-links a:not([data-active="true"]):hover,.fpt-nav-links button:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+.fpt-nav:not([data-compact="true"]) .fpt-nav-links a[data-active="true"]{color:#1b1d18;font-weight:600;opacity:1}
+.fpt-nav[data-compact="true"] .fpt-nav-links a[data-active="true"]{color:#fff;font-weight:600;opacity:1}
+.fpt-logo{display:flex;align-items:center;justify-self:start;gap:7px;font-weight:600;font-size:15px;letter-spacing:-.02em}
+.fpt-brandimg{display:block;height:68px;width:auto;max-width:none;transition:height .4s cubic-bezier(.2,.8,.2,1)}
+.fpt-nav[data-compact="true"] .fpt-brandimg{height:48px}
 .fpt-brandimg.on-dark{display:none}
 .fpt-nav:not([data-compact="true"]) .fpt-brandimg.on-light{display:none}
-.fpt-nav:not([data-compact="true"]) .fpt-brandimg.on-dark{display:block}
+.fpt-nav:not([data-compact="true"]) .fpt-brandimg.on-dark{display:block;filter:drop-shadow(0 2px 12px rgba(0,0,0,.38))}
 .fpt-root[data-theme="dark"] .fpt-brandimg.on-light{display:none}
 .fpt-root[data-theme="dark"] .fpt-brandimg.on-dark{display:block}
-.fpt-foot .fpt-brandimg{height:44px}
-.fpt-dialog .fpt-brandimg{height:40px}
-.fpt-nav-end{display:flex;justify-content:flex-end;align-items:center;gap:6px}
-.fpt-iconbtn{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;transition:background .2s}
+.fpt-foot .fpt-brandimg{height:56px}
+.fpt-dialog .fpt-brandimg{height:48px}
+.fpt-nav-end{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.fpt-iconbtn{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;transition:background .2s,box-shadow .2s,border-color .2s}
 .fpt-iconbtn:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.fpt-nav .fpt-iconbtn{width:40px;height:40px}
+.fpt-nav:not([data-compact="true"]) .fpt-iconbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px -6px rgba(0,0,0,.35)}
+.fpt-nav:not([data-compact="true"]) .fpt-iconbtn:hover{background:rgba(255,255,255,.28)}
+.fpt-nav[data-compact="true"] .fpt-iconbtn{background:var(--fpt-card);border:1px solid var(--fpt-line);color:var(--fpt-ink)}
+.fpt-nav[data-compact="true"] .fpt-iconbtn:hover{background:var(--fpt-surface)}
+.fpt-nav .fpt-btn-accent{font-weight:600;background:#2f6b43;color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 10px 24px -10px rgba(0,0,0,.5)}
+.fpt-nav .fpt-btn-accent:hover{background:#255a37}
+.fpt-nav[data-compact="true"] .fpt-btn-accent{background:var(--fpt-accent);box-shadow:0 8px 20px -10px var(--fpt-accent)}
 .fpt-badge{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--fpt-accent);color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center}
 .fpt-menu-btn{display:none}
-.fpt-signin{height:34px;padding:0 14px}
+.fpt-signin{height:38px;padding:0 16px}
 .fpt-sheet{position:absolute;top:74px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);padding:10px;border-radius:24px;background:var(--fpt-card);color:var(--fpt-ink);box-shadow:var(--fpt-shadow),0 0 0 1px var(--fpt-line);display:grid;gap:2px;animation:fpt-drop .35s cubic-bezier(.2,.8,.2,1)}
 .fpt-sheet a,.fpt-sheet button{padding:12px 14px;border-radius:14px;text-align:left;font-size:15px}
 .fpt-sheet a:hover,.fpt-sheet button:hover{background:var(--fpt-surface)}
@@ -529,7 +550,7 @@ const FPT_CSS = `
 .fpt-tag{position:absolute;font-size:9.5px;font-weight:500;padding:3px 8px;border-radius:99px;background:var(--fpt-card);box-shadow:var(--fpt-shadow);white-space:nowrap}
 /* planner */
 .fpt-plan-outer{padding-inline:clamp(8px,1.4vw,18px)}
-.fpt-plan{position:relative;border-radius:clamp(24px,3vw,40px);background:var(--fpt-surface);min-height:min(800px,calc(100svh - 88px));display:grid;align-content:center;padding:clamp(28px,4vw,48px) 0;overflow:hidden}
+.fpt-plan{position:relative;border-radius:clamp(24px,3vw,40px);background:var(--fpt-surface);min-height:min(800px,calc(100svh - 16px));display:grid;align-content:center;padding:116px 0 clamp(28px,4vw,48px);overflow:hidden}
 .fpt-tabs{position:relative;justify-self:center;display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--fpt-card);box-shadow:inset 0 0 0 1px var(--fpt-line);margin-bottom:clamp(24px,4vw,44px);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
 .fpt-tab{position:relative;z-index:1;height:32px;padding:0 14px;border-radius:999px;font-size:12px;color:var(--fpt-muted);white-space:nowrap;transition:color .3s}
 .fpt-tab[aria-selected="true"]{color:#fff}
@@ -537,19 +558,21 @@ const FPT_CSS = `
 .fpt-tab-ind i{position:absolute;inset:0;background:rgba(255,255,255,.18);transform-origin:left;transform:scaleX(var(--fpt-tp,0))}
 .fpt-plan-grid{display:grid;grid-template-columns:1fr auto;align-items:center;gap:clamp(24px,6vw,96px);padding-inline:clamp(20px,6vw,96px)}
 .fpt-plan-copy{position:relative;display:grid}
-.fpt-plan-pane{grid-area:1 / 1;display:grid;align-content:center;gap:14px;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),filter .5s}
+.fpt-plan-pane{grid-area:1 / 1;display:grid;align-content:center;gap:18px;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),filter .5s}
 .fpt-plan-pane[data-on="false"]{opacity:0;transform:translateY(18px);filter:blur(6px);pointer-events:none}
-.fpt-eyebrow{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--fpt-muted)}
-.fpt-eyebrow i{width:3px;height:12px;border-radius:2px;background:var(--fpt-accent)}
-.fpt-plan-copy h3{font-family:var(--fpt-serif);font-weight:400;font-size:clamp(32px,4vw,46px);line-height:1;letter-spacing:-.02em}
-.fpt-plan-copy p{color:var(--fpt-muted);max-width:40ch;font-size:13.5px}
-.fpt-points{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px;max-width:440px}
-.fpt-points li{display:grid;gap:8px;font-size:12.5px}
-.fpt-points svg{color:var(--fpt-accent)}
-.fpt-plan-progress{display:flex;gap:6px;margin-top:10px}
-.fpt-plan-progress span{height:3px;width:28px;border-radius:9px;background:var(--fpt-line);overflow:hidden}
+.fpt-eyebrow{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--fpt-muted)}
+.fpt-eyebrow i{width:4px;height:16px;border-radius:2px;background:var(--fpt-accent)}
+.fpt-plan-copy h3{font-family:var(--fpt-serif);font-weight:400;font-size:clamp(40px,5vw,62px);line-height:1.03;letter-spacing:-.025em}
+.fpt-plan-copy p{color:var(--fpt-muted);max-width:46ch;font-size:17px;line-height:1.6}
+.fpt-points{display:grid;grid-template-columns:1fr 1fr;gap:24px 28px;margin-top:28px;max-width:580px}
+.fpt-points li{display:grid;gap:10px;font-size:15.5px;line-height:1.45}
+.fpt-points svg{width:22px;height:22px;color:var(--fpt-accent)}
+.fpt-root[data-theme="dark"] .fpt-points svg{color:#b5dca7}
+.fpt-plan-progress{display:flex;gap:8px;margin-top:16px}
+.fpt-plan-progress span{height:4px;width:44px;border-radius:9px;background:var(--fpt-line);overflow:hidden}
 .fpt-plan-progress span i{display:block;height:100%;background:var(--fpt-accent);transform-origin:left;transition:transform .3s}
 /* phone */
+.fpt-plan .fpt-phone{scale:1.12;transform-origin:center;margin:28px 18px}
 .fpt-phone{position:relative;width:286px;height:584px;flex:none;border-radius:50px;padding:10px;background:linear-gradient(145deg,#2b2d2a,#0d0e0c);box-shadow:inset 0 0 0 1.5px #4a4c48,0 40px 80px -30px rgba(20,20,10,.55),0 10px 24px -12px rgba(0,0,0,.35)}
 .fpt-phone::before{content:"";position:absolute;left:50%;top:20px;width:86px;height:24px;margin-left:-43px;border-radius:99px;background:#000;z-index:5}
 .fpt-screen{position:relative;height:100%;border-radius:41px;overflow:hidden;background:#fbfaf6;color:#1b1d18;font-size:11px}
@@ -589,7 +612,7 @@ const FPT_CSS = `
 .fpt-root[data-theme="dark"] .fpt-match{color:color-mix(in srgb,var(--fpt-accent) 40%,#fff)}
 .fpt-tabbar{position:absolute;left:12px;right:12px;bottom:12px;height:46px;border-radius:99px;background:var(--fpt-card);box-shadow:0 6px 20px -8px rgba(0,0,0,.2),inset 0 0 0 1px var(--fpt-line);display:flex;justify-content:space-around;align-items:center;color:var(--fpt-muted)}
 .fpt-tabbar span[data-on="true"]{color:var(--fpt-accent)}
-@media (min-width:961px) and (max-height:860px){.fpt-plan .fpt-phone{scale:.84;margin-block:-46px}.fpt-tabs{margin-bottom:16px}}
+@media (min-width:961px) and (max-height:860px){.fpt-plan{padding-top:102px;padding-bottom:24px}.fpt-plan .fpt-phone{scale:.96;margin:0}.fpt-tabs{margin-bottom:14px}}
 /* showcase */
 .fpt-flow{position:relative;height:clamp(330px,40vw,420px);margin-top:clamp(28px,5vw,56px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
 .fpt-flow:active{cursor:grabbing}
@@ -753,6 +776,9 @@ const FPT_CSS = `
 .fpt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* responsive */
 @media (max-width:960px){
+.fpt-brandimg{height:50px}
+.fpt-nav[data-compact="true"] .fpt-brandimg{height:40px}
+.fpt-nav-links a,.fpt-nav-links button{padding:8px 12px;font-size:12.5px}
 .fpt-plan-grid{grid-template-columns:1fr;justify-items:center;text-align:left}
 .fpt-plan-copy{width:100%;max-width:520px}
 .fpt-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -764,7 +790,9 @@ const FPT_CSS = `
 .fpt-plate{display:none}
 }
 @media (max-width:720px){
-.fpt-nav{grid-template-columns:auto 1fr auto;padding-left:16px}
+.fpt-nav{grid-template-columns:auto 1fr auto;height:62px;padding:0 10px 0 14px}
+.fpt-nav[data-compact="true"]{height:60px}
+.fpt-brandimg,.fpt-nav[data-compact="true"] .fpt-brandimg{height:44px}
 .fpt-nav-links{display:none}
 .fpt-menu-btn{display:grid}
 .fpt-logo{grid-column:1;grid-row:1}
@@ -780,9 +808,10 @@ const FPT_CSS = `
 .fpt-article{grid-template-columns:76px 1fr}
 .fpt-article svg{display:none}
 .fpt-points{grid-template-columns:1fr}
-.fpt-orbit{width:68px !important;height:68px !important}
+.fpt-orbit{width:88px !important;height:88px !important}
 .fpt-orbit:nth-child(1),.fpt-orbit:nth-child(2){top:5% !important;bottom:auto !important}
 .fpt-orbit:nth-child(3),.fpt-orbit:nth-child(4){bottom:3% !important;top:auto !important}
+.fpt-plan .fpt-phone{scale:1;margin:0}
 .fpt-phone{transform:scale(.92);transform-origin:top center;margin-bottom:-46px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -917,11 +946,11 @@ function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
 }
 
 /** The real ZAQSA School logo: dark letters on light backgrounds, white letters on dark ones. */
-function Logo({ height = 34 }: { height?: number }) {
+function Logo({ height = 68 }: { height?: number }) {
   return (
     <>
-      <img className="fpt-brandimg on-light" src="/brand/logo.png" alt="ZAQSA School" height={height} width={Math.round(height * 3)} />
-      <img className="fpt-brandimg on-dark" src="/brand/logo-light.png" alt="" aria-hidden="true" height={height} width={Math.round(height * 3)} />
+      <img className="fpt-brandimg on-light" src="/brand/logo.png" alt="ZAQSA School" height={height} width={Math.round(height * 3.03)} />
+      <img className="fpt-brandimg on-dark" src="/brand/logo-light.png" alt="" aria-hidden="true" height={height} width={Math.round(height * 3.03)} />
     </>
   )
 }
@@ -1371,7 +1400,7 @@ function Showcase({ dishes, saved, onSave, uid }: { dishes: FptDish[]; saved: st
     const dx = e.clientX - s.drag.x
     if (Math.abs(dx) > 5 && !s.drag.moved) {
       s.drag.moved = true
-      ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+        ; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
     }
     if (!s.drag.moved) return
     const now = performance.now()
@@ -1589,9 +1618,12 @@ export default function SchoolTemplate({
   const planRef = React.useRef(null as HTMLDivElement | null)
   const planTrig = React.useRef(null as ScrollTrigger | null)
   const tabsRef = React.useRef(null as HTMLDivElement | null)
+  const navLinksRef = React.useRef(null as HTMLDivElement | null)
   const [dark, setDark] = useTheme(theme)
   const pal = resolvePalette(palette)
   const [compact, setCompact] = React.useState(!hero)
+  const [activeNav, setActiveNav] = React.useState(nav[0]?.href ?? "")
+  const [navInd, setNavInd] = React.useState({ left: 5, width: 0 })
   const [menu, setMenu] = React.useState(false)
   const [sheet, setSheet] = React.useState(false)
   const [tab, setTab] = React.useState(0)
@@ -1627,6 +1659,7 @@ export default function SchoolTemplate({
 
   const scrollTo = (href?: string) => {
     setMenu(false)
+    if (href) setActiveNav(href)
     if (!href || !href.startsWith("#") || !rootRef.current) return false
     const el = rootRef.current.querySelector('[data-anchor="' + href.slice(1) + '"]') as HTMLElement | null
     if (!el) return false
@@ -1643,6 +1676,21 @@ export default function SchoolTemplate({
     }
     setTab(i)
   }
+
+  // the nav pill indicator slides smoothly to the active link (same feel as the planner tabs)
+  useIsoLayout(() => {
+    const box = navLinksRef.current
+    if (!box) return
+    const place = () => {
+      const idx = Math.max(0, nav.findIndex((l) => l.href === activeNav))
+      const a = box.querySelectorAll("a")[idx] as HTMLElement | undefined
+      if (a) setNavInd({ left: a.offsetLeft, width: a.offsetWidth })
+    }
+    place()
+    const ro = new ResizeObserver(place)
+    ro.observe(box)
+    return () => ro.disconnect()
+  }, [activeNav, compact, nav.length])
 
   // the tab indicator slides to the active pill
   useIsoLayout(() => {
@@ -1673,6 +1721,26 @@ export default function SchoolTemplate({
           onLeaveBack: () => setCompact(false),
         })
       }
+
+      // keep the active nav pill and its progress fill synced with the section in view
+      nav.forEach((l) => {
+        if (!l.href || !l.href.startsWith("#")) return
+        const target = root.querySelector(l.href)
+        if (!target) return
+        ScrollTrigger.create({
+          trigger: target,
+          start: "top 45%",
+          end: "bottom 45%",
+          onEnter: () => setActiveNav(l.href!),
+          onEnterBack: () => setActiveNav(l.href!),
+          onUpdate: (self) => {
+            if (self.isActive) root.style.setProperty("--fpt-np", String(self.progress))
+          },
+          onLeaveBack: () => {
+            if (l.href === nav[0]?.href) root.style.setProperty("--fpt-np", "0")
+          },
+        })
+      })
 
       mm = gsap.matchMedia()
       mm.add({ motion: "(prefers-reduced-motion: no-preference)", desk: "(min-width: 961px)" }, (c) => {
@@ -1708,8 +1776,6 @@ export default function SchoolTemplate({
           .from(".fpt-nav", { y: -30, autoAlpha: 0, duration: 1 }, 0.7)
           .from(".fpt-hero h1 .fpt-wi", { yPercent: 115, rotate: 4, duration: 1.3, stagger: 0.06 }, 0.8)
           .from(".fpt-hero-copy > :not(h1)", { y: 20, autoAlpha: 0, duration: 1, stagger: 0.1 }, 1.2)
-          .from(".fpt-plate", { y: 40, scale: 0.85, rotate: -6, autoAlpha: 0, duration: 1.2, ease: "back.out(1.6)" }, 1.4)
-          .from(".fpt-plate .fpt-bar i", { scaleX: 0, duration: 1.2, stagger: 0.12 }, 1.8)
 
         // hero: as it scrolls away the photo folds into a rounded card
         if (heroRef.current) {
@@ -1718,7 +1784,6 @@ export default function SchoolTemplate({
             .fromTo(".fpt-hero-frame", { clipPath: "inset(0% 0% 0% 0% round 0px)" }, { clipPath: "inset(6% 3% 4% 3% round 40px)", ease: "none", immediateRender: false }, 0)
             .to(".fpt-hero-img", { yPercent: 14, scale: 1.08, ease: "none" }, 0)
             .to(".fpt-hero-copy", { yPercent: -40, autoAlpha: 0.1, ease: "none" }, 0)
-            .to(".fpt-plate", { yPercent: -120, ease: "none" }, 0)
         }
 
         // section titles: words rise as they enter
@@ -1777,7 +1842,7 @@ export default function SchoolTemplate({
     }, root)
 
     // fonts and late images change heights; let the triggers re-measure
-    if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh()).catch(() => {})
+    if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh()).catch(() => { })
     const late = window.setTimeout(() => ScrollTrigger.refresh(), 1200)
     return () => {
       window.clearTimeout(late)
@@ -1803,10 +1868,10 @@ export default function SchoolTemplate({
   const filterChips = [["protein", "38+ present"], ["quick", "Marked in 3 min"], ["lowcarb", "Few absent"], ["plant", "Student view"]]
   const orbitShots = [dishes[0], dishes[4], dishes[3], dishes[9] || dishes[1]].filter(Boolean)
   const orbitPlaces: { size: number; at: React.CSSProperties }[] = [
-    { size: 120, at: { left: "6%", top: "18%" } },
-    { size: 96, at: { right: "7%", top: "10%" } },
-    { size: 84, at: { left: "14%", bottom: "8%" } },
-    { size: 132, at: { right: "12%", bottom: "14%" } },
+    { size: 168, at: { left: "5%", top: "14%" } },
+    { size: 138, at: { right: "6%", top: "8%" } },
+    { size: 122, at: { left: "12%", bottom: "8%" } },
+    { size: 180, at: { right: "9%", bottom: "10%" } },
   ]
 
   return (
@@ -1817,17 +1882,27 @@ export default function SchoolTemplate({
       {/* nav */}
       <div className="fpt-navwrap">
         <nav className="fpt-nav" data-compact={compact || menu} aria-label="Main">
-          <div className="fpt-nav-links">
-            {nav.map((l) => (
-              <a key={l.label} href={l.href || "#"} onClick={(e) => (scrollTo(l.href) || !l.href) && e.preventDefault()}>
-                {l.label}
-              </a>
-            ))}
-          </div>
-          <a className="fpt-logo" href="#" onClick={(e) => (e.preventDefault(), rootRef.current && rootRef.current.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth" }))}>
+          <a className="fpt-logo" href="#" onClick={(e) => (e.preventDefault(), setActiveNav(nav[0]?.href ?? ""), rootRef.current && rootRef.current.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth" }))}>
             <Logo />
             <span className="fpt-sr">{brand}</span>
           </a>
+          <div ref={navLinksRef} className="fpt-nav-links">
+            <span className="fpt-nav-ind" style={{ left: navInd.left, width: navInd.width }} aria-hidden="true"><i /></span>
+            {nav.map((l) => {
+              const isActive = Boolean(l.href) && activeNav === l.href
+              return (
+                <a
+                  key={l.label}
+                  href={l.href || "#"}
+                  data-active={isActive ? "true" : undefined}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={(e) => (scrollTo(l.href) || !l.href) && e.preventDefault()}
+                >
+                  {l.label}
+                </a>
+              )
+            })}
+          </div>
           <div className="fpt-nav-end">
             {!hideSignIn && <a className="fpt-btn fpt-btn-ghost fpt-signin" href="/sign-in">Sign in</a>}
             <button className="fpt-iconbtn" aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} onClick={() => setDark(!dark)}>
@@ -1859,23 +1934,6 @@ export default function SchoolTemplate({
               <Pic shot={hero.image} w={2400} eager />
             </div>
           </div>
-          {dishes[0] && (
-            <div className="fpt-plate" aria-hidden="true">
-              <Pic shot={(dishes[1] || dishes[0]).image} w={420} h={200} eager />
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <b>{(dishes[1] || dishes[0]).name}</b>
-              </div>
-              <small>Marked at 9:05 am today</small>
-              <div className="fpt-plate-bars">
-                {[["Present", (dishes[1] || dishes[0]).protein, 45], ["Absent", (dishes[1] || dishes[0]).carbs, 6], ["Late", (dishes[1] || dishes[0]).fat, 4]].map(([k, v, m]) => (
-                  <div key={k as string}>
-                    {k} {v}
-                    <Bar value={v as number} max={m as number} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
           <div className="fpt-hero-copy">
             <h1><Words text={hero.title} /></h1>
             <p>{hero.text}</p>
