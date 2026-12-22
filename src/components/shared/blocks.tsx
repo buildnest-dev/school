@@ -61,7 +61,7 @@ function statIcon(label: string, i: number) {
 
 export function StatGrid({ stats }: { stats: Stat[] }) {
   return (
-    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {stats.map((s, i) => {
         const Icon = statIcon(s.label, i);
         const gold = i % 2 === 1;
@@ -69,7 +69,7 @@ export function StatGrid({ stats }: { stats: Stat[] }) {
           <div
             key={s.label}
             className={cn(
-              "border-line shadow-card hover:border-gold/60 relative flex items-center gap-4 overflow-hidden rounded-2xl border p-4 transition-[border-color,transform] duration-200 hover:-translate-y-0.5",
+              "border-line shadow-card hover:border-gold/60 relative flex min-w-0 items-start gap-3 overflow-hidden rounded-2xl border p-4 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 sm:items-center sm:gap-3.5",
               gold ? "bg-[#fdf3dc]" : "bg-[#f1f8e2]",
             )}
           >
@@ -88,18 +88,18 @@ export function StatGrid({ stats }: { stats: Stat[] }) {
             <span
               aria-hidden="true"
               className={cn(
-                "relative grid size-12 flex-none place-items-center rounded-xl",
+                "relative grid size-10 flex-none place-items-center rounded-xl sm:size-11",
                 gold ? "bg-[#f4e3c1] text-[#8a5a0c]" : "bg-[#e0e9d1] text-[#244a30]",
               )}
             >
-              <Icon className="size-6" />
+              <Icon className="size-5 sm:size-6" />
             </span>
-            <div className="relative min-w-0">
-              <dt className="text-muted text-sm font-semibold">{s.label}</dt>
-              <dd className="font-display text-ink text-[1.875rem] leading-tight font-bold tabular-nums">
+            <div className="relative min-w-0 flex-1">
+              <dt className="text-muted text-xs font-semibold sm:text-sm">{s.label}</dt>
+              <dd className="font-display text-ink mt-0.5 text-[clamp(1.25rem,2.4vw,1.65rem)] leading-tight font-bold break-words tabular-nums">
                 {s.value}
               </dd>
-              {s.hint ? <dd className="text-muted text-xs">{s.hint}</dd> : null}
+              {s.hint ? <dd className="text-muted mt-0.5 text-xs leading-snug">{s.hint}</dd> : null}
             </div>
           </div>
         );
@@ -113,7 +113,7 @@ export function BarList({ rows }: { rows: { label: string; pct: number; text?: s
   return (
     <ul className="grid gap-3">
       {rows.map((r) => (
-        <li key={r.label} className="grid grid-cols-[110px_1fr_48px] items-center gap-3 text-sm">
+        <li key={r.label} className="grid grid-cols-[minmax(80px,110px)_1fr_auto] items-center gap-2.5 text-sm sm:gap-3">
           <span>{r.label}</span>
           <span className="bg-paper-2 block h-2 overflow-hidden rounded-full">
             <span
@@ -249,10 +249,16 @@ export function AuditHistory({ entries }: { entries: AuditEntry[] }) {
 }
 
 const KIND_STYLE: Record<CalendarEvent["kind"], string> = {
-  holiday: "bg-[#f8ebd2] text-[#7d4a08]",
-  exam: "bg-[#f6dede] text-[#8a2b2b]",
-  event: "bg-[#e3f1ea] text-[#1d5a41]",
-  meeting: "bg-[#e1e9ee] text-[#1f4a63]",
+  holiday: "bg-[#fde8e6] text-[#9a2a1c]",
+  exam: "bg-[#fef3dc] text-[#9b660b]",
+  event: "bg-[#e3f4ec] text-[#177a52]",
+  meeting: "bg-[#ebe8fc] text-[#4c3aa6]",
+};
+const KIND_DOT: Record<CalendarEvent["kind"], string> = {
+  holiday: "bg-[#d9534f]",
+  exam: "bg-[#e0a526]",
+  event: "bg-[#187952]",
+  meeting: "bg-[#7c6dd8]",
 };
 const KIND_LABEL: Record<CalendarEvent["kind"], string> = {
   holiday: "Holiday",
@@ -261,6 +267,57 @@ const KIND_LABEL: Record<CalendarEvent["kind"], string> = {
   meeting: "Meeting",
 };
 export const kindLabel = (k: CalendarEvent["kind"]) => KIND_LABEL[k];
+
+function CalendarEmptyArt() {
+  return (
+    <svg viewBox="0 0 180 130" className="h-[116px] w-[160px]" fill="none" aria-hidden="true">
+      <circle cx="90" cy="68" r="48" fill="#f3efe5" />
+      <g stroke="#9ab0a1" strokeWidth="1.5" strokeLinecap="round" fill="#d3e0d6" fillOpacity="0.65">
+        <path d="M44 92C34 80 32 68 36 56" fill="none" />
+        <ellipse cx="36" cy="74" rx="6" ry="3" transform="rotate(-38 36 74)" />
+        <path d="M136 90C146 78 148 66 144 54" fill="none" />
+        <ellipse cx="144" cy="72" rx="6" ry="3" transform="rotate(35 144 72)" />
+      </g>
+      {/* Calendar sheet */}
+      <g transform="translate(50 32)">
+        <rect width="74" height="66" rx="10" fill="#fffdf8" stroke="#536059" strokeWidth="2" />
+        <rect width="74" height="18" rx="8" fill="#dce6e0" stroke="#536059" strokeWidth="1.8" />
+        <rect x="16" y="-6" width="6" height="12" rx="3" fill="#536059" />
+        <rect x="52" y="-6" width="6" height="12" rx="3" fill="#536059" />
+        {[0, 1, 2, 3].map((r) =>
+          [0, 1, 2, 3, 4].map((c) => (
+            <rect
+              key={`${r}-${c}`}
+              x={10 + c * 11.5}
+              y={26 + r * 8.5}
+              width="7"
+              height="5"
+              rx="1.5"
+              fill={r === 1 && c === 2 ? "#77b394" : "#dfe5e1"}
+            />
+          )),
+        )}
+      </g>
+      {/* Small clock badge */}
+      <g transform="translate(106 18)">
+        <circle cx="14" cy="14" r="13" fill="#fffdf8" stroke="#536059" strokeWidth="1.8" />
+        <path d="M14 8V14L18 16" stroke="#536059" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+      {/* Small bell badge */}
+      <g transform="translate(100 76)">
+        <circle cx="16" cy="16" r="14" fill="#e3f0e8" stroke="#536059" strokeWidth="1.6" />
+        <path
+          d="M16 9C13 9 11 11.5 11 14.5V18L9.5 20H22.5L21 18V14.5C21 11.5 19 9 16 9Z"
+          fill="#fffdf8"
+          stroke="#536059"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <circle cx="16" cy="21.5" r="1.5" fill="#536059" />
+      </g>
+    </svg>
+  );
+}
 
 /** Month grid with event markers and a list of that month's events (keyboard-friendly). */
 export function MonthCalendar({ events, initial }: { events: CalendarEvent[]; initial: string }) {
@@ -284,84 +341,176 @@ export function MonthCalendar({ events, initial }: { events: CalendarEvent[]; in
     setYm(`${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`);
   };
   const title = first.toLocaleString("en-IN", { month: "long", year: "numeric" });
+  const cardCls =
+    "min-w-0 rounded-2xl border border-black/[0.08] bg-white p-4 shadow-[0_6px_24px_-16px_rgba(11,45,31,0.16)] sm:p-5";
+
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-      <Card>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-sans text-base font-bold" aria-live="polite">
-            {title}
-          </h2>
-          <div className="flex gap-1">
-            <Button variant="ghost" size="sm" onClick={() => shift(-1)} aria-label="Previous month">
-              <ChevronLeft className="size-4" aria-hidden="true" />
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => shift(1)} aria-label="Next month">
-              <ChevronRight className="size-4" aria-hidden="true" />
-            </Button>
+    <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+      <section className={cardCls}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="font-sans text-[1.05rem] font-bold text-[#142019]" aria-live="polite">
+              {title}
+            </h2>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => shift(-1)}
+                aria-label="Previous month"
+                className="grid size-8 place-items-center rounded-lg border border-black/[0.12] bg-white text-[#1b241f] transition-colors hover:border-[#187952] hover:bg-[#f2f8f5] hover:text-[#11593c]"
+              >
+                <ChevronLeft className="size-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => shift(1)}
+                aria-label="Next month"
+                className="grid size-8 place-items-center rounded-lg border border-black/[0.12] bg-white text-[#1b241f] transition-colors hover:border-[#187952] hover:bg-[#f2f8f5] hover:text-[#11593c]"
+              >
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setYm(initial.slice(0, 7))}
+              className="h-8 rounded-lg border border-black/[0.12] bg-white px-3 text-xs font-semibold text-[#1b241f] transition-colors hover:border-[#187952] hover:bg-[#f2f8f5] hover:text-[#11593c]"
+            >
+              Today
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5" aria-label="Event types">
+            {(["holiday", "exam", "event", "meeting"] as const).map((k) => (
+              <span
+                key={k}
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-[#f8faf9] px-2.5 py-1 text-[0.68rem] font-semibold text-[#4d5952]"
+              >
+                <span className={cn("size-2 rounded-full", KIND_DOT[k])} aria-hidden="true" />
+                {KIND_LABEL[k]}
+              </span>
+            ))}
           </div>
         </div>
-        <div
-          className="text-muted grid grid-cols-7 gap-1 text-center text-xs font-semibold"
-          aria-hidden="true"
-        >
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-            <span key={d}>{d}</span>
-          ))}
-        </div>
-        <div className="mt-1 grid grid-cols-7 gap-1">
-          {Array.from({ length: startOffset }, (_, i) => (
-            <span key={`b${i}`} />
-          ))}
-          {Array.from({ length: days }, (_, i) => {
-            const date = `${ym}-${String(i + 1).padStart(2, "0")}`;
-            const ev = byDate.get(date);
-            return (
-              <div
-                key={date}
-                className={cn(
-                  "border-line min-h-14 rounded-md border p-1 text-xs",
-                  ev && "bg-paper",
-                )}
-              >
-                <span className="font-semibold tabular-nums">{i + 1}</span>
-                {ev?.slice(0, 1).map((e) => (
-                  <span
-                    key={e.id}
+
+        <div className="overflow-x-auto pb-1">
+          <div className="min-w-[460px]">
+            <div
+              className="mb-1.5 grid grid-cols-7 gap-1.5 text-center text-[0.72rem] font-semibold text-[#66706a]"
+              aria-hidden="true"
+            >
+              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+                <span key={d}>{d}</span>
+              ))}
+            </div>
+            <div className="grid grid-cols-7 gap-1.5">
+              {Array.from({ length: startOffset }, (_, i) => (
+                <span key={`b${i}`} className="min-h-16 sm:min-h-20" />
+              ))}
+              {Array.from({ length: days }, (_, i) => {
+                const date = `${ym}-${String(i + 1).padStart(2, "0")}`;
+                const ev = byDate.get(date);
+                const isToday = date === initial;
+                return (
+                  <div
+                    key={date}
                     className={cn(
-                      "mt-0.5 block truncate rounded px-1 py-0.5 text-[0.65rem] font-semibold",
-                      KIND_STYLE[e.kind],
+                      "min-h-16 rounded-xl border p-1.5 text-xs transition-colors sm:min-h-20 sm:p-2",
+                      isToday
+                        ? "border-[#187952] bg-[#f3faf6] ring-1 ring-[#187952]/30"
+                        : ev
+                          ? "border-black/[0.1] bg-[#fbfcfa]"
+                          : "border-black/[0.07] bg-white hover:bg-[#f9fbfa]",
                     )}
                   >
-                    {e.title}
-                  </span>
-                ))}
-              </div>
-            );
-          })}
+                    <span
+                      className={cn(
+                        "inline-flex size-6 items-center justify-center rounded-lg text-[0.72rem] font-semibold tabular-nums",
+                        isToday ? "bg-[#187952] text-white" : "text-[#2c3831]",
+                      )}
+                    >
+                      {i + 1}
+                    </span>
+                    {ev?.slice(0, 2).map((e) => (
+                      <span
+                        key={e.id}
+                        className={cn(
+                          "mt-1 flex items-center gap-1 truncate rounded-md px-1.5 py-0.5 text-[0.62rem] font-semibold",
+                          KIND_STYLE[e.kind],
+                        )}
+                        title={e.title}
+                      >
+                        <span
+                          className={cn("size-1.5 flex-none rounded-full", KIND_DOT[e.kind])}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{e.title}</span>
+                      </span>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
-      </Card>
-      <Card>
-        <CardHeader title={`Events in ${title}`} />
+      </section>
+
+      <section className={cn(cardCls, "flex flex-col")}>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-sans text-[1.05rem] font-bold text-[#142019]">
+              Events in {title}
+            </h2>
+            <p className="text-xs text-[#6f7a73]">
+              {monthEvents.length === 0
+                ? "No events scheduled"
+                : `${monthEvents.length} scheduled`}
+            </p>
+          </div>
+          <span className="rounded-full bg-[#edf1ee] px-2.5 py-0.5 text-[0.68rem] font-semibold text-[#4e5b53]">
+            {monthEvents.length} {monthEvents.length === 1 ? "event" : "events"}
+          </span>
+        </div>
+
         {monthEvents.length === 0 ? (
-          <p className="text-muted text-sm">Nothing scheduled this month.</p>
+          <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+            <CalendarEmptyArt />
+            <p className="mt-2 font-sans text-sm font-bold text-[#142019]">
+              Nothing scheduled this month
+            </p>
+            <p className="mt-1 max-w-[30ch] text-xs text-[#6f7a73]">
+              No exams, holidays, or meetings have been added for {title}.
+            </p>
+          </div>
         ) : (
-          <ul className="grid gap-3">
+          <ul className="divide-y divide-black/[0.06]">
             {monthEvents.map((e) => (
-              <li key={e.id} className="flex items-start gap-3 text-sm">
-                <span className="border-line bg-paper flex w-11 flex-none flex-col rounded border py-1 text-center text-base leading-tight font-bold">
+              <li key={e.id} className="flex items-start gap-3 py-3 text-sm">
+                <span className="flex w-11 flex-none flex-col rounded-xl border border-black/[0.09] bg-[#f8faf9] py-1.5 text-center text-base leading-tight font-bold text-[#142019] tabular-nums">
                   {Number(e.date.slice(8))}
                 </span>
-                <span>
-                  <span className="font-semibold">{e.title}</span>
-                  <span className="text-muted block text-xs">
-                    {kindLabel(e.kind)} · {e.audience}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-[#142019]">{e.title}</span>
+                  <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#66706a]">
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.64rem] font-semibold",
+                        KIND_STYLE[e.kind],
+                      )}
+                    >
+                      <span
+                        className={cn("size-1.5 rounded-full", KIND_DOT[e.kind])}
+                        aria-hidden="true"
+                      />
+                      {kindLabel(e.kind)}
+                    </span>
+                    <span className="capitalize">· {e.audience}</span>
                   </span>
                 </span>
               </li>
             ))}
           </ul>
         )}
-      </Card>
+      </section>
     </div>
   );
 }

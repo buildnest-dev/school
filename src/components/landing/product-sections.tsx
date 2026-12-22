@@ -104,34 +104,41 @@ export function PlatformCards() {
           title="The all-in-one platform for running a school."
           sub="Real screens from our demo school, with demo data. Every school gets its own private workspace."
         />
-        <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {PLATFORM.map((c, i) => (
-            <li
-              key={c.file}
-              className={`${TINTS[i % TINTS.length]} flex flex-col overflow-hidden rounded-3xl pt-6 transition hover:-translate-y-1 hover:shadow-[0_22px_44px_-24px_rgb(27_29_24/0.4)]`}
-            >
-              <div className="px-6">
-                <h3 className="text-ink font-sans text-[1.15rem] font-bold">{c.title}</h3>
-                <p className="text-ink/70 mt-1.5 min-h-[3.4em] text-[0.9rem]">{c.text}</p>
-              </div>
-              <div className="mt-5 px-6">
-                <div className="border-line h-[210px] overflow-hidden rounded-t-xl border border-b-0 bg-white shadow-[0_10px_30px_-12px_rgb(27_29_24/0.35)]">
-                  {/* the picture is shifted left so the menu on its side is out of view */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`${IMG}${c.file}.jpg`}
-                    alt={`${c.title} screen of the demo school`}
-                    width={1280}
-                    height={800}
-                    loading="lazy"
-                    style={{ width: "121.9%", maxWidth: "none", marginLeft: "-21.9%" }}
-                    className="block h-auto"
-                  />
+        <div className="border-line bg-surface rounded-[2rem] border p-4 shadow-[0_24px_60px_-28px_rgb(27_29_24/0.22)] sm:p-6">
+          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {PLATFORM.map((c, i) => (
+              <li
+                key={c.file}
+                className={`${TINTS[i % TINTS.length]} border-line/70 flex flex-col overflow-hidden rounded-2xl border p-5 transition hover:-translate-y-1 hover:shadow-[0_22px_44px_-24px_rgb(27_29_24/0.4)]`}
+              >
+                <div>
+                  <h3 className="text-ink font-sans text-[1.15rem] font-bold">{c.title}</h3>
+                  <p className="text-ink/70 mt-1.5 min-h-[3.4em] text-[0.9rem]">{c.text}</p>
                 </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+                <div className="border-line mt-4 overflow-hidden rounded-xl border bg-white shadow-[0_12px_28px_-14px_rgb(27_29_24/0.35)]">
+                  <div className="border-line bg-paper-2 flex items-center gap-1.5 border-b px-3 py-2" aria-hidden="true">
+                    <i className="size-2 rounded-full bg-[#e9877e]" />
+                    <i className="size-2 rounded-full bg-[#e8c36a]" />
+                    <i className="size-2 rounded-full bg-[#7fc48b]" />
+                  </div>
+                  <div className="h-[196px] overflow-hidden">
+                    {/* the picture is shifted left so the menu on its side is out of view */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`${IMG}${c.file}.jpg`}
+                      alt={`${c.title} screen of the demo school`}
+                      width={1280}
+                      height={800}
+                      loading="lazy"
+                      style={{ width: "121.9%", maxWidth: "none", marginLeft: "-21.9%" }}
+                      className="block h-auto"
+                    />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

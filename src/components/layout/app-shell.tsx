@@ -3,7 +3,7 @@
 import { AppBanner } from "@/components/app/app-banner";
 import { NotificationBell } from "@/components/app/notification-bell";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronDown, FlaskConical, LogOut, Menu, Search, X } from "@/components/ui/icons";
+import { ChevronDown, FlaskConical, LifeBuoy, LogOut, Menu, Search, Settings, X } from "@/components/ui/icons";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -125,17 +125,15 @@ function NavList({
   large?: boolean;
 }) {
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-4">
       {groups.map(([group, items]) => (
         <div key={group}>
           {group ? (
-            <p className="text-on-dark/70 mb-2 flex items-center gap-2 px-3 text-[0.68rem] font-bold tracking-[0.12em] uppercase">
-              <span aria-hidden="true" className="bg-gold size-1.5 rounded-full" />
+            <p className="mb-1.5 px-3 text-[0.64rem] font-bold tracking-[0.12em] text-white/45 uppercase">
               {group}
-              <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
             </p>
           ) : null}
-          <ul className="grid gap-0.5">
+          <ul className="grid gap-1">
             {items.map((s) => {
               const Icon = NAV_ICONS[s.nav?.icon ?? "layout"] ?? NAV_ICONS.layout!;
               const active = isActive(pathname, s);
@@ -146,24 +144,20 @@ function NavList({
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "group/nav flex scroll-mb-40 items-center gap-3 rounded-full py-1 pr-3 pl-1.5 text-white/85 transition-[background-color,color,transform] duration-200 hover:translate-x-0.5 hover:bg-white/10 hover:text-white",
-                      large ? "min-h-12 text-base" : "min-h-11 text-sm",
+                      "group/nav flex scroll-mb-40 items-center gap-3 rounded-xl px-3 py-2 text-white/75 transition-[background-color,color] duration-150 hover:bg-white/[0.08] hover:text-white",
+                      large ? "min-h-11 text-[0.95rem]" : "min-h-10 text-[0.86rem]",
                       active &&
-                        "bg-accent-light hover:bg-accent-light text-ink hover:text-ink font-semibold shadow-[0_6px_16px_rgb(0_0_0/0.25)] hover:translate-x-0",
+                        "bg-gradient-to-r from-[#21a172] to-[#2eb583] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(33,161,114,0.65)] hover:from-[#21a172] hover:to-[#2eb583]",
                     )}
                   >
-                    <span
-                      aria-hidden="true"
+                    <Icon
                       className={cn(
-                        "grid size-8 flex-none place-items-center rounded-full transition-colors",
-                        active
-                          ? "bg-deep-green text-accent-light"
-                          : "bg-white/[0.07] group-hover/nav:bg-white/15",
+                        "size-[17px] flex-none transition-colors",
+                        active ? "text-white" : "text-white/60 group-hover/nav:text-white/90",
                       )}
-                    >
-                      <Icon className="size-[17px]" />
-                    </span>
-                    <span className="leading-tight">{s.title}</span>
+                      aria-hidden="true"
+                    />
+                    <span className="truncate leading-tight">{s.title}</span>
                   </Link>
                 </li>
               );
@@ -206,18 +200,24 @@ function MobileMenu({
   return (
     <div className="grid gap-3">
       <label className="relative block">
-        <span className="sr-only">Find a page</span>
+        <span className="sr-only">Search pages, tools, reports</span>
         <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/60"
+          className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-white/45"
           aria-hidden="true"
         />
         <input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Find a page"
-          className="min-h-12 w-full rounded-full border border-white/20 bg-white/10 pr-4 pl-10 text-base text-white placeholder:text-white/60 focus:border-white/50 focus:outline-none"
+          placeholder="Search pages, tools, reports..."
+          className="min-h-9 w-full rounded-xl border border-white/10 bg-white/[0.07] pr-11 pl-9 text-xs text-white placeholder:text-white/45 focus:border-[#2eb583]/60 focus:bg-white/[0.1] focus:outline-none"
         />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-md border border-white/15 bg-black/20 px-1.5 py-0.5 text-[0.6rem] font-semibold text-white/50"
+        >
+          ⌘K
+        </span>
       </label>
       {term ? (
         hits.length ? (
@@ -228,34 +228,29 @@ function MobileMenu({
             large={large}
           />
         ) : (
-          <p className="px-3 text-sm text-white/70">Nothing matches “{q}”.</p>
+          <p className="px-3 text-xs text-white/60">Nothing matches “{q}”.</p>
         )
       ) : (
-        <div className="grid gap-2">
-          {ordered.map(([group, items]) => (
+        <div className="grid gap-3">
+          {ordered.map(([group, items], idx) => (
             <details
               key={group}
-              open={items.some((s) => isActive(pathname, s))}
-              className="group/g rounded-2xl bg-white/[0.05]"
+              open={idx === 0 || items.some((s) => isActive(pathname, s))}
+              className="group/g"
             >
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-bold tracking-wide text-white [&::-webkit-details-marker]:hidden">
-                <span>{group}</span>
-                <span className="flex items-center gap-2 text-xs font-medium text-white/60">
-                  {items.length}
-                  <ChevronDown
-                    className="size-4 transition-transform group-open/g:rotate-180"
-                    aria-hidden="true"
-                  />
-                </span>
-              </summary>
-              <div className="px-1 pb-2">
-                <NavList
-                  groups={[["", items]]}
-                  pathname={pathname}
-                  onNavigate={onNavigate}
-                  large={large}
+              <summary className="mb-1 flex min-h-7 cursor-pointer list-none items-center justify-between gap-2 px-3 text-[0.64rem] font-bold tracking-[0.12em] text-white/45 uppercase hover:text-white/75 [&::-webkit-details-marker]:hidden">
+                <span>{group || "Menu"}</span>
+                <ChevronDown
+                  className="size-3.5 transition-transform group-open/g:rotate-180"
+                  aria-hidden="true"
                 />
-              </div>
+              </summary>
+              <NavList
+                groups={[["", items]]}
+                pathname={pathname}
+                onNavigate={onNavigate}
+                large={large}
+              />
             </details>
           ))}
         </div>
@@ -312,39 +307,59 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
   const withBar = bottom.length > 0;
 
   const userCard = (
-    <div className="border-ink-line sticky -bottom-5 z-10 -mx-4 mt-auto -mb-5 border-t bg-[#11130f] px-4 pt-4 pb-5 backdrop-blur">
-      <div className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-2.5">
-        <Avatar name={user.name} className="bg-accent-light text-ink" />
-        <div className="min-w-0 text-sm">
+    <div className="sticky -bottom-5 z-10 -mx-3.5 mt-auto -mb-5 border-t border-white/10 bg-[#072116]/95 px-3.5 pt-3 pb-4 backdrop-blur">
+      <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.06] p-2.5">
+        <Avatar name={user.name} className="size-9 bg-[#e6ebe8] text-[#0f3a29] font-bold" />
+        <div className="min-w-0 flex-1 text-xs leading-tight">
           <p className="truncate font-semibold text-white">{user.name}</p>
-          <p className="text-on-dark truncate text-xs">{ROLE_LABEL[user.role]}</p>
+          <p className="truncate text-[0.68rem] text-white/60">{ROLE_LABEL[user.role]}</p>
+          <p className="mt-0.5 flex items-center gap-1 text-[0.62rem] font-medium text-[#3cd096]">
+            <span className="size-1.5 rounded-full bg-[#3cd096]" aria-hidden="true" /> Active
+          </p>
+        </div>
+        <div className="flex items-center gap-1">
+          {area === "school" ? (
+            <Link
+              href="/school/settings"
+              aria-label="Settings"
+              className="grid size-7 place-items-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <Settings className="size-3.5" aria-hidden="true" />
+            </Link>
+          ) : null}
+          <button
+            type="button"
+            aria-label="Sign out"
+            onClick={() => {
+              signOut();
+              router.push("/sign-in");
+            }}
+            className="grid size-7 place-items-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <LogOut className="size-3.5" aria-hidden="true" />
+          </button>
         </div>
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-1">
-        {env.dataSource === "mock" ? (
-          <Link
-            href="/sign-in"
-            className="text-on-dark flex min-h-9 items-center justify-center gap-1.5 rounded-full px-2 text-xs whitespace-nowrap hover:bg-white/10 hover:text-white"
-          >
-            <FlaskConical className="size-3.5" aria-hidden="true" /> Dev role
-          </Link>
-        ) : null}
-        <button
-          type="button"
-          onClick={() => {
-            signOut();
-            router.push("/sign-in");
-          }}
-          className="text-on-dark flex min-h-9 items-center justify-center gap-1.5 rounded-full px-2 text-xs whitespace-nowrap hover:bg-white/10 hover:text-white"
+      {env.dataSource === "mock" ? (
+        <Link
+          href="/sign-in"
+          className="mt-2 flex min-h-8 items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] px-2 text-[0.7rem] text-white/75 hover:bg-white/10 hover:text-white"
         >
-          <LogOut className="size-3.5" aria-hidden="true" /> Sign out
-        </button>
-      </div>
+          <FlaskConical className="size-3.5" aria-hidden="true" /> Switch dev role
+        </Link>
+      ) : null}
     </div>
   );
 
+  const todayHeaderDate = new Date().toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
   return (
-    <div className="app-shell bg-page min-h-screen lg:grid lg:grid-cols-[230px_1fr]">
+    <div className="app-shell bg-page min-h-screen lg:grid lg:grid-cols-[256px_1fr]">
       <SchoolFavicon logo={schoolIdentity?.logo} path={pathname} />
       <a
         href="#app-main"
@@ -358,18 +373,18 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
         onScroll={(e) => {
           menuScroll = e.currentTarget.scrollTop;
         }}
-        className="on-dark bg-sidebar sticky top-0 hidden h-screen flex-col overflow-y-auto px-4 py-5 lg:flex"
+        className="on-dark bg-sidebar sticky top-0 hidden h-screen flex-col overflow-y-auto px-3.5 py-5 lg:flex"
         aria-label={`${AREA_LABEL[area]} navigation`}
       >
         {schoolIdentity ? (
           <SchoolSidebarBrand school={schoolIdentity} />
         ) : (
-          <BrandLogo onDark className="mb-1 px-1" />
+          <div className="mb-4 px-1">
+            <BrandLogo onDark className="mb-1" />
+            <p className="text-gold text-xs font-semibold tracking-wide">{AREA_LABEL[area]}</p>
+          </div>
         )}
-        <p className="text-gold mb-6 px-1 text-xs font-semibold tracking-wide">
-          {AREA_LABEL[area]}
-        </p>
-        <nav aria-label="Main" className="pb-6">
+        <nav aria-label="Main" className="pb-5">
           <MobileMenu groups={nav.groups} pathname={pathname} large={comfortable} />
         </nav>
         {userCard}
@@ -386,11 +401,11 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
           </div>
         ) : null}
 
-        <header className="border-line bg-paper/90 sticky top-0 z-30 flex min-h-[72px] items-center justify-between gap-3 border-b px-4 backdrop-blur lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex min-h-[72px] items-center justify-between gap-3 border-b border-black/[0.06] bg-white/95 px-4 backdrop-blur lg:px-7">
+          <div className="flex min-w-0 items-center gap-3">
             <Dialog.Root open={open} onOpenChange={setOpen}>
               <Dialog.Trigger
-                className="border-ink text-ink grid size-11 flex-none place-items-center rounded-md border lg:hidden"
+                className="border-line text-ink grid size-10 flex-none place-items-center rounded-xl border lg:hidden"
                 aria-label="Open menu"
               >
                 <Menu className="size-5" aria-hidden="true" />
@@ -399,23 +414,23 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
                 <Dialog.Overlay className="bg-ink/50 fixed inset-0 z-50 lg:hidden" />
                 <Dialog.Content
                   aria-describedby={undefined}
-                  className="on-dark bg-sidebar fixed inset-y-0 left-0 z-50 w-[300px] max-w-[88vw] overflow-y-auto px-4 py-5 lg:hidden"
+                  className="on-dark bg-sidebar fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[88vw] flex-col overflow-y-auto px-3.5 py-5 lg:hidden"
                 >
                   <Dialog.Title className="sr-only">Menu</Dialog.Title>
-                  <div className="mb-5 flex items-center justify-between">
+                  <div className="mb-4 flex items-start justify-between">
                     {schoolIdentity ? (
                       <SchoolSidebarBrand school={schoolIdentity} />
                     ) : (
                       <BrandLogo onDark />
                     )}
                     <Dialog.Close
-                      className="grid size-11 place-items-center rounded-md text-white hover:bg-white/10"
+                      className="grid size-9 flex-none place-items-center rounded-lg text-white hover:bg-white/10"
                       aria-label="Close menu"
                     >
                       <X className="size-5" aria-hidden="true" />
                     </Dialog.Close>
                   </div>
-                  <nav aria-label="Main">
+                  <nav aria-label="Main" className="pb-5">
                     <MobileMenu
                       groups={nav.groups}
                       pathname={pathname}
@@ -426,19 +441,39 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
                 </Dialog.Content>
               </Dialog.Portal>
             </Dialog.Root>
-            <Breadcrumbs area={area} pathname={pathname} role={user.role} />
+            <div className="min-w-0 leading-tight">
+              <div className="flex items-center gap-1.5 text-[0.95rem]">
+                <Breadcrumbs area={area} pathname={pathname} role={user.role} />
+              </div>
+              <p className="text-muted hidden truncate text-[0.72rem] sm:block">
+                {todayHeaderDate}
+              </p>
+            </div>
           </div>
-          <div className="ml-auto flex items-center gap-3 text-sm">
+
+          <AppBanner compact />
+
+          <div className="ml-auto flex items-center gap-2 text-sm">
             <NotificationBell userId={user.id} role={user.role} />
-            <span className="border-line bg-surface text-ink hidden items-center gap-2 rounded-full border py-1 pr-3 pl-1.5 text-xs font-semibold sm:inline-flex">
-              {schoolIdentity ? <SchoolMark school={schoolIdentity} size={24} /> : null}
-              {user.tenantName ?? "Platform"}
+            <Link
+              href="/info/help"
+              aria-label="Help centre"
+              className="hidden size-9 place-items-center rounded-xl border border-black/[0.08] bg-white text-[#4f5953] transition-colors hover:bg-black/[0.04] sm:grid"
+            >
+              <LifeBuoy className="size-4" aria-hidden="true" />
+            </Link>
+            <span className="hidden items-center gap-2 rounded-xl border border-black/[0.08] bg-white py-1.5 pr-3 pl-2 text-xs font-semibold text-[#1b241f] sm:inline-flex">
+              {schoolIdentity ? <SchoolMark school={schoolIdentity} size={20} /> : null}
+              <span className="max-w-[140px] truncate">
+                {(user.tenantName ?? "Platform").replace(/\s*\(fictional\)\s*/i, "")}
+              </span>
+              <ChevronDown className="size-3.5 text-[#7b847e]" aria-hidden="true" />
             </span>
-            <span className="border-line bg-surface shadow-card hidden items-center gap-2.5 rounded-full border py-1.5 pr-4 pl-1.5 sm:flex">
-              <Avatar name={user.name} className="bg-deep-green text-accent-light size-9" />
-              <span className="leading-tight">
-                <span className="text-ink block text-sm font-bold">{user.name}</span>
-                <span className="text-muted block text-xs">{ROLE_LABEL[user.role]}</span>
+            <span className="hidden items-center gap-2 pl-1 sm:flex">
+              <Avatar name={user.name} className="size-9 bg-[#e6ebe8] font-bold text-[#143d2c]" />
+              <span className="hidden leading-tight 2xl:block">
+                <span className="block text-[0.8rem] font-bold text-[#1b241f]">{user.name}</span>
+                <span className="text-muted block text-[0.68rem]">{ROLE_LABEL[user.role]}</span>
               </span>
             </span>
           </div>
@@ -447,8 +482,8 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
         <main
           id="app-main"
           className={cn(
-            "px-4 py-6 lg:px-8 lg:py-8",
-            withBar && "pb-28 lg:pb-8",
+            "min-w-0 overflow-x-clip px-3.5 py-5 sm:px-5 lg:px-7 lg:py-6",
+            withBar && "pb-28 lg:pb-6",
             comfortable && "text-[1.02rem]",
           )}
         >

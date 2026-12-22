@@ -80,9 +80,13 @@ export function PayRulesUpload({ month, onDone }: { month: string; onDone: () =>
   const changed = res?.people.filter((p) => p.changed) ?? [];
   return (
     <>
-      <Button variant="light" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-black/[0.12] bg-white px-4 text-xs font-semibold text-[#1b241f] shadow-[0_2px_8px_-4px_rgba(11,45,31,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#187952] hover:bg-[#f2f8f5] hover:text-[#11593c] active:translate-y-0"
+      >
         Upload pay rules
-      </Button>
+      </button>
       <Dialog
         open={open}
         onOpenChange={setOpen}

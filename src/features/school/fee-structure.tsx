@@ -1,14 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { PageHeader } from "@/components/shared/blocks";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Field, Input, Select } from "@/components/ui/field";
+import { ArrowLeft, CheckCircle2, Info } from "@/components/ui/icons";
 import { LoadingBlock } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { useSession } from "@/hooks/use-session";
 import { ApiError, apiRequest } from "@/lib/api/client";
+import { cn } from "@/lib/utils";
 import { rupees } from "../shared/format";
 
 interface Head {
@@ -39,6 +38,15 @@ const BLANK = {
   siblingDiscountPercent: "",
 };
 const CATEGORIES = ["General", "OBC", "SC", "ST", "EWS"];
+const SUGGESTED_HEADS = ["Tuition", "Transport", "Exam Fee", "Library", "Sports"];
+
+const cardCls =
+  "rounded-2xl border border-black/[0.08] bg-white p-5 shadow-[0_6px_24px_-16px_rgba(11,45,31,0.16)] sm:p-6";
+
+const inputCls =
+  "h-11 w-full rounded-xl border border-black/[0.12] bg-white px-3.5 text-sm text-[#142019] placeholder:text-[#86908a] transition-colors focus:border-[#187952] focus:outline-none focus:ring-2 focus:ring-[#187952]/15";
+
+const labelCls = "text-[0.8rem] font-semibold text-[#1f2c25]";
 
 /**
  * Fee heads (the kinds of fee the school charges) and raising a fee for a whole class or section.
@@ -96,7 +104,6 @@ export function FeeStructure() {
     }
   }, []);
   useEffect(() => {
-    // Deferred so the first state update is not synchronous inside the effect.
     const t = setTimeout(() => void load(), 0);
     return () => clearTimeout(t);
   }, [load]);
@@ -191,11 +198,27 @@ export function FeeStructure() {
     form.dueOn;
 
   return (
-    <>
-      <PageHeader
-        title="Fee structure"
-        description="The kinds of fee your school charges, and raising a fee for a class, a section, one student or a whole family."
-      />
+    <div className="grid w-full gap-5">
+      <div>
+        <Link
+          href="/school/fees"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-black/[0.12] bg-white px-3.5 text-xs font-semibold text-[#1b241f] shadow-[0_2px_8px_-4px_rgba(11,45,31,0.1)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#187952] hover:bg-[#f2f8f5] hover:text-[#11593c]"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          Back to Fee collection
+        </Link>
+      </div>
+
+      <div>
+        <h1 className="font-sans text-[1.65rem] leading-tight font-bold tracking-tight text-[#142019]">
+          Fee structure
+        </h1>
+        <p className="mt-1 text-sm text-[#66706a]">
+          Manage the kinds of fee your school charges, and raise fee invoices for a class, section,
+          individual student, or entire families.
+        </p>
+      </div>
+
       {loadError ? (
         <p role="alert" className="text-bad text-sm font-medium">
           {loadError}
@@ -203,138 +226,199 @@ export function FeeStructure() {
       ) : !heads ? (
         <LoadingBlock />
       ) : (
-        <div className="grid max-w-3xl gap-6">
-          <Card className="grid gap-4">
-            <h2 className="text-lg font-semibold">Fee heads</h2>
-            {heads.length === 0 ? (
-              <p className="text-muted text-sm">
-                No fee heads yet. Add the kinds of fee you charge, such as Tuition, Transport or
-                Exam fee.
+        <div className="grid w-full items-start gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          {/* Left Card: Fee heads */}
+          <section className={cn(cardCls, "grid gap-4")}>
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-[1.05rem] font-bold text-[#142019]">Fee heads</h2>
+                <span className="rounded-full bg-[#edf1ee] px-2.5 py-0.5 text-[0.68rem] font-semibold text-[#4e5b53]">
+                  {heads.length} Added
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-[#66706a]">
+                Add the kinds of fee you charge, such as Tuition, Transport, Exam fee, Library fee,
+                or Admission fee.
               </p>
+            </div>
+
+            {heads.length === 0 ? (
+              <div className="flex items-center gap-2 rounded-xl border border-[#ece6d9] bg-[#f8f6f0] px-3.5 py-2.5 text-xs text-[#5d5646]">
+                <Info className="size-4 flex-none text-[#a58642]" aria-hidden="true" />
+                No fee heads yet. Add your first fee head below.
+              </div>
             ) : (
-              <ul className="divide-line divide-y text-sm">
+              <ul className="divide-y divide-black/[0.06] rounded-xl border border-black/[0.07] bg-[#f9fbfa] px-4 text-sm">
                 {heads.map((h) => (
-                  <li key={h.id} className="flex justify-between py-2">
-                    <span className="font-medium">{h.name}</span>
-                    <span className="text-muted">
+                  <li key={h.id} className="flex items-center justify-between gap-2 py-2.5">
+                    <span className="font-semibold text-[#142019]">{h.name}</span>
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[0.68rem] font-medium text-[#5c6861] ring-1 ring-black/[0.08]">
                       {h.gstPercent ? `GST ${h.gstPercent}%` : "No GST"}
                     </span>
                   </li>
                 ))}
               </ul>
             )}
+
             {canAddHead ? (
               <form
                 onSubmit={addHead}
-                className="grid gap-3 sm:grid-cols-[1fr_8rem_auto] sm:items-end"
+                className="grid gap-3 sm:grid-cols-[1fr_6.5rem_auto] sm:items-end"
                 noValidate
               >
-                <Field id="fh-name" label="New fee head" error={headErrors.name?.[0]}>
-                  {(a) => (
-                    <Input
-                      {...a}
-                      autoComplete="off"
-                      placeholder="Tuition"
-                      value={headName}
-                      onChange={(e) => setHeadName(e.target.value)}
-                    />
-                  )}
-                </Field>
-                <Field id="fh-gst" label="GST %" error={headErrors.gstPercent?.[0]}>
-                  {(a) => (
-                    <Input
-                      {...a}
+                <div className="grid gap-1.5">
+                  <label htmlFor="fh-name" className={labelCls}>
+                    New fee head name <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="fh-name"
+                    autoComplete="off"
+                    placeholder="e.g., Tuition, Transport, Exam fee"
+                    value={headName}
+                    onChange={(e) => setHeadName(e.target.value)}
+                    className={cn(inputCls, headErrors.name && "border-red-500")}
+                  />
+                  {headErrors.name?.[0] ? (
+                    <p className="text-xs text-red-600">{headErrors.name[0]}</p>
+                  ) : null}
+                </div>
+
+                <div className="grid gap-1.5">
+                  <label htmlFor="fh-gst" className={labelCls}>
+                    GST %
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="fh-gst"
                       inputMode="numeric"
                       value={headGst}
                       onChange={(e) => setHeadGst(e.target.value)}
+                      className={cn(inputCls, "pr-8 tabular-nums", headErrors.gstPercent && "border-red-500")}
                     />
-                  )}
-                </Field>
-                <Button type="submit" disabled={headBusy || headName.trim().length < 2}>
-                  {headBusy ? "Adding…" : "Add"}
-                </Button>
+                    <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-[#7b847e]">
+                      %
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={headBusy || headName.trim().length < 2}
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-[#187952] px-4 text-xs font-semibold whitespace-nowrap text-white shadow-[0_6px_14px_-8px_rgba(24,121,82,0.7)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#11593c] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {headBusy ? "Adding…" : "+ Add Fee Head"}
+                </button>
               </form>
             ) : (
-              <p className="text-muted text-sm">The principal or owner adds new fee heads.</p>
+              <p className="text-xs text-[#66706a]">The principal or owner adds new fee heads.</p>
             )}
-          </Card>
 
-          <Card className="grid gap-4">
-            <h2 className="text-lg font-semibold">Raise a fee</h2>
-            <p className="text-muted text-sm">
-              Creates an invoice for every active student of the class or section you choose, or for
-              one student, or for one student with their brothers and sisters. Students who already
-              have a fee with the same title this year are skipped. Check the totals first; nothing
-              is saved until you press Raise fee.
-            </p>
+            {canAddHead ? (
+              <div className="border-t border-black/[0.06] pt-3.5">
+                <p className="mb-2 text-xs font-semibold text-[#3f4b44]">
+                  {heads.length === 0 ? "Quick add" : "Suggestions"}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {SUGGESTED_HEADS.map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => setHeadName(name)}
+                      className="rounded-full border border-black/[0.1] bg-[#f7f9f8] px-3 py-1 text-xs font-medium text-[#3b4740] transition-colors hover:border-[#187952] hover:bg-[#e6f4ee] hover:text-[#11593c]"
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </section>
+
+          {/* Right Card: Raise a fee */}
+          <section className={cn(cardCls, "grid gap-4")}>
+            <div>
+              <h2 className="text-[1.05rem] font-bold text-[#142019]">Raise a fee</h2>
+              <p className="mt-1 text-xs text-[#66706a]">
+                Creates an invoice for every active student of the chosen class or section. Students
+                with existing fees of the same title this year are skipped.
+              </p>
+            </div>
+
             {classes.length === 0 ? (
-              <p className="text-sm">
+              <p className="rounded-xl border border-black/[0.07] bg-[#f8faf9] p-4 text-sm text-[#4e5b53]">
                 This school has no classes yet. On the Students page press Add student; it offers to
                 create the classes. Then come back here.
               </p>
             ) : (
               <div className="grid gap-4">
-                <Field
-                  id="rf-target"
-                  label="Who is it for?"
-                  required
-                  error={errors.sectionId?.[0] ?? errors.classId?.[0]}
-                >
-                  {(a) => (
-                    <Select {...a} {...bind("target")}>
-                      <option value="">Choose who to bill</option>
-                      <option value="one">One student</option>
-                      <option value="family">A student with brothers and sisters</option>
-                      {classes
-                        .filter((c) => c.sections.some((s) => (s.students ?? 1) > 0))
-                        .map((c) => (
-                          <optgroup key={c.id} label={c.name}>
-                            <option value={`c:${c.id}`}>Whole {c.name}</option>
-                            {c.sections
-                              .filter((s) => (s.students ?? 1) > 0)
-                              .map((s) => (
-                                <option key={s.id} value={`s:${s.id}`}>
-                                  {c.name} · {s.name}
-                                </option>
-                              ))}
-                          </optgroup>
-                        ))}
-                    </Select>
-                  )}
-                </Field>
+                <div className="grid gap-1.5">
+                  <label htmlFor="rf-target" className={labelCls}>
+                    Who is it for? <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="rf-target"
+                    {...bind("target")}
+                    className={cn(
+                      inputCls,
+                      (errors.sectionId?.[0] || errors.classId?.[0]) && "border-red-500",
+                    )}
+                  >
+                    <option value="">Choose who to bill (Class, Section, Student…)</option>
+                    <option value="one">One student</option>
+                    <option value="family">A student with brothers and sisters</option>
+                    {classes
+                      .filter((c) => c.sections.some((s) => (s.students ?? 1) > 0))
+                      .map((c) => (
+                        <optgroup key={c.id} label={c.name}>
+                          <option value={`c:${c.id}`}>Whole {c.name}</option>
+                          {c.sections
+                            .filter((s) => (s.students ?? 1) > 0)
+                            .map((s) => (
+                              <option key={s.id} value={`s:${s.id}`}>
+                                {c.name} · {s.name}
+                              </option>
+                            ))}
+                        </optgroup>
+                      ))}
+                  </select>
+                  {errors.sectionId?.[0] ?? errors.classId?.[0] ? (
+                    <p className="text-xs text-red-600">
+                      {errors.sectionId?.[0] ?? errors.classId?.[0]}
+                    </p>
+                  ) : null}
+                </div>
+
                 {whole ? (
                   <div className="grid gap-2">
-                    <Field
-                      id="rf-find"
-                      label="Find the student"
-                      hint="Type a name or admission number."
-                      error={errors.studentId?.[0]}
-                    >
-                      {(a) => (
-                        <Input
-                          {...a}
-                          autoComplete="off"
-                          value={find}
-                          onChange={(e) => {
-                            setFind(e.target.value);
-                            setPick(null);
-                            setSummary(null);
-                          }}
-                        />
-                      )}
-                    </Field>
+                    <div className="grid gap-1.5">
+                      <label htmlFor="rf-find" className={labelCls}>
+                        Find the student
+                      </label>
+                      <input
+                        id="rf-find"
+                        autoComplete="off"
+                        placeholder="Type a name or admission number"
+                        value={find}
+                        onChange={(e) => {
+                          setFind(e.target.value);
+                          setPick(null);
+                          setSummary(null);
+                        }}
+                        className={inputCls}
+                      />
+                    </div>
                     {pick ? (
-                      <p className="text-sm font-medium">
+                      <p className="text-xs font-semibold text-[#177a52]">
                         Selected: {pick.name}
                         {form.target === "family" ? " (and brothers and sisters)" : ""}
                       </p>
-                    ) : (
-                      <ul className="divide-line divide-y rounded-lg border text-sm">
-                        {(find.trim().length < 2 ? [] : found).map((s) => (
+                    ) : find.trim().length >= 2 && found.length > 0 ? (
+                      <ul className="divide-y divide-black/[0.06] rounded-xl border border-black/[0.08] bg-[#f9fbfa] text-sm">
+                        {found.map((s) => (
                           <li key={s.id}>
                             <button
                               type="button"
-                              className="hover:bg-surface-2 w-full px-3 py-2 text-left"
+                              className="w-full px-3.5 py-2 text-left text-xs font-medium text-[#1b241f] hover:bg-[#e6f4ee]"
                               onClick={() => {
                                 setPick({ id: s.id, name: s.name });
                                 setSummary(null);
@@ -345,65 +429,103 @@ export function FeeStructure() {
                           </li>
                         ))}
                       </ul>
-                    )}
+                    ) : null}
                   </div>
                 ) : null}
-                <Field
-                  id="rf-title"
-                  label="Fee title"
-                  required
-                  hint="For example: Tuition term 1. The same title is never billed twice to a student."
-                  error={errors.title?.[0]}
-                >
-                  {(a) => (
-                    <>
-                      <Input {...a} list="rf-heads" autoComplete="off" {...bind("title")} />
-                      <datalist id="rf-heads">
-                        {heads.map((h) => (
-                          <option key={h.id} value={h.name} />
-                        ))}
-                      </datalist>
-                    </>
-                  )}
-                </Field>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field
-                    id="rf-amount"
-                    label="Amount per student (₹)"
-                    required
-                    error={errors.amount?.[0]}
-                  >
-                    {(a) => (
-                      <Input {...a} inputMode="decimal" autoComplete="off" {...bind("amount")} />
-                    )}
-                  </Field>
-                  <Field id="rf-due" label="Due date" required error={errors.dueOn?.[0]}>
-                    {(a) => <Input {...a} type="date" {...bind("dueOn")} />}
-                  </Field>
-                </div>
-                <fieldset className="grid gap-2">
-                  <legend className="mb-1 text-sm font-semibold">
-                    Which students?{" "}
-                    <span className="text-muted font-normal">(leave blank for all)</span>
-                  </legend>
-                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                    {CATEGORIES.map((c) => (
-                      <label key={c} className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={cats.includes(c)}
-                          onChange={(e) => {
-                            setCats((l) =>
-                              e.target.checked ? [...l, c] : l.filter((x) => x !== c),
-                            );
-                            setSummary(null);
-                          }}
-                        />
-                        {c} category
-                      </label>
+
+                <div className="grid gap-1.5">
+                  <label htmlFor="rf-title" className={labelCls}>
+                    Fee title <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="rf-title"
+                    list="rf-heads"
+                    autoComplete="off"
+                    placeholder="e.g., Tuition Term 1, Annual Charges, Exam Fee"
+                    {...bind("title")}
+                    className={cn(inputCls, errors.title && "border-red-500")}
+                  />
+                  <datalist id="rf-heads">
+                    {heads.map((h) => (
+                      <option key={h.id} value={h.name} />
                     ))}
+                  </datalist>
+                  <p className="text-[0.72rem] text-[#6f7a73]">
+                    The same title is never billed twice to a student.
+                  </p>
+                  {errors.title?.[0] ? (
+                    <p className="text-xs text-red-600">{errors.title[0]}</p>
+                  ) : null}
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-1.5">
+                    <label htmlFor="rf-amount" className={labelCls}>
+                      Amount per student (₹) <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm font-semibold text-[#7b847e]">
+                        ₹
+                      </span>
+                      <input
+                        id="rf-amount"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        placeholder="Enter amount"
+                        {...bind("amount")}
+                        className={cn(inputCls, "pl-8 tabular-nums", errors.amount && "border-red-500")}
+                      />
+                    </div>
                   </div>
-                  <label className="flex items-center gap-2 text-sm">
+                  <div className="grid gap-1.5">
+                    <label htmlFor="rf-due" className={labelCls}>
+                      Due date <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id="rf-due"
+                      type="date"
+                      {...bind("dueOn")}
+                      className={cn(inputCls, errors.dueOn && "border-red-500")}
+                    />
+                  </div>
+                </div>
+
+                <fieldset className="grid gap-2.5">
+                  <legend className={labelCls}>
+                    Applicable Student Categories{" "}
+                    <span className="font-normal text-[#6f7a73]">(leave blank for all):</span>
+                  </legend>
+                  <div className="flex flex-wrap gap-2">
+                    {CATEGORIES.map((c) => {
+                      const active = cats.includes(c);
+                      return (
+                        <label
+                          key={c}
+                          className={cn(
+                            "inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-colors",
+                            active
+                              ? "border-[#187952] bg-[#e6f4ee] text-[#11593c]"
+                              : "border-black/[0.1] bg-white text-[#39453e] hover:border-[#187952]/50",
+                          )}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={active}
+                            onChange={(e) => {
+                              setCats((l) =>
+                                e.target.checked ? [...l, c] : l.filter((x) => x !== c),
+                              );
+                              setSummary(null);
+                            }}
+                            className="accent-[#187952]"
+                          />
+                          {c} category
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#39453e]">
                     <input
                       type="checkbox"
                       checked={onlyTransport}
@@ -411,77 +533,100 @@ export function FeeStructure() {
                         setOnlyTransport(e.target.checked);
                         setSummary(null);
                       }}
+                      className="accent-[#187952]"
                     />
                     Only students who use the school bus (for a transport fee)
                   </label>
-                  <p className="text-muted text-xs">
-                    Different amount for each category or class? Raise the fee once for each, with
-                    its own amount. Exam, lab and transport fees are separate fees with their own
-                    titles, so a student pays only the ones that apply to them.
-                  </p>
                 </fieldset>
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <Field id="rf-disc" label="Concession %" error={errors.discountPercent?.[0]}>
-                    {(a) => (
-                      <Input
-                        {...a}
-                        inputMode="decimal"
-                        placeholder="0"
-                        {...bind("discountPercent")}
-                      />
-                    )}
-                  </Field>
-                  <Field
-                    id="rf-reason"
-                    label="Concession reason"
-                    error={errors.discountReason?.[0]}
-                  >
-                    {(a) => <Input {...a} autoComplete="off" {...bind("discountReason")} />}
-                  </Field>
-                  <Field
-                    id="rf-sib"
-                    label="Sibling extra %"
-                    error={errors.siblingDiscountPercent?.[0]}
-                  >
-                    {(a) => (
-                      <Input
-                        {...a}
-                        inputMode="decimal"
-                        placeholder="0"
-                        {...bind("siblingDiscountPercent")}
-                      />
-                    )}
-                  </Field>
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="grid gap-1.5">
+                    <label htmlFor="rf-disc" className={labelCls}>
+                      Concession %
+                    </label>
+                    <input
+                      id="rf-disc"
+                      inputMode="decimal"
+                      placeholder="0"
+                      {...bind("discountPercent")}
+                      className={cn(inputCls, "tabular-nums")}
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <label htmlFor="rf-reason" className={labelCls}>
+                      Concession reason
+                    </label>
+                    <input
+                      id="rf-reason"
+                      autoComplete="off"
+                      placeholder="e.g., Merit, Financial Aid"
+                      {...bind("discountReason")}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <label htmlFor="rf-sib" className={labelCls}>
+                      Sibling extra %
+                    </label>
+                    <input
+                      id="rf-sib"
+                      inputMode="decimal"
+                      placeholder="0"
+                      {...bind("siblingDiscountPercent")}
+                      className={cn(inputCls, "tabular-nums")}
+                    />
+                  </div>
                 </div>
+
                 {summary ? (
-                  <p role="status" className="text-sm">
-                    {summary.matched} active students. {summary.toCreate} will get this fee
-                    {summary.skipped ? `, ${summary.skipped} already have it` : ""}. Total payable{" "}
-                    {rupees(summary.totalPayable)}
-                    {summary.totalDiscount ? `, concessions ${rupees(summary.totalDiscount)}` : ""}.
-                  </p>
+                  <div
+                    role="status"
+                    className="flex items-start gap-2.5 rounded-xl border border-[#b8dfc9] bg-[#eef8f3] px-4 py-3 text-xs text-[#124530]"
+                  >
+                    <CheckCircle2 className="mt-0.5 size-4 flex-none text-[#187952]" aria-hidden="true" />
+                    <p>
+                      <strong>{summary.matched}</strong> active students matched ·{" "}
+                      <strong>{summary.toCreate}</strong> will receive this fee
+                      {summary.skipped ? `, ${summary.skipped} already have it` : ""}. Total payable{" "}
+                      <strong>{rupees(summary.totalPayable)}</strong>
+                      {summary.totalDiscount
+                        ? ` (concessions ${rupees(summary.totalDiscount)})`
+                        : ""}
+                      .
+                    </p>
+                  </div>
                 ) : null}
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="ghost" disabled={busy || !ready} onClick={() => run(true)}>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    disabled={busy || !ready}
+                    onClick={() => run(true)}
+                    className="inline-flex h-10 items-center rounded-xl border border-black/[0.14] bg-white px-4 text-xs font-semibold text-[#1b241f] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#187952] hover:bg-[#f2f8f5] hover:text-[#11593c] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
                     Check totals
-                  </Button>
-                  <Button
+                  </button>
+                  <button
+                    type="button"
                     disabled={busy || !ready || !summary || summary.toCreate === 0}
                     onClick={() => run(false)}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#187952] px-5 text-xs font-semibold text-white shadow-[0_6px_14px_-8px_rgba(24,121,82,0.7)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#11593c] disabled:cursor-not-allowed disabled:opacity-50"
                   >
+                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
                     {busy ? "Working…" : "Raise fee"}
-                  </Button>
+                  </button>
                 </div>
+
                 {!summary ? (
-                  <p className="text-muted text-sm">
-                    Press Check totals first. Raise fee turns on once the check finds students.
+                  <p className="text-[0.72rem] text-[#6f7a73]">
+                    Press Check totals first. ‘Raise fee’ activates once totals are verified.
                   </p>
                 ) : null}
               </div>
             )}
-          </Card>
+          </section>
         </div>
       )}
-    </>
+    </div>
   );
 }

@@ -29,7 +29,9 @@ function keyBytes(b64: string) {
  * parents and staff) offers to turn on notifications such as "your child was absent today".
  * iPhones only allow notifications once the app is added to the Home Screen, so that comes first.
  */
-export function AppBanner() {
+import { Bell, X } from "@/components/ui/icons";
+
+export function AppBanner({ compact = false }: { compact?: boolean } = {}) {
   const { user } = useSession();
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
   const [ios, setIos] = useState(false);
@@ -110,11 +112,73 @@ export function AppBanner() {
     (standalone || !ios);
   if (!needInstall && !canNotify) return null;
 
+  if (compact) {
+    return (
+      <div
+        role="region"
+        aria-label="Notifications"
+        className="hidden items-center gap-3 rounded-xl border border-black/[0.08] bg-white px-3.5 py-2 shadow-[0_2px_10px_-6px_rgba(11,45,31,0.18)] xl:flex"
+      >
+        <span className="grid size-8 flex-none place-items-center rounded-lg bg-[#e6f4ee] text-[#177a52]">
+          <Bell className="size-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-[0.78rem] font-semibold text-[#1b241f]">
+            {needInstall
+              ? "Install the app for quick access"
+              : isParent
+                ? "Get alerts when your child is absent"
+                : "Stay updated with new admissions & school announcements"}
+          </p>
+          {note ? <span className="text-bad block text-[0.7rem]">{note}</span> : null}
+          <div className="mt-1 flex items-center gap-1.5">
+            {needInstall && installEvent ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  await installEvent.prompt();
+                  setInstallEvent(null);
+                }}
+                className="rounded-md bg-[#1a7f56] px-2.5 py-1 text-[0.68rem] font-semibold text-white transition-colors hover:bg-[#146544]"
+              >
+                Install app
+              </button>
+            ) : null}
+            {!needInstall && canNotify ? (
+              <button
+                type="button"
+                onClick={enable}
+                className="rounded-md bg-[#1a7f56] px-2.5 py-1 text-[0.68rem] font-semibold text-white transition-colors hover:bg-[#146544]"
+              >
+                Turn on notifications
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={dismiss}
+              className="rounded-md border border-black/[0.1] px-2.5 py-1 text-[0.68rem] font-medium text-[#4f5953] transition-colors hover:bg-black/[0.04]"
+            >
+              Not now
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="Dismiss"
+          className="ml-1 grid size-6 flex-none place-items-center rounded-md text-[#7b847e] hover:bg-black/[0.05] hover:text-[#1b241f]"
+        >
+          <X className="size-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div
       role="region"
       aria-label="Get the app"
-      className="border-line bg-surface mb-5 flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm"
+      className="border-line bg-surface mb-5 flex flex-wrap items-center gap-3 rounded-xl border p-3 text-sm xl:hidden"
     >
       <p className="min-w-0 flex-1">
         {needInstall
