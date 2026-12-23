@@ -1,11 +1,24 @@
 import { z } from "zod";
 import { HttpError } from "./auth";
 import { prisma } from "./db";
+import { todayIST, toDay } from "./homework";
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
 export const FEE_ROLES = ["school_owner", "principal", "accountant"] as const;
 export const PAY_MODES = ["cash", "upi", "cheque", "dd", "netbanking", "card", "online"] as const;
+
+/**
+ * Call first in a transaction that reads a total and then adds to it. The empty update locks the row
+ * until commit, so a second request waits and then sees the first one's money.
+ */
+export const lockInvoice = (tx: Tx, tenantId: string, id: string) =>
+  tx.invoice.updateMany({ where: { id, tenantId }, data: { amountPaise: { increment: 0 } } });
+export const lockPayment = (tx: Tx, tenantId: string, id: string) =>
+  tx.payment.updateMany({ where: { id, tenantId }, data: { amountPaise: { increment: 0 } } });
+
+/** A due date is a day in India: overdue starts the day after it. */
+export const isPastDue = (dueOn: Date, now = new Date()) => dueOn < toDay(todayIST(now.getTime()));
 
 /** Rupees with at most two decimals, converted to whole paise (no floating-point drift). */
 export const rupees = z
@@ -66,7 +79,7 @@ export const invoiceStatus = (
 ) =>
   paidPaise >= amountPaise
     ? "paid"
-    : dueOn < now
+    : isPastDue(dueOn, now)
       ? "overdue"
       : paidPaise > 0
         ? "partial"
