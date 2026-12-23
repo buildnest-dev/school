@@ -93,7 +93,11 @@ export const GET = handle(async () => {
   if (money) {
     const invoices = await prisma.invoice.findMany({
       where: { tenantId, student: { status: "active" } },
-      include: { payments: true },
+      select: {
+        amountPaise: true,
+        dueOn: true,
+        payments: { select: { amountPaise: true, paidOn: true } },
+      },
     });
     let outstanding = 0;
     let overdue = 0;

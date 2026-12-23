@@ -1,10 +1,12 @@
 import { HttpError } from "./auth";
 import { prisma } from "./db";
+import { lockNumbers } from "./fees";
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
 /** Next admission number for the school: ADM-<year>-<0001...>. The unique index guards against races. */
 export async function nextAdmissionNo(tx: Tx, tenantId: string) {
+  await lockNumbers(tx, tenantId);
   const year = new Date().getUTCFullYear();
   const prefix = `ADM-${year}-`;
   const last = await tx.student.findFirst({

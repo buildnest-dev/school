@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: "./e2e",
   use: { baseURL: "http://localhost:3000" },
   webServer: {
-    command: "npm run build && npm run start",
+    command: "npm run dev",
     url: "http://localhost:3000",
     reuseExistingServer: true,
     timeout: 180_000,

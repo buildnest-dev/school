@@ -17,6 +17,10 @@ export const lockInvoice = (tx: Tx, tenantId: string, id: string) =>
 export const lockPayment = (tx: Tx, tenantId: string, id: string) =>
   tx.payment.updateMany({ where: { id, tenantId }, data: { amountPaise: { increment: 0 } } });
 
+/** Held until commit, so two requests cannot be given the same bill or admission number. */
+export const lockNumbers = (tx: Tx, tenantId: string) =>
+  tx.tenant.updateMany({ where: { id: tenantId }, data: { maxStudents: { increment: 0 } } });
+
 /** A due date is a day in India: overdue starts the day after it. */
 export const isPastDue = (dueOn: Date, now = new Date()) => dueOn < toDay(todayIST(now.getTime()));
 
@@ -30,6 +34,7 @@ export const rupees = z
 
 /** INV-<year>-<0001...>. The unique index on (tenantId, number) guards against two at once. */
 export async function nextInvoiceNo(tx: Tx, tenantId: string) {
+  await lockNumbers(tx, tenantId);
   const prefix = `INV-${new Date().getUTCFullYear()}-`;
   const last = await tx.invoice.findFirst({
     where: { tenantId, number: { startsWith: prefix } },
