@@ -36,12 +36,9 @@ export function AttendanceGauge({ pct }: { pct: number | null }) {
 /** Smooth violet sparkline with soft gradient fill built from actual subject percentages. */
 export function ResultsSparkline({ values }: { values: number[] }) {
   const gradId = useId();
-  const pts =
-    values.length >= 2
-      ? values
-      : values.length === 1
-        ? [Math.max(40, values[0]! - 12), values[0]!]
-        : [58, 64, 62, 70, 74, 78];
+  // A line needs two real marks; with fewer nothing is drawn rather than an invented trend.
+  if (values.length < 2) return null;
+  const pts = values;
   const w = 104;
   const h = 36;
   const min = Math.min(...pts, 30);

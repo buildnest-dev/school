@@ -185,9 +185,11 @@ export function FamilyHome() {
     () => (cid ? s.family.results(cid) : Promise.resolve(undefined)),
     [s, cid],
   );
+  // Fees are for parents only; the server refuses a student.
+  const feesFor = user?.role === "parent" ? cid : undefined;
   const ledger = useAsync(
-    () => (cid ? s.family.ledger(cid) : Promise.resolve(undefined)),
-    [s, cid],
+    () => (feesFor ? s.family.ledger(feesFor) : Promise.resolve(undefined)),
+    [s, feesFor],
   );
 
   if (a.error) return <ErrorState message={a.error.message} onRetry={a.reload} />;

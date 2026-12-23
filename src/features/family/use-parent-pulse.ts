@@ -7,7 +7,7 @@ import { useActiveChild } from "./child";
 /** Live summary metrics for the active child, shared across sidebar badges, top bar and home. */
 export function useParentPulse(enabled: boolean) {
   const s = useServices();
-  const a = useActiveChild();
+  const a = useActiveChild(enabled);
   const cid = enabled ? a.child?.id : undefined;
 
   const att = useAsync(

@@ -123,7 +123,8 @@ function Breadcrumbs({
   for (const seg of rest) {
     acc += `/${seg}`;
     const s = SCREENS.find((x) => x.area === area && screenHref(x) === `${AREA_ROOT[area]}${acc}`);
-    crumbs.push({ label: s?.title ?? decodeURIComponent(seg), href: `${AREA_ROOT[area]}${acc}` });
+    // A part of the address with no page of its own (print, reportcard) is shown without a link.
+    crumbs.push({ label: s?.title ?? decodeURIComponent(seg), href: s ? `${AREA_ROOT[area]}${acc}` : "" });
   }
   if (crumbs.length < 2)
     return (
@@ -141,10 +142,12 @@ function Breadcrumbs({
               <span aria-current="page" className="text-ink font-semibold">
                 {c.label}
               </span>
-            ) : (
+            ) : c.href ? (
               <Link href={c.href} className="hover:text-ink underline-offset-4 hover:underline">
                 {c.label}
               </Link>
+            ) : (
+              <span>{c.label}</span>
             )}
           </li>
         ))}
@@ -438,7 +441,6 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
           },
         }
         : {}),
-      "parent-ptm": { text: "Open", cls: "bg-[#154a36] text-[#96e8c5]" },
     }
     : undefined;
 

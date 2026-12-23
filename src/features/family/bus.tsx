@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Avatar } from "@/components/shared/blocks";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
 import { useAsync } from "@/hooks/use-async";
+import { useSession } from "@/hooks/use-session";
 import { apiRequest } from "@/lib/api/client";
 import { BusMap } from "../shared/bus-map";
 import { PARENT_CARD, ParentSectionHeader } from "./ui";
@@ -47,6 +48,7 @@ const time = (iso: string | null) =>
  * today, where the child is on the trip and, while it runs, where the bus is on the map.
  */
 export function FamilyBus() {
+  const { user } = useSession();
   const d = useAsync(() => apiRequest<{ items: Kid[] }>("/me/bus"), []);
   const { reload } = d;
   useEffect(() => {
@@ -56,6 +58,7 @@ export function FamilyBus() {
   return (
     <div className="grid gap-5">
       <ParentSectionHeader
+        backHref={user?.role === "student" ? "/student" : "/parent"}
         title="Bus tracking"
         description="Which bus your child is on today, where they are on the trip, and where the bus is right now."
       />

@@ -26,7 +26,7 @@ const setSelected = (id: string) => {
  * The child whose information is shown. Parents may only see children listed on their session
  * (`childIds`); students see themselves. The backend must enforce the same rule.
  */
-export function useActiveChild() {
+export function useActiveChild(enabled = true) {
   const s = useServices();
   const { user } = useSession();
   const pick = useSyncExternalStore(
@@ -34,7 +34,11 @@ export function useActiveChild() {
     () => selected,
     () => null,
   );
-  const list = useAsync(() => s.family.children(), [s]);
+  // Off for staff screens: the server refuses them the children list.
+  const list = useAsync(
+    () => (enabled ? s.family.children() : Promise.resolve([])),
+    [s, enabled],
+  );
   const allowed: Child[] =
     s.mode === "api"
       ? (list.data ?? [])
