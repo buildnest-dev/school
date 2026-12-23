@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { HttpError, requireTenant } from "@/server/auth";
 import { like, prisma } from "@/server/db";
-import { nextInvoiceNo, rupees } from "@/server/fees";
+import { invoiceStatus, nextInvoiceNo, rupees } from "@/server/fees";
 import { assertSameOrigin, handle } from "@/server/http";
 import { idempotent } from "@/server/idempotency";
 
@@ -75,11 +75,9 @@ export const GET = handle(async (req: Request) => {
     orderBy: { dueOn: "asc" },
     include: { payments: true, student: { include: { section: { include: { class: true } } } } },
   });
-  const now = new Date();
   const all = rows.map((i) => {
     const paid = i.payments.reduce((s, p) => s + p.amountPaise, 0);
-    const status =
-      paid >= i.amountPaise ? "paid" : i.dueOn < now ? "overdue" : paid > 0 ? "partial" : "pending";
+    const status = invoiceStatus(i.amountPaise, paid, i.dueOn);
     return {
       id: i.id,
       number: i.number,

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { HttpError, requireTenant } from "@/server/auth";
 import { prisma } from "@/server/db";
+import { lockInvoice } from "@/server/fees";
 import { assertSameOrigin, handle } from "@/server/http";
 
 const Body = z.object({
@@ -21,6 +22,7 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
   const amountPaise = Math.round(body.amountRupees * 100);
 
   const payment = await prisma.$transaction(async (tx) => {
+    await lockInvoice(tx, tenantId, id);
     const inv = await tx.invoice.findFirst({
       where: { id, tenantId },
       include: { payments: true },

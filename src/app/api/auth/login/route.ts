@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { HttpError, login } from "@/server/auth";
-import { assertSameOrigin, clearThrottle, handle, throttle } from "@/server/http";
+import { assertSameOrigin, clearThrottle, handle, refundThrottle, throttle } from "@/server/http";
 
 const Body = z.object({
   email: z.string().email(),
@@ -25,6 +25,14 @@ export const POST = handle(async (req: Request) => {
   await throttle(`login-ip|${ip}`, 60, 10 * 60_000);
   await throttle(key);
   const ok = await login(body.email, body.password, body.school, body.code, body.remember);
+  // A right password is not a guess: give it back, so a school behind one address is not blocked.
+  if (
+    ok === true ||
+    ok === "mfa_required" ||
+    ok === "school_not_live" ||
+    ok === "approval_required"
+  )
+    await refundThrottle(`login-ip|${ip}`);
   if (ok === "mfa_required")
     throw new HttpError(401, "mfa_required", "Enter the 6-digit code from your authenticator app.");
   if (ok === "mfa_invalid")

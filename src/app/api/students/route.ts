@@ -4,6 +4,7 @@ import { announceAdmission, informedText } from "@/server/admission-alerts";
 import { HttpError, requireTenant } from "@/server/auth";
 import { like, prisma, tenantDb } from "@/server/db";
 import { assertSameOrigin, handle } from "@/server/http";
+import { isPastDue } from "@/server/fees";
 import { sectionOr404 } from "@/server/lib";
 import {
   assertRoomForStudents,
@@ -125,13 +126,12 @@ export const GET = handle(async (req: Request) => {
     }),
   ]);
   const paidBy = new Map(paid.map((p) => [p.invoiceId, p._sum.amountPaise ?? 0]));
-  const now = new Date();
 
   const items: Student[] = rows.map((r, i) => {
     const inv = due.filter((d) => d.studentId === r.id);
     const owed = inv.reduce((s, d) => s + d.amountPaise, 0);
     const got = inv.reduce((s, d) => s + (paidBy.get(d.id) ?? 0), 0);
-    const overdue = inv.some((d) => d.dueOn < now && (paidBy.get(d.id) ?? 0) < d.amountPaise);
+    const overdue = inv.some((d) => isPastDue(d.dueOn) && (paidBy.get(d.id) ?? 0) < d.amountPaise);
     const mine = att.filter((a) => a.studentId === r.id);
     const all = mine.reduce((s, a) => s + a._count, 0);
     const present = mine

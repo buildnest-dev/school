@@ -67,6 +67,13 @@ export async function throttle(key: string, max = 5, windowMs = 10 * 60_000) {
   if (count > max)
     throw new HttpError(429, "too_many_attempts", "Too many attempts. Try again later.");
 }
+/** Gives one attempt back, for a limit that should count only failures. */
+export const refundThrottle = async (key: string) => {
+  await prisma.rateLimit.updateMany({
+    where: { key, count: { gt: 0 } },
+    data: { count: { decrement: 1 } },
+  });
+};
 export const clearThrottle = async (key: string) => {
   await prisma.rateLimit.deleteMany({ where: { key } });
 };
