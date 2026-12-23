@@ -9,16 +9,16 @@ import { demoRequestSchema, ROLE_OPTIONS, type DemoRequest } from "@/lib/schemas
 import { boardValue, usePublicBoards } from "@/lib/use-public-boards";
 
 const NEU_INPUT =
-  "w-full h-11 rounded-full bg-[#eff2f6] px-4 text-[0.9rem] text-[#191158] placeholder:text-[#8f98ab] outline-none transition-shadow shadow-[inset_3px_3px_7px_rgba(163,177,198,0.45),inset_-3px_-3px_7px_rgba(255,255,255,0.95)] focus:ring-2 focus:ring-[#191158]/25";
+  "w-full h-11 rounded-full bg-[#f3f1eb] px-4 text-[0.9rem] text-[#2f5b3c] placeholder:text-[#8d8f84] outline-none transition-shadow shadow-[inset_3px_3px_7px_rgba(176,170,150,0.45),inset_-3px_-3px_7px_rgba(255,255,255,0.95)] focus:ring-2 focus:ring-[#2f5b3c]/25";
 
 const NEU_SELECT =
-  "w-full h-11 rounded-full bg-[#eff2f6] px-4 pr-8 text-[0.9rem] text-[#191158] outline-none transition-shadow shadow-[inset_3px_3px_7px_rgba(163,177,198,0.45),inset_-3px_-3px_7px_rgba(255,255,255,0.95)] focus:ring-2 focus:ring-[#191158]/25";
+  "w-full h-11 rounded-full bg-[#f3f1eb] px-4 pr-8 text-[0.9rem] text-[#2f5b3c] outline-none transition-shadow shadow-[inset_3px_3px_7px_rgba(176,170,150,0.45),inset_-3px_-3px_7px_rgba(255,255,255,0.95)] focus:ring-2 focus:ring-[#2f5b3c]/25";
 
 const NEU_BUTTON =
-  "w-full h-12 cursor-pointer rounded-full bg-[#f4f6fa] text-[#191158] text-[1rem] font-bold tracking-tight transition-all duration-200 shadow-[7px_7px_16px_rgba(163,177,198,0.52),-7px_-7px_16px_rgba(255,255,255,0.98)] hover:bg-[#191158] hover:text-white hover:shadow-[0_14px_28px_-10px_rgba(25,17,88,0.55)] hover:-translate-y-0.5 active:translate-y-0 active:bg-[#120c42] active:text-white disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 disabled:hover:bg-[#f4f6fa] disabled:hover:text-[#191158]";
+  "w-full h-12 cursor-pointer rounded-full bg-[#2f5b3c] text-white text-[1.02rem] font-bold tracking-tight transition-all duration-200 shadow-[0_14px_28px_-14px_rgba(36,74,48,0.6)] hover:bg-[#244a30] hover:-translate-y-0.5 active:translate-y-0 active:bg-[#1c3a25] disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 disabled:hover:bg-[#2f5b3c]";
 
 const LABEL_CLS =
-  "pl-2 text-[0.68rem] font-semibold tracking-wider text-[#262b40] uppercase";
+  "pl-2 text-[0.68rem] font-semibold tracking-wider text-[#1b1d18] uppercase";
 
 /**
  * Sign-up. Schools are not self-serve: this sends a request to the ZAQSA team (same public lead
@@ -92,10 +92,10 @@ export function GetStartedForm() {
   if (done) {
     return (
       <div className="grid gap-4 text-center">
-        <h1 className="font-sans text-[1.6rem] font-semibold tracking-tight text-[#191158]">
+        <h1 className="font-sans text-[1.6rem] font-semibold tracking-tight text-[#2f5b3c]">
           Request received
         </h1>
-        <p className="text-sm text-[#5d6682]">
+        <p className="text-sm text-[#6a6c63]">
           Thank you. The ZAQSA team will contact you soon to set up your school and send your login.
         </p>
         <div className="pt-2">
@@ -110,10 +110,10 @@ export function GetStartedForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-3.5">
       <div className="mb-1 text-center">
-        <h1 className="font-sans text-[1.55rem] leading-tight font-semibold tracking-tight text-[#191158]">
+        <h1 className="font-sans text-[1.55rem] leading-tight font-semibold tracking-tight text-[#2f5b3c]">
           Get your school started
         </h1>
-        <p className="mt-1 text-xs text-[#5d6682]">
+        <p className="mt-1 text-xs text-[#6a6c63]">
           Tell us about your school. We set it up for you and send the owner a login.
         </p>
       </div>
@@ -284,14 +284,14 @@ export function GetStartedForm() {
         className="absolute left-[-9999px] h-0 w-0 opacity-0"
       />
 
-      <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 pt-1 text-xs text-[#5c6582]">
+      <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 pt-1 text-xs text-[#6a6c63]">
         <span>
           Already have a login?{" "}
-          <Link href="/sign-in" className="font-semibold text-[#191158] hover:underline">
+          <Link href="/sign-in" className="font-semibold text-[#2f5b3c] hover:underline">
             Sign in
           </Link>
         </span>
-        <Link href="/" className="hover:text-[#191158] hover:underline">
+        <Link href="/" className="hover:text-[#2f5b3c] hover:underline">
           Back to the website
         </Link>
       </p>
