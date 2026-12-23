@@ -119,3 +119,16 @@ test("payment screenshots: only the family and the school's finance staff can op
   expect(img.status()).toBe(200);
   expect(img.headers()["content-type"]).toBe("image/jpeg");
 });
+
+test("login: many right passwords from one address are not blocked", async () => {
+  const c = await pwRequest.newContext({
+    baseURL: base,
+    extraHTTPHeaders: { "x-forwarded-for": "10.88.0.1" },
+  });
+  for (let i = 0; i < 65; i++) {
+    const res = await c.post("/api/auth/login", {
+      data: { email: "platform@demo.test", password: "ChangeMe#2026" },
+    });
+    expect(res.status(), `sign-in ${i + 1}`).toBe(200);
+  }
+});

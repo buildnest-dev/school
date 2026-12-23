@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { HttpError, requireTenant } from "@/server/auth";
 import { prisma } from "@/server/db";
-import { FEE_ROLES, rupees } from "@/server/fees";
+import { FEE_ROLES, lockPayment, rupees } from "@/server/fees";
 import { assertSameOrigin, handle } from "@/server/http";
 
 const Body = z.object({ amount: rupees, reason: z.string().trim().min(5).max(200) });
@@ -22,6 +22,7 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
     throw new HttpError(404, "not_found", "Payment not found.");
 
   const refund = await prisma.$transaction(async (tx) => {
+    await lockPayment(tx, tenantId, id);
     const open = await tx.refund.aggregate({
       where: { tenantId, paymentId: id, status: { in: ["requested", "approved"] } },
       _sum: { amountPaise: true },

@@ -367,3 +367,28 @@ test("authenticator sign-in: setup, enable, codes work once, disable", async () 
   expect((await off(NEW_PASSWORD, next)).status()).toBe(200);
   expect((await as(acctMail)).res.status()).toBe(200); // password alone works again
 });
+
+test("two payments or two refunds sent together cannot go past the amount", async () => {
+  expect(
+    (
+      await owner.post("/api/fees/invoices", {
+        data: { studentId: aarav, title: "Race fee", amount: 500, dueOn: "2030-01-01" },
+      })
+    ).status(),
+  ).toBe(201);
+  const { id } = await invoiceOf("Aarav", "Race fee");
+  const pay = () =>
+    owner.post(`/api/fees/invoices/${id}/payments`, {
+      data: { amountRupees: 500, mode: "cash" },
+    });
+  const paid = await Promise.all([pay(), pay(), pay()]);
+  expect(paid.map((r) => r.status()).sort()).toEqual([200, 422, 422]);
+
+  const paymentId = (await paid.find((r) => r.ok())!.json()).id;
+  const refund = () =>
+    acct.post(`/api/fees/payments/${paymentId}/refunds`, {
+      data: { amount: 500, reason: "paid by mistake" },
+    });
+  const asked = await Promise.all([refund(), refund(), refund()]);
+  expect(asked.map((r) => r.status()).sort()).toEqual([201, 409, 409]);
+});
