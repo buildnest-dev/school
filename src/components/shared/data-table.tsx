@@ -142,7 +142,7 @@ export function DataTable<T extends { id: string }>({
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white p-3 shadow-[0_2px_12px_-8px_rgba(10,51,35,0.12)]">
         <div className="relative min-w-56 flex-1 sm:max-w-xs">
           <label htmlFor={`${caption}-search`} className="sr-only">
             {searchPlaceholder}
@@ -157,7 +157,7 @@ export function DataTable<T extends { id: string }>({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={searchPlaceholder}
-            className="pl-9"
+            className="border-[#E5E7EB] bg-[#F6F7F4]/60 pl-9"
           />
         </div>
         {filters?.map((f) => (
@@ -172,7 +172,7 @@ export function DataTable<T extends { id: string }>({
                 setPage(1);
                 setFilterVals((v) => ({ ...v, [f.key]: e.target.value }));
               }}
-              className="w-auto min-w-40"
+              className="w-auto min-w-40 border-[#E5E7EB] bg-[#F6F7F4]/60"
             >
               <option value="">{f.label}: all</option>
               {f.options.map((o) => (
@@ -209,11 +209,11 @@ export function DataTable<T extends { id: string }>({
           className={cn(state.loading && "opacity-60 transition-opacity")}
           aria-busy={state.loading}
         >
-          <div className="border-line bg-surface shadow-card hidden overflow-x-auto rounded-2xl border md:block">
+          <div className="hidden overflow-x-auto rounded-xl border border-[#E5E7EB] bg-white shadow-[0_4px_20px_-14px_rgba(10,51,35,0.16)] md:block">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">{caption}</caption>
               <thead>
-                <tr className="border-line bg-surface-muted text-muted border-b text-xs tracking-wider uppercase">
+                <tr className="border-b border-[#E5E7EB] bg-[#F6F7F4] text-[0.7rem] tracking-[0.06em] text-[#5c6861] uppercase">
                   {columns.map((c) => (
                     <th
                       key={c.key}
@@ -249,13 +249,13 @@ export function DataTable<T extends { id: string }>({
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#E5E7EB]">
                 {data?.items.map((row) => (
                   <tr
                     key={row.id}
                     className={cn(
-                      "border-line border-b last:border-b-0",
-                      onRowClick && "hover:bg-paper cursor-pointer",
+                      "transition-colors",
+                      onRowClick ? "cursor-pointer hover:bg-[#f2f8f5]" : "hover:bg-[#fafbfa]",
                     )}
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
                   >
@@ -289,7 +289,10 @@ export function DataTable<T extends { id: string }>({
 
           <ul className="grid gap-3 md:hidden">
             {data?.items.map((row) => (
-              <li key={row.id} className="border-line bg-surface rounded-lg border p-4">
+              <li
+                key={row.id}
+                className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-[0_4px_16px_-12px_rgba(10,51,35,0.16)]"
+              >
                 <dl className="grid gap-2 text-sm">
                   {columns
                     .filter((c) => !c.hideOnMobile)

@@ -93,13 +93,13 @@ export function NotificationBell({ userId, role }: { userId: string; role: Role 
         type="button"
         onClick={() => setOpen(true)}
         aria-label={fresh ? `Notifications, ${fresh} new` : "Notifications"}
-        className="border-line bg-surface text-ink shadow-card relative grid size-11 flex-none place-items-center rounded-full border"
+        className="relative grid size-9 flex-none place-items-center rounded-xl border border-[#E5E7EB] bg-white text-[#4f5953] transition-colors hover:bg-black/[0.04]"
       >
-        <Bell className="size-5" aria-hidden="true" />
+        <Bell className="size-4" aria-hidden="true" />
         {fresh ? (
           <span
             aria-hidden="true"
-            className="bg-bad absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full px-1 text-[0.65rem] font-bold text-white"
+            className="bg-bad absolute -top-1.5 -right-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[0.6rem] font-bold text-white ring-2 ring-white"
           >
             {fresh > 9 ? "9+" : fresh}
           </span>

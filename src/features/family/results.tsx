@@ -35,24 +35,35 @@ function Body({ id }: { id: string }) {
   ];
   return (
     <>
-      <div className="no-print mb-4 flex flex-wrap items-center gap-2">
-        {tabs
-          .filter((t) => t.n > 0)
-          .map((t) => (
-            <Button
-              key={t.key}
-              size="sm"
-              variant={show === t.key ? "primary" : "ghost"}
-              onClick={() => setShow(t.key)}
-            >
-              {t.label} ({t.n})
-            </Button>
-          ))}
-        <Button size="sm" variant="ghost" onClick={() => window.print()}>
+      <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-white p-2 shadow-[0_2px_10px_-8px_rgba(10,51,35,0.12)]">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {tabs
+            .filter((t) => t.n > 0)
+            .map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setShow(t.key)}
+                className={
+                  show === t.key
+                    ? "inline-flex h-8 items-center rounded-lg bg-[#0F6A4A] px-3 text-xs font-semibold text-white"
+                    : "inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold text-[#4a554f] hover:bg-[#F6F7F4] hover:text-[#142019]"
+                }
+              >
+                {t.label} ({t.n})
+              </button>
+            ))}
+        </div>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-8 rounded-lg border-[#E5E7EB] px-3 text-xs"
+          onClick={() => window.print()}
+        >
           Print or save as PDF
         </Button>
       </div>
-      <Card className="print-sheet max-w-4xl bg-white">
+      <Card className="print-sheet max-w-4xl rounded-xl border-[#E5E7EB] bg-white shadow-[0_4px_20px_-14px_rgba(10,51,35,0.16)] hover:translate-y-0">
         <ReportCardDoc r={r} brand={brand} show={show} />
       </Card>
     </>

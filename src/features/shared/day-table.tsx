@@ -1,6 +1,5 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 
 export interface DayRow {
@@ -39,67 +38,75 @@ export function DayTable({
     );
   const minutes = now.getHours() * 60 + now.getMinutes();
   return (
-    <Card className="overflow-hidden p-0">
-      <table className="w-full text-left text-sm">
-        <caption className="sr-only">Today’s timetable</caption>
-        <thead>
-          <tr className="bg-ink text-xs tracking-wider text-white uppercase">
-            <th scope="col" className="px-4 py-3">
-              Period
-            </th>
-            <th scope="col" className="px-4 py-3">
-              Time
-            </th>
-            <th scope="col" className="px-4 py-3">
-              Subject
-            </th>
-            {showClass ? (
+    <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-[0_4px_20px_-14px_rgba(10,51,35,0.14)]">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">Today’s timetable</caption>
+          <thead>
+            <tr className="border-b border-[#E5E7EB] bg-[#F6F7F4] text-[0.7rem] font-bold tracking-[0.06em] text-[#5c6861] uppercase">
               <th scope="col" className="px-4 py-3">
-                Class
+                Period
               </th>
-            ) : (
               <th scope="col" className="px-4 py-3">
-                Teacher
+                Time
               </th>
-            )}
-            <th scope="col" className="px-4 py-3">
-              Room
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => {
-            const s = span(r.time);
-            const live = s !== null && minutes >= s[0] && minutes < s[1];
-            return (
-              <tr
-                key={`${r.period}-${i}`}
-                aria-current={live ? "true" : undefined}
-                className={`border-line border-b last:border-b-0 ${live ? "bg-[#eef7d9] font-semibold" : i % 2 ? "bg-paper/50" : ""}`}
-              >
-                <th scope="row" className="px-4 py-3 whitespace-nowrap">
-                  {r.period}
-                  {live ? (
-                    <span className="bg-ink ml-2 rounded-full px-2 py-0.5 text-[10px] text-white">
-                      Now
-                    </span>
-                  ) : null}
+              <th scope="col" className="px-4 py-3">
+                Subject
+              </th>
+              {showClass ? (
+                <th scope="col" className="px-4 py-3">
+                  Class
                 </th>
-                <td className="px-4 py-3 whitespace-nowrap tabular-nums">{r.time || "—"}</td>
-                <td className="px-4 py-3">{r.subject}</td>
-                <td className="px-4 py-3">
-                  {showClass
-                    ? r.classLabel && r.classLabel !== "—"
-                      ? r.classLabel
-                      : "—"
-                    : r.teacher || "—"}
-                </td>
-                <td className="px-4 py-3">{r.room || "—"}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </Card>
+              ) : (
+                <th scope="col" className="px-4 py-3">
+                  Teacher
+                </th>
+              )}
+              <th scope="col" className="px-4 py-3">
+                Room
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E5E7EB]">
+            {rows.map((r, i) => {
+              const s = span(r.time);
+              const live = s !== null && minutes >= s[0] && minutes < s[1];
+              return (
+                <tr
+                  key={`${r.period}-${i}`}
+                  aria-current={live ? "true" : undefined}
+                  className={
+                    live
+                      ? "bg-[#e9f6ef] font-semibold text-[#0A3323]"
+                      : "transition-colors hover:bg-[#fafbfa]"
+                  }
+                >
+                  <th scope="row" className="px-4 py-3 whitespace-nowrap text-[#142019]">
+                    {r.period}
+                    {live ? (
+                      <span className="ml-2 rounded-full bg-[#0F6A4A] px-2 py-0.5 text-[10px] font-bold text-white">
+                        Now
+                      </span>
+                    ) : null}
+                  </th>
+                  <td className="px-4 py-3 whitespace-nowrap text-[#4a554f] tabular-nums">
+                    {r.time || "—"}
+                  </td>
+                  <td className="px-4 py-3 font-medium text-[#142019]">{r.subject}</td>
+                  <td className="px-4 py-3 text-[#4a554f]">
+                    {showClass
+                      ? r.classLabel && r.classLabel !== "—"
+                        ? r.classLabel
+                        : "—"
+                      : r.teacher || "—"}
+                  </td>
+                  <td className="px-4 py-3 text-[#5c6861]">{r.room || "—"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }

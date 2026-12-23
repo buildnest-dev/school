@@ -49,13 +49,13 @@ h3 {
 
 /* Page and sidebar backgrounds used by the app shell. */
 .bg-page {
-  background: #f4f6f4;
+  background: #f6f7f4;
 }
 .bg-sidebar {
   background:
-    radial-gradient(85% 28% at 50% 0%, rgb(36 142 97 / 0.28), transparent 65%),
+    radial-gradient(85% 28% at 50% 0%, rgb(36 142 97 / 0.24), transparent 65%),
     radial-gradient(80% 24% at 100% 100%, rgb(201 154 75 / 0.14), transparent 65%),
-    linear-gradient(180deg, #0f3a29 0%, #0b2d1f 55%, #072116 100%);
+    linear-gradient(180deg, #0a3323 0%, #092b1e 55%, #072116 100%);
 }
 
 @layer base {

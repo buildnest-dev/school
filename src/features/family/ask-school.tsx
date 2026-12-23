@@ -1,16 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { PageHeader } from "@/components/shared/blocks";
 import { StatusBadge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { useAsync } from "@/hooks/use-async";
 import { ApiError, apiRequest } from "@/lib/api/client";
 import { fmtDate } from "../shared/format";
+import { PARENT_CARD, PARENT_PRIMARY_BTN, ParentSectionHeader } from "./ui";
 
 interface Query {
   id: string;
@@ -57,67 +55,94 @@ export function AskSchool() {
   };
 
   return (
-    <>
-      <PageHeader
+    <div className="grid gap-5">
+      <ParentSectionHeader
         title="Ask the school"
         description="Send a question to the school office. Replies show up below."
       />
-      <Card className="max-w-2xl">
-        <form onSubmit={send} className="grid gap-4" noValidate>
-          <Field id="aq-subject" label="Subject" required error={errors.subject?.[0]}>
-            {(a) => (
-              <Input
-                {...a}
-                autoComplete="off"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field id="aq-body" label="Your question" required error={errors.body?.[0]}>
-            {(a) => (
-              <Textarea {...a} rows={4} value={body} onChange={(e) => setBody(e.target.value)} />
-            )}
-          </Field>
-          <div>
-            <Button type="submit" disabled={busy}>
-              {busy ? "Sending…" : "Send to the school"}
-            </Button>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <section className={PARENT_CARD}>
+          <div className="mb-4">
+            <h2 className="text-[1rem] font-bold text-[#142019]">New question</h2>
+            <p className="text-xs text-[#66706a]">Write to the school administration office.</p>
           </div>
-        </form>
-      </Card>
-      <h2 className="mt-8 mb-3 text-lg font-semibold">Your questions</h2>
-      {list.error ? (
-        <ErrorState message={list.error.message} onRetry={list.reload} />
-      ) : !list.data ? (
-        <LoadingBlock />
-      ) : list.data.length === 0 ? (
-        <EmptyState
-          title="No questions yet"
-          hint="Anything you send appears here with the reply."
-        />
-      ) : (
-        <ul className="grid max-w-2xl gap-3">
-          {list.data.map((q) => (
-            <li key={q.id}>
-              <Card className="grid gap-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold">{q.subject}</span>
-                  <StatusBadge status={q.status} />
-                </div>
-                <p className="text-sm">{q.body}</p>
-                <p className="text-muted text-xs">Sent {fmtDate(q.openedOn)}</p>
-                {q.reply && (
-                  <p className="bg-surface rounded-md p-3 text-sm">
-                    <span className="font-semibold">Reply: </span>
-                    {q.reply}
-                  </p>
-                )}
-              </Card>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
+          <form onSubmit={send} className="grid gap-4" noValidate>
+            <Field id="aq-subject" label="Subject" required error={errors.subject?.[0]}>
+              {(a) => (
+                <Input
+                  {...a}
+                  autoComplete="off"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  className="border-[#E5E7EB] bg-[#F6F7F4]/50"
+                />
+              )}
+            </Field>
+            <Field id="aq-body" label="Your question" required error={errors.body?.[0]}>
+              {(a) => (
+                <Textarea
+                  {...a}
+                  rows={4}
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  className="border-[#E5E7EB] bg-[#F6F7F4]/50"
+                />
+              )}
+            </Field>
+            <div>
+              <button type="submit" disabled={busy} className={PARENT_PRIMARY_BTN}>
+                {busy ? "Sending…" : "Send to the school"}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section className={PARENT_CARD}>
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[1rem] font-bold text-[#142019]">Your questions</h2>
+              <p className="text-xs text-[#66706a]">Replies from the school office</p>
+            </div>
+            {list.data ? (
+              <span className="rounded-full bg-[#F6F7F4] px-2.5 py-0.5 text-[0.7rem] font-semibold text-[#55615a]">
+                {list.data.length}
+              </span>
+            ) : null}
+          </div>
+          {list.error ? (
+            <ErrorState message={list.error.message} onRetry={list.reload} />
+          ) : !list.data ? (
+            <LoadingBlock />
+          ) : list.data.length === 0 ? (
+            <EmptyState
+              title="No questions yet"
+              hint="Anything you send appears here with the reply."
+            />
+          ) : (
+            <ul className="grid gap-3">
+              {list.data.map((q) => (
+                <li
+                  key={q.id}
+                  className="grid gap-2 rounded-xl border border-[#E5E7EB] bg-[#F6F7F4]/50 p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-[#142019]">{q.subject}</span>
+                    <StatusBadge status={q.status} />
+                  </div>
+                  <p className="text-sm text-[#3f4a43]">{q.body}</p>
+                  <p className="text-xs text-[#66706a]">Sent {fmtDate(q.openedOn)}</p>
+                  {q.reply && (
+                    <p className="rounded-xl border border-[#d6eadf] bg-[#eef7f2] p-3 text-sm text-[#143024]">
+                      <span className="font-semibold">Reply: </span>
+                      {q.reply}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }

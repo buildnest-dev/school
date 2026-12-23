@@ -40,15 +40,30 @@ function WorkCard({
   const [text, setText] = useState(w.text);
   const [link, setLink] = useState(w.link);
   return (
-    <Card>
-      <p className="text-ink font-semibold">{w.title}</p>
-      <p className="text-muted text-xs">
-        {w.subject} · due {fmtDate(w.due)}
-        {w.submittedOn ? ` · sent ${fmtDate(w.submittedOn)}` : " · not sent yet"}
-      </p>
-      {w.description ? <p className="mt-2 text-sm">{w.description}</p> : null}
+    <Card className="border-t-[3px] border-t-[#e5a230] p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <p className="font-semibold text-[#142019]">{w.title}</p>
+          <p className="mt-0.5 text-xs text-[#66706a]">
+            {w.subject} · due {fmtDate(w.due)}
+            {w.submittedOn ? ` · sent ${fmtDate(w.submittedOn)}` : " · not sent yet"}
+          </p>
+        </div>
+        <span
+          className={
+            w.checked
+              ? "rounded-full bg-[#e3f4ec] px-2.5 py-0.5 text-[0.68rem] font-bold text-[#177a52]"
+              : w.submittedOn
+                ? "rounded-full bg-[#ebe8fc] px-2.5 py-0.5 text-[0.68rem] font-bold text-[#4c3aa6]"
+                : "rounded-full bg-[#fef3dc] px-2.5 py-0.5 text-[0.68rem] font-bold text-[#9b660b]"
+          }
+        >
+          {w.checked ? "Checked" : w.submittedOn ? "Sent" : "Pending"}
+        </span>
+      </div>
+      {w.description ? <p className="mt-2 text-sm text-[#3f4a43]">{w.description}</p> : null}
       {w.checked ? (
-        <div className="bg-paper-2 mt-3 rounded-xl p-3 text-sm">
+        <div className="mt-3 rounded-xl border border-[#d6eadf] bg-[#f2f9f5] p-3 text-sm text-[#143024]">
           <p className="font-semibold">Teacher’s feedback{w.grade ? ` · ${w.grade}` : ""}</p>
           {w.feedback ? <p>{w.feedback}</p> : null}
         </div>
@@ -132,7 +147,7 @@ function WorkList({ childId }: { childId: string }) {
     },
   ];
   return (
-    <div className="grid max-w-3xl gap-6">
+    <div className="grid gap-6">
       {groups
         .filter((g) => g.rows.length)
         .map((g) => (

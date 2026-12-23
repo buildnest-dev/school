@@ -12,8 +12,6 @@ import {
   Users,
 } from "@/components/ui/icons";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
 import { env } from "@/config/env";
 import { cn } from "@/lib/utils";
 import type { AuditEntry, CalendarEvent, Stat } from "@/types";
@@ -34,12 +32,16 @@ export function PageHeader({
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         {eyebrow ? (
-          <p className="text-accent-ink mb-1 text-xs font-semibold tracking-widest uppercase">
+          <p className="mb-1 text-[0.68rem] font-bold tracking-[0.12em] text-[#0F6A4A] uppercase">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-[clamp(1.7rem,3vw,1.875rem)] leading-tight font-semibold">{title}</h1>
-        {description ? <p className="text-muted mt-1 max-w-[62ch]">{description}</p> : null}
+        <h1 className="font-sans text-[clamp(1.6rem,3vw,1.9rem)] leading-tight font-bold tracking-tight text-[#142019]">
+          {title}
+        </h1>
+        {description ? (
+          <p className="mt-1 max-w-[64ch] text-sm text-[#66706a]">{description}</p>
+        ) : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </header>
@@ -59,47 +61,47 @@ function statIcon(label: string, i: number) {
   return STAT_ICONS[i % STAT_ICONS.length]!;
 }
 
+const STAT_ACCENTS = [
+  { top: "border-t-[#1d9f6f]", icon: "bg-[#e3f4ec] text-[#177a52]", badge: "bg-[#e3f4ec] text-[#177a52]" },
+  { top: "border-t-[#e5a230]", icon: "bg-[#fef3dc] text-[#9b660b]", badge: "bg-[#fef3dc] text-[#9b660b]" },
+  { top: "border-t-[#df5e56]", icon: "bg-[#fde8e6] text-[#a93226]", badge: "bg-[#fde8e6] text-[#a93226]" },
+  { top: "border-t-[#7c6dd8]", icon: "bg-[#ebe8fc] text-[#4c3aa6]", badge: "bg-[#ebe8fc] text-[#4c3aa6]" },
+];
+
 export function StatGrid({ stats }: { stats: Stat[] }) {
   return (
-    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {stats.map((s, i) => {
         const Icon = statIcon(s.label, i);
-        const gold = i % 2 === 1;
+        const a = STAT_ACCENTS[i % STAT_ACCENTS.length]!;
         return (
           <div
             key={s.label}
             className={cn(
-              "border-line shadow-card hover:border-gold/60 relative flex min-w-0 items-start gap-3 overflow-hidden rounded-2xl border p-4 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 sm:items-center sm:gap-3.5",
-              gold ? "bg-[#fdf3dc]" : "bg-[#f1f8e2]",
+              "flex min-w-0 flex-col justify-between gap-2.5 rounded-xl border border-[#E5E7EB] border-t-[3px] bg-white p-4 shadow-[0_4px_20px_-14px_rgba(10,51,35,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-14px_rgba(10,51,35,0.22)] sm:p-5",
+              a.top,
             )}
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 200 24"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-5 w-full"
-            >
-              <path
-                d="M0 14 C30 4 60 22 100 12 C140 2 170 20 200 10 L200 24 L0 24 Z"
-                fill={gold ? "#f4dca5" : "#cfe99a"}
-                opacity="0.45"
-              />
-            </svg>
-            <span
-              aria-hidden="true"
-              className={cn(
-                "relative grid size-10 flex-none place-items-center rounded-xl sm:size-11",
-                gold ? "bg-[#f4e3c1] text-[#8a5a0c]" : "bg-[#e0e9d1] text-[#244a30]",
-              )}
-            >
-              <Icon className="size-5 sm:size-6" />
-            </span>
-            <div className="relative min-w-0 flex-1">
-              <dt className="text-muted text-xs font-semibold sm:text-sm">{s.label}</dt>
-              <dd className="font-display text-ink mt-0.5 text-[clamp(1.25rem,2.4vw,1.65rem)] leading-tight font-bold break-words tabular-nums">
+            <div className="flex items-center justify-between gap-2">
+              <dt className="flex min-w-0 items-center gap-2 text-[0.8rem] font-semibold text-[#3f4a43]">
+                <span
+                  aria-hidden="true"
+                  className={cn("grid size-8 flex-none place-items-center rounded-lg", a.icon)}
+                >
+                  <Icon className="size-4" />
+                </span>
+                <span className="truncate">{s.label}</span>
+              </dt>
+            </div>
+            <div>
+              <dd className="text-[clamp(1.3rem,2.3vw,1.65rem)] leading-tight font-bold tracking-tight break-words text-[#142019] tabular-nums">
                 {s.value}
               </dd>
-              {s.hint ? <dd className="text-muted mt-0.5 text-xs leading-snug">{s.hint}</dd> : null}
+              {s.hint ? (
+                <dd className="mt-1 border-t border-[#E5E7EB] pt-2 text-xs text-[#66706a]">
+                  {s.hint}
+                </dd>
+              ) : null}
             </div>
           </div>
         );
@@ -111,17 +113,22 @@ export function StatGrid({ stats }: { stats: Stat[] }) {
 /** Horizontal bars with the value written out (never colour alone). */
 export function BarList({ rows }: { rows: { label: string; pct: number; text?: string }[] }) {
   return (
-    <ul className="grid gap-3">
+    <ul className="grid gap-3.5">
       {rows.map((r) => (
-        <li key={r.label} className="grid grid-cols-[minmax(80px,110px)_1fr_auto] items-center gap-2.5 text-sm sm:gap-3">
-          <span>{r.label}</span>
-          <span className="bg-paper-2 block h-2 overflow-hidden rounded-full">
+        <li
+          key={r.label}
+          className="grid grid-cols-[minmax(88px,120px)_1fr_auto] items-center gap-3 text-sm"
+        >
+          <span className="truncate font-medium text-[#2c3831]">{r.label}</span>
+          <span className="block h-2.5 overflow-hidden rounded-full bg-[#eaeeeb]">
             <span
-              className="bg-ink-2 block h-full rounded-full"
+              className="block h-full rounded-full bg-gradient-to-r from-[#0F6A4A] to-[#21a172]"
               style={{ width: `${Math.min(100, r.pct)}%` }}
             />
           </span>
-          <span className="text-right font-semibold tabular-nums">{r.text ?? `${r.pct}%`}</span>
+          <span className="text-right font-bold text-[#142019] tabular-nums">
+            {r.text ?? `${r.pct}%`}
+          </span>
         </li>
       ))}
     </ul>

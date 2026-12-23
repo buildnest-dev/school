@@ -73,8 +73,8 @@ export function ProofUpload({ studentId, due }: { studentId: string; due: number
   };
 
   return (
-    <Card className="mb-5 max-w-sm">
-      <h2 className="text-lg font-semibold">Already paid? Send the screenshot</h2>
+    <Card className="h-full rounded-xl border-[#E5E7EB] bg-white shadow-[0_4px_20px_-14px_rgba(10,51,35,0.16)] hover:translate-y-0">
+      <h2 className="text-base font-bold text-[#142019]">Already paid? Send the screenshot</h2>
       <form onSubmit={submit} className="mt-3 grid gap-3" noValidate>
         <Field id="proof-amount" label="Amount paid (₹)" required>
           {(a) => (
@@ -83,6 +83,7 @@ export function ProofUpload({ studentId, due }: { studentId: string; due: number
               inputMode="decimal"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
+              className="border-[#E5E7EB] bg-[#F6F7F4]/50"
             />
           )}
         </Field>
@@ -93,6 +94,7 @@ export function ProofUpload({ studentId, due }: { studentId: string; due: number
               autoComplete="off"
               value={reference}
               onChange={(e) => setReference(e.target.value)}
+              className="border-[#E5E7EB] bg-[#F6F7F4]/50"
             />
           )}
         </Field>
@@ -103,6 +105,7 @@ export function ProofUpload({ studentId, due }: { studentId: string; due: number
               type="file"
               accept="image/*"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              className="border-[#E5E7EB] bg-[#F6F7F4]/50"
             />
           )}
         </Field>
@@ -111,18 +114,32 @@ export function ProofUpload({ studentId, due }: { studentId: string; due: number
             {error}
           </p>
         ) : null}
-        <Button type="submit" disabled={busy}>
+        <Button
+          type="submit"
+          disabled={busy}
+          className="rounded-xl bg-[#0F6A4A] hover:bg-[#1B5E42]"
+        >
           {busy ? "Sending…" : "Send to the school"}
         </Button>
       </form>
       {items.length ? (
         <ul className="mt-4 grid gap-2 text-sm">
           {items.slice(0, 5).map((p) => (
-            <li key={p.id} className="border-line rounded-md border p-2">
-              <span className="font-semibold tabular-nums">{rupees(p.amount)}</span> ·{" "}
-              {fmtDate(p.submittedAt)} · <span data-status={p.status}>{LABEL[p.status]}</span>
+            <li
+              key={p.id}
+              className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F4]/60 p-2.5"
+            >
+              <span className="font-semibold text-[#142019] tabular-nums">
+                {rupees(p.amount)}
+              </span>{" "}
+              · <span className="text-[#66706a]">{fmtDate(p.submittedAt)}</span> ·{" "}
+              <span data-status={p.status} className="font-medium">
+                {LABEL[p.status]}
+              </span>
               {p.status === "rejected" && p.reviewNote ? (
-                <span className="text-muted block">Reason: {p.reviewNote}</span>
+                <span className="mt-0.5 block text-xs text-[#66706a]">
+                  Reason: {p.reviewNote}
+                </span>
               ) : null}
             </li>
           ))}

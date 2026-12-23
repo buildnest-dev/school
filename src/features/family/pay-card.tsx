@@ -65,34 +65,45 @@ export function PayCard({ amountRupees, note }: { amountRupees: number; note: st
     );
 
   return (
-    <Card className="mb-5 max-w-sm">
-      <h2 className="text-lg font-semibold">Pay {info.schoolName || "the school"}</h2>
+    <Card className="h-full rounded-xl border-[#E5E7EB] bg-white shadow-[0_4px_20px_-14px_rgba(10,51,35,0.16)] hover:translate-y-0">
+      <h2 className="text-base font-bold text-[#142019]">
+        Pay {info.schoolName || "the school"}
+      </h2>
       {link && qr ? (
         <div className="mt-3 grid justify-items-start gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qr} alt={`UPI QR code for ${info.upiId}`} width={240} height={240} />
-          <a href={link} className="text-sm underline underline-offset-4">
+          <img
+            src={qr}
+            alt={`UPI QR code for ${info.upiId}`}
+            width={220}
+            height={220}
+            className="rounded-xl border border-[#E5E7EB] p-1"
+          />
+          <a
+            href={link}
+            className="text-sm font-semibold text-[#0F6A4A] underline underline-offset-4 hover:text-[#0A3323]"
+          >
             Open in a UPI app on this phone
           </a>
         </div>
       ) : null}
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-xl bg-[#F6F7F4] p-3.5 text-sm">
         {info.upiId ? (
           <>
-            <dt className="text-muted">UPI ID</dt>
-            <dd className="font-mono break-all">{info.upiId}</dd>
+            <dt className="text-[#66706a]">UPI ID</dt>
+            <dd className="font-mono font-medium break-all text-[#142019]">{info.upiId}</dd>
           </>
         ) : null}
-        <dt className="text-muted">Account name</dt>
-        <dd>{info.holderName}</dd>
-        <dt className="text-muted">Bank</dt>
-        <dd>{info.bankName}</dd>
-        <dt className="text-muted">Account no.</dt>
-        <dd className="font-mono">{info.accountNumber}</dd>
-        <dt className="text-muted">IFSC</dt>
-        <dd className="font-mono">{info.ifsc}</dd>
+        <dt className="text-[#66706a]">Account name</dt>
+        <dd className="font-medium text-[#142019]">{info.holderName}</dd>
+        <dt className="text-[#66706a]">Bank</dt>
+        <dd className="font-medium text-[#142019]">{info.bankName}</dd>
+        <dt className="text-[#66706a]">Account no.</dt>
+        <dd className="font-mono font-medium text-[#142019]">{info.accountNumber}</dd>
+        <dt className="text-[#66706a]">IFSC</dt>
+        <dd className="font-mono font-medium text-[#142019]">{info.ifsc}</dd>
       </dl>
-      <p className="text-muted mt-3 text-xs">
+      <p className="mt-3 text-xs text-[#66706a]">
         After paying, the school will confirm your payment. Keep the receipt or screenshot.
       </p>
     </Card>
