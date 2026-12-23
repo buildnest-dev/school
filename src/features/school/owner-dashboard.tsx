@@ -299,6 +299,7 @@ function Split({ rows }: { rows: [string, number, string][] }) {
 function KpiCard({
   icon: Icon,
   iconTone,
+  topTone,
   label,
   badge,
   badgeTone,
@@ -307,6 +308,7 @@ function KpiCard({
 }: {
   icon: React.ComponentType<{ className?: string }>;
   iconTone: string;
+  topTone?: string;
   label: string;
   badge: string;
   badgeTone: string;
@@ -314,7 +316,13 @@ function KpiCard({
   hint: string;
 }) {
   return (
-    <div className={cn(cardCls, "flex min-w-0 flex-col justify-between gap-2.5 p-4 sm:p-5")}>
+    <div
+      className={cn(
+        cardCls,
+        "flex min-w-0 flex-col justify-between gap-2.5 rounded-xl border border-[#E5E7EB] p-4 sm:p-5",
+        topTone && `border-t-[3px] ${topTone}`,
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2 text-[0.8rem] font-semibold text-[#3f4a43]">
           <span className={cn("grid size-7 flex-none place-items-center rounded-lg", iconTone)}>
@@ -403,6 +411,7 @@ export function OwnerDashboard() {
         <KpiCard
           icon={GraduationCap}
           iconTone="bg-[#e3f4ec] text-[#177a52]"
+          topTone="border-t-[#1d9f6f]"
           label="Students in School"
           badge={sPct === null ? "Attendance Pending" : `${sPct}% present`}
           badgeTone={sPct === null ? "bg-[#fef3dc] text-[#9b660b]" : "bg-[#e3f4ec] text-[#177a52]"}
@@ -420,6 +429,7 @@ export function OwnerDashboard() {
         <KpiCard
           icon={Users}
           iconTone="bg-[#fcece7] text-[#a94a2a]"
+          topTone="border-t-[#df5e56]"
           label="Staff in School"
           badge={
             o.staff.notMarked > 0
@@ -445,6 +455,7 @@ export function OwnerDashboard() {
         <KpiCard
           icon={IndianRupee}
           iconTone="bg-[#e3f4ec] text-[#177a52]"
+          topTone="border-t-[#7c6dd8]"
           label="Fees Collected Today"
           badge={o.money.collectedMonth > 0 ? "Active" : "₹0 today"}
           badgeTone="bg-[#e3f4ec] text-[#177a52]"
@@ -454,6 +465,7 @@ export function OwnerDashboard() {
         <KpiCard
           icon={Coins}
           iconTone="bg-[#fef3dc] text-[#9b660b]"
+          topTone="border-t-[#e5a230]"
           label="Fees Outstanding"
           badge={o.money.overdueInvoices > 0 ? "Action required" : "All clear"}
           badgeTone={

@@ -14,11 +14,11 @@ import { cn } from "@/lib/utils";
 type Tone = "ok" | "warn" | "bad" | "info" | "neutral";
 
 const TONE: Record<Tone, { cls: string; Icon: LucideIcon }> = {
-  ok: { cls: "bg-[#eef7ec] text-[#2f7d32]", Icon: CheckCircle2 },
-  warn: { cls: "bg-[#fef5e4] text-[#8f5509]", Icon: Clock },
-  bad: { cls: "bg-[#fdeeec] text-[#b5413a]", Icon: XCircle },
-  info: { cls: "bg-[#e8f0fc] text-[#2459b8]", Icon: Info },
-  neutral: { cls: "bg-paper-2 text-[#5c4d40]", Icon: Circle },
+  ok: { cls: "bg-[#e3f4ec] text-[#177a52]", Icon: CheckCircle2 },
+  warn: { cls: "bg-[#fef3dc] text-[#9b660b]", Icon: Clock },
+  bad: { cls: "bg-[#fde8e6] text-[#a93226]", Icon: XCircle },
+  info: { cls: "bg-[#ebe8fc] text-[#4c3aa6]", Icon: Info },
+  neutral: { cls: "bg-[#f1f3f2] text-[#55615a]", Icon: Circle },
 };
 
 /** Status vocabulary shared across screens: [label, tone, optional icon override]. */

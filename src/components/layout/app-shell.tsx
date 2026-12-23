@@ -190,7 +190,7 @@ function NavList({
                       "group/nav flex scroll-mb-40 items-center gap-2.5 rounded-xl px-3 py-2 text-white/75 transition-[background-color,color] duration-150 hover:bg-white/[0.08] hover:text-white",
                       large ? "min-h-10 text-[0.86rem]" : "min-h-10 text-[0.84rem]",
                       active &&
-                        "bg-gradient-to-r from-[#1d9669] to-[#26ae7c] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(29,150,105,0.65)] hover:from-[#1d9669] hover:to-[#26ae7c]",
+                      "bg-gradient-to-r from-[#1d9669] to-[#26ae7c] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(29,150,105,0.65)] hover:from-[#1d9669] hover:to-[#26ae7c]",
                     )}
                   >
                     <Icon
@@ -278,8 +278,8 @@ function MobileMenu({
   const ordered = [...groups].sort((a, b) => Number(isTopGroup(b[0])) - Number(isTopGroup(a[0])));
   const hits = term
     ? groups.flatMap(([, items]) =>
-        items.filter((s) => `${s.title} ${s.description}`.toLowerCase().includes(term)),
-      )
+      items.filter((s) => `${s.title} ${s.description}`.toLowerCase().includes(term)),
+    )
     : [];
   return (
     <div className="grid gap-3">
@@ -364,7 +364,13 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
     ? { name: user.tenantName, logo: school?.logo ?? null }
     : null;
   const sidebarSubtitle =
-    area === "parent" ? "PARENT PORTAL • TERMINAL" : AREA_LABEL[area];
+    area === "parent"
+      ? "PARENT PORTAL • TERMINAL"
+      : area === "student"
+        ? "STUDENT PORTAL • TERMINAL"
+        : area === "teacher"
+          ? "TEACHER WORKSPACE"
+          : AREA_LABEL[area];
   const settingsHref =
     area === "school" ? "/school/settings" : area === "parent" ? "/parent/profile" : null;
 
@@ -387,9 +393,9 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
   const schoolTabs =
     area === "school"
       ? SCHOOL_TABS.flatMap(([id, label]) => {
-          const hit = nav.items.find((s) => s.id === id);
-          return hit ? [{ s: hit, label }] : [];
-        })
+        const hit = nav.items.find((s) => s.id === id);
+        return hit ? [{ s: hit, label }] : [];
+      })
       : [];
   const bottom =
     area === "school"
@@ -403,37 +409,37 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
 
   const parentBadges: Record<string, NavBadge> | undefined = isParentArea
     ? {
-        "parent-home": { text: "LIVE", dot: true, cls: "bg-[#14553c] text-[#95f1cb]" },
-        ...(pulse.attPct !== null
-          ? {
-              "parent-attendance": {
-                text: `${pulse.attPct}% ${pulse.attPct >= 85 ? "On track" : "Watch"}`,
-                cls:
-                  pulse.attPct >= 85
-                    ? "bg-[#154a36] text-[#96e8c5]"
-                    : "bg-[#543c12] text-[#f5d07a]",
-              },
-            }
-          : {}),
-        ...(pulse.hwDue > 0
-          ? {
-              "parent-homework": {
-                text: `${pulse.hwDue} Due`,
-                cls: "bg-[#543c12] text-[#f5d07a]",
-              },
-            }
-          : {}),
-        ...(pulse.feeDue > 0
-          ? {
-              "parent-fees": {
-                text: "",
-                cls: "",
-                sub: `Overdue • ${rupees(pulse.feeDue)}`,
-              },
-            }
-          : {}),
-        "parent-ptm": { text: "Open", cls: "bg-[#154a36] text-[#96e8c5]" },
-      }
+      "parent-home": { text: "LIVE", dot: true, cls: "bg-[#14553c] text-[#95f1cb]" },
+      ...(pulse.attPct !== null
+        ? {
+          "parent-attendance": {
+            text: `${pulse.attPct}% ${pulse.attPct >= 85 ? "On track" : "Watch"}`,
+            cls:
+              pulse.attPct >= 85
+                ? "bg-[#154a36] text-[#96e8c5]"
+                : "bg-[#543c12] text-[#f5d07a]",
+          },
+        }
+        : {}),
+      ...(pulse.hwDue > 0
+        ? {
+          "parent-homework": {
+            text: `${pulse.hwDue} Due`,
+            cls: "bg-[#543c12] text-[#f5d07a]",
+          },
+        }
+        : {}),
+      ...(pulse.feeDue > 0
+        ? {
+          "parent-fees": {
+            text: "",
+            cls: "",
+            sub: `Overdue • ${rupees(pulse.feeDue)}`,
+          },
+        }
+        : {}),
+      "parent-ptm": { text: "Open", cls: "bg-[#154a36] text-[#96e8c5]" },
+    }
     : undefined;
 
   const childSwitcher =
