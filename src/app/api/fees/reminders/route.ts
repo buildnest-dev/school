@@ -16,6 +16,8 @@ const Body = z.object({
 });
 
 const DAY = 86_400_000;
+/** E-mails per press, so one request cannot outlast the server's time limit. */
+const BATCH = 50;
 
 /**
  * POST: finds overdue unpaid invoices and e-mails each guardian one reminder listing them. An
@@ -70,7 +72,9 @@ export const POST = handle(async (req: Request) => {
   if (b.dryRun) return NextResponse.json({ ok: true, mode: "api", dryRun: true, ...summary });
 
   const school = await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } });
-  for (const [email, list] of byGuardian) {
+  // Reminded bills are recorded, so the next press carries on with the rest.
+  const batch = [...byGuardian].slice(0, BATCH);
+  for (const [email, list] of batch) {
     const lines = list.map(
       (i) =>
         `- ${i.student.name}: ${i.title} (${i.number}), Rs ${((i.amountPaise - paidOf(i)) / 100).toFixed(2)} due since ${i.dueOn.toISOString().slice(0, 10)}`,
@@ -93,6 +97,7 @@ export const POST = handle(async (req: Request) => {
     mode: "api",
     dryRun: false,
     ...summary,
-    sent: byGuardian.size,
+    sent: batch.length,
+    remaining: byGuardian.size - batch.length,
   });
 });

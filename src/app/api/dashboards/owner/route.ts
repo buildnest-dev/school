@@ -77,7 +77,11 @@ export const GET = handle(async () => {
     }),
     prisma.invoice.findMany({
       where: { tenantId, student: { status: "active" } },
-      include: { payments: true },
+      select: {
+        amountPaise: true,
+        dueOn: true,
+        payments: { select: { amountPaise: true, paidOn: true } },
+      },
     }),
     prisma.admission.count({ where: { tenantId, stage: { in: ["new", "documents", "review"] } } }),
     prisma.auditLog.count({

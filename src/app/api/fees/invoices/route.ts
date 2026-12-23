@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { HttpError, requireTenant } from "@/server/auth";
 import { like, prisma } from "@/server/db";
-import { invoiceStatus, nextInvoiceNo, rupees } from "@/server/fees";
+import { invoiceStatus, nextInvoiceNo, paidOf, rupees } from "@/server/fees";
 import { assertSameOrigin, handle } from "@/server/http";
 import { idempotent } from "@/server/idempotency";
 
@@ -69,13 +69,34 @@ export const GET = handle(async (req: Request) => {
     ...(q ? { OR: [{ number: like(q) }, { student: { name: like(q) } }] } : {}),
   };
   const wanted = sp.get("filter[status]");
-  // The status comes from the payments, so it is worked out first and the page is cut after.
+  const orderBy = [{ dueOn: "asc" as const }, { number: "asc" as const }];
+  const skip = (page - 1) * pageSize;
+  // The status comes from the payments, so filtering by it reads the amounts of every bill first;
+  // the full details are still loaded for one page only.
+  let ids: string[] | undefined;
+  let total: number;
+  if (wanted) {
+    const slim = await prisma.invoice.findMany({
+      where,
+      orderBy,
+      select: {
+        id: true,
+        amountPaise: true,
+        dueOn: true,
+        payments: { select: { amountPaise: true } },
+      },
+    });
+    const hit = slim.filter((i) => invoiceStatus(i.amountPaise, paidOf(i), i.dueOn) === wanted);
+    total = hit.length;
+    ids = hit.slice(skip, skip + pageSize).map((i) => i.id);
+  } else total = await prisma.invoice.count({ where });
   const rows = await prisma.invoice.findMany({
-    where,
-    orderBy: { dueOn: "asc" },
+    where: ids ? { tenantId, id: { in: ids } } : where,
+    orderBy,
+    ...(ids ? {} : { skip, take: pageSize }),
     include: { payments: true, student: { include: { section: { include: { class: true } } } } },
   });
-  const all = rows.map((i) => {
+  const items = rows.map((i) => {
     const paid = i.payments.reduce((s, p) => s + p.amountPaise, 0);
     const status = invoiceStatus(i.amountPaise, paid, i.dueOn);
     return {
@@ -92,8 +113,5 @@ export const GET = handle(async (req: Request) => {
       status,
     };
   });
-  const matching = wanted ? all.filter((i) => i.status === wanted) : all;
-  const total = matching.length;
-  const items = matching.slice((page - 1) * pageSize, page * pageSize);
   return NextResponse.json({ items, total, page, pageSize });
 });

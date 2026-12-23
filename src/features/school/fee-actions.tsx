@@ -50,6 +50,7 @@ interface Summary {
   guardiansToEmail: number;
   withoutEmail: number;
   sent?: number;
+  remaining?: number;
 }
 
 /** E-mails parents about overdue fees, after showing who will get one. */
@@ -64,7 +65,12 @@ export function FeeReminders() {
       if (dryRun) setPlan(r);
       else {
         setPlan(null);
-        toast({ title: "Reminders sent", description: `${r.sent ?? 0} parents e-mailed.` });
+        toast({
+          title: "Reminders sent",
+          description: r.remaining
+            ? `${r.sent} parents e-mailed. ${r.remaining} left: press Fee reminders again.`
+            : `${r.sent ?? 0} parents e-mailed.`,
+        });
       }
     } catch (e) {
       toast({

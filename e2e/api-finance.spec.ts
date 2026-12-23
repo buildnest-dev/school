@@ -392,3 +392,21 @@ test("two payments or two refunds sent together cannot go past the amount", asyn
   const asked = await Promise.all([refund(), refund(), refund()]);
   expect(asked.map((r) => r.status()).sort()).toEqual([201, 409, 409]);
 });
+
+test("bills raised together all get their own number", async () => {
+  const raise = (title: string) =>
+    owner.post("/api/fees/invoices", {
+      data: { studentId: aarav, title, amount: 10, dueOn: "2030-01-01" },
+    });
+  const made = await Promise.all(["Lab A", "Lab B", "Lab C", "Lab D"].map(raise));
+  expect(made.map((r) => r.status())).toEqual([201, 201, 201, 201]);
+  const numbers = await Promise.all(made.map(async (r) => (await r.json()).number));
+  expect(new Set(numbers).size).toBe(4);
+
+  const page = await (
+    await owner.get("/api/fees/invoices?filter[status]=pending&page=2&pageSize=2")
+  ).json();
+  expect(page.total).toBeGreaterThanOrEqual(4);
+  expect(page.items).toHaveLength(2);
+  expect(page.items.every((i: { status: string }) => i.status === "pending")).toBe(true);
+});

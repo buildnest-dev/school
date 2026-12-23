@@ -23,7 +23,6 @@
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
     "@neon/config": "^1.11.3",
-    "@neon/env": "^1.6.15",
     "@phosphor-icons/react": "^2.1.10",
     "@prisma/adapter-better-sqlite3": "^7.10.1",
     "@prisma/adapter-pg": "^7.10.1",

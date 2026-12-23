@@ -36,6 +36,9 @@ export function brevoRequest(
   };
 }
 
+/** A message can carry a password link, so its text is dropped once the send has been tried. */
+const NOT_KEPT = "(not sent; text not kept)";
+
 /**
  * Sends an e-mail. Every message is first stored in the Outbox (the record of what was sent). When
  * BREVO_API_KEY and MAIL_FROM are set it is also sent through Brevo and marked sent or failed; a
@@ -67,6 +70,7 @@ export async function sendMail(m: {
         ? { status: "sent", sentAt: new Date(), body: "(sent; text not kept)" }
         : {
             status: "failed",
+            body: NOT_KEPT,
             error: `Brevo answered ${res.status}${why ? ` (${why})` : ""}`.slice(0, 300),
           },
     });
@@ -75,6 +79,7 @@ export async function sendMail(m: {
       where: { id: row.id },
       data: {
         status: "failed",
+        body: NOT_KEPT,
         error: e instanceof Error ? e.message.slice(0, 200) : "send failed",
       },
     });
