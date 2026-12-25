@@ -217,11 +217,18 @@ export async function resendInvite(
  */
 export const originOf = (req: Request) => {
   const u = new URL(req.url);
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? u.host;
-  if (process.env.NODE_ENV === "production" && classifyHost(host).kind === "other") {
+  // Check and use the same value: the first entry of a comma-separated header, and only a plain
+  // name with an optional port (classifyHost drops everything after ":", so "x:1@evil.com" passes it).
+  const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? u.host)
+    .split(",")[0]!
+    .trim();
+  if (
+    process.env.NODE_ENV === "production" &&
+    (!/^[a-z0-9.-]+(:\d+)?$/i.test(host) || classifyHost(host).kind === "other")
+  ) {
     const fallback = process.env.APP_ORIGIN;
     if (fallback) return fallback.replace(/\/$/, "");
     return mainSiteOrigin();
   }
-  return `${u.protocol}//${host.split(",")[0]!.trim()}`;
+  return `${u.protocol}//${host}`;
 };

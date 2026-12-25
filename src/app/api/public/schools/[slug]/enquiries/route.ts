@@ -20,17 +20,17 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: s
   assertSameOrigin(req);
   const { slug } = await ctx.params;
   await throttle(`enq|${req.headers.get("x-forwarded-for") ?? "local"}`, 5, 10 * 60_000);
-  const parsed = Body.safeParse(await req.json());
-  if (!parsed.success) throw parsed.error;
-  const { website: _hp, ...b } = parsed.data;
-  void _hp;
-
   const tenant = await prisma.tenant.findFirst({
     where: { slug, status: "live" },
     select: { id: true, disabledFeatures: true },
   });
   if (!tenant || readOff(tenant.disabledFeatures).includes("admissions"))
     throw new HttpError(404, "not_found", "School not found.");
+
+  const parsed = Body.safeParse(await req.json());
+  if (!parsed.success) throw parsed.error;
+  const { website: _hp, ...b } = parsed.data;
+  void _hp;
   if (b.applyingForId) {
     const c = await prisma.classLevel.findFirst({
       where: { id: b.applyingForId, tenantId: tenant.id },

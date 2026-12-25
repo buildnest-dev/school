@@ -74,7 +74,7 @@ export function cooldownMinutes(recent: ApprovalRequest[], now = Date.now()) {
 
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 
-async function deviceTrusted(userId: string) {
+export async function deviceTrusted(userId: string) {
   const token = (await cookies()).get(DEVICE_COOKIE)?.value;
   if (!token) return false;
   const d = await prisma.trustedDevice.findUnique({ where: { tokenHash: hashToken(token) } });

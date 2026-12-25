@@ -7,7 +7,13 @@ import { currentPath, isWrite } from "./context";
 import { prisma } from "./db";
 import { classifyHost, hostAllows, type HostInfo } from "./hosts";
 import { decryptSecret } from "./secret";
-import { approvalsMandatory, approvalsOn, platformStep, type StepResult } from "./approvals";
+import {
+  approvalsMandatory,
+  approvalsOn,
+  deviceTrusted,
+  platformStep,
+  type StepResult,
+} from "./approvals";
 import { effectiveSubscription, isReadOnly } from "./subscription";
 import { verifyCode } from "./totp";
 
@@ -53,13 +59,16 @@ export async function login(
   if (user.isPlatformAdmin && !hostAllows(host, { platform: true })) return null;
   // ZAQSA team members also need an admin at admin.zaqsa.com to approve each sign-in.
   if (user.isPlatformAdmin && !approvalsOn() && approvalsMandatory()) return null;
+  // On a remembered browser no approval is asked, so a team member's own authenticator app still is.
+  let askApp = !(user.isPlatformAdmin && approvalsOn());
   if (user.isPlatformAdmin && approvalsOn()) {
-    const step = await platformStep(user, code, remember);
+    askApp = await deviceTrusted(user.id);
+    const step = await platformStep(user, askApp ? undefined : code, remember);
     if (step !== "ok") return step;
   }
 
   // Second step for people who turned on an authenticator app. A code works only once.
-  if (!(user.isPlatformAdmin && approvalsOn()) && user.totpEnabled && user.totpCipher) {
+  if (askApp && user.totpEnabled && user.totpCipher) {
     if (!code) return "mfa_required";
     const step = verifyCode(decryptSecret(user.totpCipher), code);
     if (step === null || step <= user.totpLastStep) return "mfa_invalid";
@@ -80,7 +89,9 @@ export async function login(
     if (m.tenant.status === "suspended" && !family) return null;
     // Provisioned: the school is still being set up, so families cannot sign in yet. The password
     // was already right, so saying why reveals nothing to a stranger.
-    if (m.tenant.status === "provisioned" && family) return "school_not_live";
+    // A school suspended before it ever went live is still not live for families.
+    if (family && (m.tenant.status === "provisioned" || !m.tenant.wentLiveAt))
+      return "school_not_live";
     tenantId = m.tenantId;
   }
 
