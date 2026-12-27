@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BannerPhoto } from "@/components/layout/school-brand";
 
 /** Wide executive welcome banner shared across School, Teacher, Platform, Parent & Student dashboards. */
 export function WelcomeBanner({
@@ -17,14 +18,8 @@ export function WelcomeBanner({
 }) {
   return (
     <section className="relative mb-5 overflow-hidden rounded-[18px] bg-[#0A3323] shadow-[0_14px_34px_-18px_rgba(10,51,35,0.48)]">
-      {/* Classical golden-hour campus illustration */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/brand/parent-campus-banner.jpg"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
-      />
+      {/* The school's own photo, or the built-in campus picture */}
+      <BannerPhoto />
       {/* Crisp emerald gradient wash behind text so contrast stays razor-sharp */}
       <div
         aria-hidden="true"

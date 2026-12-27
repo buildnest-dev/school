@@ -6,11 +6,34 @@ import { useEffect, type CSSProperties } from "react";
 import { env } from "@/config/env";
 import { useAsync } from "@/hooks/use-async";
 import { apiRequest } from "@/lib/api/client";
+import { useSession } from "@/hooks/use-session";
 
 export interface SchoolIdentity {
   name: string;
   logo: string | null;
   brandColor?: string | null;
+  banner?: { v: string; focus: "left" | "center" | "right" } | null;
+}
+
+const FOCUS = { left: "object-left", center: "object-center", right: "object-right" } as const;
+
+/**
+ * The photo behind a dashboard welcome banner: the school's own when it has uploaded one,
+ * otherwise the built-in campus picture. It always covers the banner (cropped, never stretched);
+ * the school chooses which side stays in view.
+ */
+export function BannerPhoto() {
+  const school = useSchoolIdentity(!!useSession().user?.tenantName);
+  const own = school?.banner;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={own ? `${env.apiBaseUrl}/school/banner?v=${own.v}` : "/brand/parent-campus-banner.jpg"}
+      alt=""
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${own ? FOCUS[own.focus] : "object-right"}`}
+    />
+  );
 }
 
 /**

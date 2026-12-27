@@ -12,6 +12,8 @@ import { assertSameOrigin, handle } from "@/server/http";
  */
 const SLOTS = [
   "logo",
+  // Photo on the dashboard welcome banner; served apart from this answer (see /school/banner).
+  "banner",
   "principal-sign",
   "cert-bonafide",
   "cert-character",
@@ -39,6 +41,12 @@ const SLOTS = [
 /** A class teacher's signature is kept per section: class-sign-<section id>. */
 const CLASS_SIGN = /^class-sign-[A-Za-z0-9_-]{6,40}$/;
 
+/** The banner's focus is kept in its file name ("banner:left"), so no extra column is needed. */
+const bannerFocus = (name: string) => {
+  const f = name.split(":")[1];
+  return f === "left" || f === "right" ? f : "center";
+};
+
 const asUrl = (mime: string, bytes: Uint8Array) =>
   `data:${mime};base64,${Buffer.from(bytes).toString("base64")}`;
 
@@ -55,9 +63,16 @@ export const GET = handle(async (req: Request) => {
       files: Object.fromEntries(all.map((f) => [f.entityId, asUrl(f.mime, f.bytes)])),
     });
   }
-  const [tenant, files] = await Promise.all([
+  const [tenant, files, banner] = await Promise.all([
     prisma.tenant.findUniqueOrThrow({ where: { id: tenantId } }),
-    prisma.attachment.findMany({ where: { tenantId, entity: "brand" } }),
+    // Every screen asks for this, so the banner photo's bytes stay out of it.
+    prisma.attachment.findMany({
+      where: { tenantId, entity: "brand", entityId: { not: "banner" } },
+    }),
+    prisma.attachment.findFirst({
+      where: { tenantId, entity: "brand", entityId: "banner" },
+      select: { id: true, name: true },
+    }),
   ]);
   const slot = (id: string) => {
     const f = files.find((x) => x.entityId === id);
@@ -71,6 +86,7 @@ export const GET = handle(async (req: Request) => {
     udiseCode: tenant.udiseCode,
     brandColor: tenant.brandColor,
     logo: slot("logo"),
+    banner: banner ? { v: banner.id, focus: bannerFocus(banner.name) } : null,
     principalSign: slot("principal-sign"),
     templates: Object.fromEntries(
       ["bonafide", "character", "transfer", "study"].map((t) => [t, slot(`cert-${t}`)]),
@@ -82,6 +98,8 @@ const Body = z.object({
   slot: z.string().refine((s) => SLOTS.includes(s) || CLASS_SIGN.test(s), "Unknown slot"),
   /** Base64 image; empty to remove. */
   data: z.string().max(1_500_000),
+  /** Banner only: which side of the photo stays in view when it is cropped. */
+  focus: z.enum(["left", "center", "right"]).optional(),
 });
 
 export const PUT = handle(async (req: Request) => {
@@ -104,7 +122,7 @@ export const PUT = handle(async (req: Request) => {
         tenantId,
         entity: "brand",
         entityId: b.slot,
-        name: b.slot,
+        name: b.slot === "banner" ? `banner:${b.focus ?? "center"}` : b.slot,
         mime,
         size: bytes.length,
         bytes: new Uint8Array(bytes),

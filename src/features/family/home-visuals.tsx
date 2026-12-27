@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import { BannerPhoto } from "@/components/layout/school-brand";
 
 /** Semicircular emerald attendance gauge SVG matching the executive KPI card. */
 export function AttendanceGauge({ pct }: { pct: number | null }) {
@@ -91,14 +92,8 @@ export function ParentHeroBanner({
 }) {
   return (
     <section className="relative overflow-hidden rounded-[18px] bg-[#0A3323] shadow-[0_14px_34px_-18px_rgba(10,51,35,0.48)]">
-      {/* Generated classical campus artwork */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/brand/parent-campus-banner.jpg"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
-      />
+      {/* The school's own photo, or the built-in campus picture */}
+      <BannerPhoto />
       {/* Crisp emerald gradient wash behind text so readability stays razor-sharp on all screens */}
       <div
         aria-hidden="true"

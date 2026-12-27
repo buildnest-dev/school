@@ -9,6 +9,7 @@ export interface Brand {
   email: string | null;
   udiseCode: string | null;
   brandColor?: string | null;
+  banner?: { v: string; focus: "left" | "center" | "right" } | null;
   logo: string | null;
   principalSign: string | null;
   templates: Record<string, string | null>;
