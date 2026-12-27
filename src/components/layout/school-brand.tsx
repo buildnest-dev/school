@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import Image from "next/image";
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { env } from "@/config/env";
 import { useAsync } from "@/hooks/use-async";
 import { apiRequest } from "@/lib/api/client";
@@ -10,6 +10,22 @@ import { apiRequest } from "@/lib/api/client";
 export interface SchoolIdentity {
   name: string;
   logo: string | null;
+  brandColor?: string | null;
+}
+
+/**
+ * CSS custom properties that repaint the sidebar, active menu item and main buttons in the
+ * school's own colour. Nothing for an unset or malformed colour, so the ZAQSA green stays.
+ */
+export function brandStyle(color: string | null | undefined): CSSProperties | undefined {
+  if (!color || !/^#[0-9a-fA-F]{6}$/.test(color)) return undefined;
+  return {
+    "--brand": color,
+    "--brand-2": `color-mix(in oklab, ${color} 82%, white)`,
+    "--brand-deep": `color-mix(in oklab, ${color} 30%, #04140d)`,
+    "--color-accent": `color-mix(in oklab, ${color} 78%, black)`,
+    "--color-accent-ink": `color-mix(in oklab, ${color} 62%, black)`,
+  } as CSSProperties;
 }
 
 /** The signed-in school's name and logo (nothing for the ZAQSA team, which has no school). */

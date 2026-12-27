@@ -211,6 +211,11 @@ export function MarksPick() {
         <ErrorState message={data.error.message} onRetry={data.reload} />
       ) : !data.data ? (
         <LoadingBlock />
+      ) : data.data.length === 0 ? (
+        <EmptyState
+          title="No class to enter marks for"
+          hint="You can enter marks only for the classes and subjects you teach. Ask the principal to assign them to you in Classes, subjects & syllabus."
+        />
       ) : (
         <ul className="grid gap-3">
           {data.data.map((c) => (
@@ -355,7 +360,8 @@ function MarksEditor({ data }: { data: MarksSheet }) {
           role="status"
           className="border-ok/50 mb-4 rounded-lg border bg-[#e3f1ea] p-4 font-semibold text-[#1d5a41]"
         >
-          Marks have been submitted for review.
+          Marks have been submitted for review. To correct a mark, ask the principal to reopen them
+          from Results overview.
         </div>
       ) : null}
 
@@ -438,7 +444,7 @@ function MarksEditor({ data }: { data: MarksSheet }) {
         open={confirm}
         onOpenChange={setConfirm}
         title="Submit these marks?"
-        description={`All ${sheet.data.roster.length} students have a mark. After submitting, the marks go for review and can’t be edited here.`}
+        description={`All ${sheet.data.roster.length} students have a mark. After submitting, the marks go for review. Only the principal can reopen them for changes.`}
         confirmLabel="Yes, submit"
         busy={busy}
         onConfirm={() => persist(true)}

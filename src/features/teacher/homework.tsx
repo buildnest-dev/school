@@ -121,6 +121,19 @@ export function HomeworkNew() {
 
   if (classes.error) return <ErrorState message={classes.error.message} onRetry={classes.reload} />;
   if (!classes.data) return <LoadingBlock rows={3} />;
+  if (classes.data.length === 0)
+    return (
+      <>
+        <PageHeader
+          title="Add Homework"
+          description="Choose a class, say what to do and when it is due."
+        />
+        <EmptyState
+          title="No class to give homework to"
+          hint="Ask the principal to assign your classes and subjects in Classes, subjects & syllabus."
+        />
+      </>
+    );
 
   return (
     <>

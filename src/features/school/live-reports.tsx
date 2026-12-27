@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { BarList, PageHeader } from "@/components/shared/blocks";
 import { StatusBadge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -85,6 +87,15 @@ export function LiveResults() {
                           method="POST"
                           endpoint={`/exams/${x.id}/approve`}
                           body={{ approved: !x.approved }}
+                          onDone={d.reload}
+                        />
+                      )}
+                      {x.published ? null : (
+                        <ApiAction
+                          label="Reopen marks for editing"
+                          method="POST"
+                          endpoint={`/exams/${x.id}/reopen`}
+                          body={{}}
                           onDone={d.reload}
                         />
                       )}
@@ -280,10 +291,17 @@ function ClassSheet({ exams }: { exams: { id: string; name: string }[] }) {
         <ErrorState message={sheet.error.message} onRetry={sheet.reload} />
       ) : sheet.data ? (
         <div className="overflow-x-auto">
-          <p className="text-muted mb-2 text-sm">
-            {sheet.data.summary.complete} of {sheet.data.summary.students} complete ·{" "}
-            {sheet.data.summary.passed} passed
-          </p>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted text-sm">
+              {sheet.data.summary.complete} of {sheet.data.summary.students} complete ·{" "}
+              {sheet.data.summary.passed} passed
+            </p>
+            {sheet.data.rows.length ? (
+              <Button asChild variant="ghost">
+                <Link href={`/school/print/classreports/${section}`}>Print all report cards</Link>
+              </Button>
+            ) : null}
+          </div>
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Class result sheet</caption>
             <thead>

@@ -8,6 +8,7 @@ export interface Brand {
   phone: string | null;
   email: string | null;
   udiseCode: string | null;
+  brandColor?: string | null;
   logo: string | null;
   principalSign: string | null;
   templates: Record<string, string | null>;

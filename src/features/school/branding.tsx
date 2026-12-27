@@ -128,6 +128,100 @@ const DESIGNS: [string, string][] = [
 ];
 
 /** The logo, signatures, stamps and the school's own designs for every printed paper. */
+const ZAQSA_GREEN = "#1d9669";
+
+/** Relative luminance (WCAG) of a #rrggbb colour. */
+function luminance(hex: string) {
+  const ch = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * ch[0]! + 0.7152 * ch[1]! + 0.0722 * ch[2]!;
+}
+/** Contrast of white text on the colour: menu labels sit on it, so it must stay readable. */
+export const whiteContrast = (hex: string) => 1.05 / (luminance(hex) + 0.05);
+
+function SchoolColour({ current, onChanged }: { current: string | null; onChanged: () => void }) {
+  const { toast } = useToast();
+  const [colour, setColour] = useState(current ?? ZAQSA_GREEN);
+  const [busy, setBusy] = useState(false);
+  const valid = /^#[0-9a-fA-F]{6}$/.test(colour);
+  const readable = valid && whiteContrast(colour) >= 3;
+  const save = async (value: string | null) => {
+    setBusy(true);
+    try {
+      await apiRequest("/school/branding", { method: "PATCH", body: { brandColor: value } });
+      toast({ title: value ? "School colour saved" : "Back to the ZAQSA green" });
+      onChanged();
+      // The menu and buttons take the colour from the page frame, which loads it once.
+      window.location.reload();
+    } catch (e) {
+      toast({
+        title: "Couldn’t save",
+        description: e instanceof Error ? e.message : "Please try again.",
+        tone: "error",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card className="grid gap-4">
+      <CardHeader
+        title="School colour"
+        hint="The menu, the selected item and the main buttons take this colour for everyone at your school."
+      />
+      <div className="flex flex-wrap items-end gap-4">
+        <label className="grid gap-1.5 text-sm font-semibold">
+          Colour
+          <input
+            type="color"
+            value={valid ? colour : ZAQSA_GREEN}
+            onChange={(e) => setColour(e.target.value)}
+            className="h-12 w-20 cursor-pointer rounded-md border border-[#8a8d84] bg-white p-1"
+          />
+        </label>
+        <label className="grid gap-1.5 text-sm font-semibold">
+          Code
+          <input
+            value={colour}
+            onChange={(e) => setColour(e.target.value.trim())}
+            maxLength={7}
+            className="h-12 w-32 rounded-md border border-[#8a8d84] bg-white px-3 font-mono text-sm"
+          />
+        </label>
+        <span
+          aria-hidden="true"
+          className="inline-flex h-12 items-center rounded-xl px-4 text-sm font-semibold text-white"
+          style={{ background: valid ? colour : ZAQSA_GREEN }}
+        >
+          Dashboard
+        </span>
+      </div>
+      {valid && !readable ? (
+        <p role="alert" className="text-bad text-sm">
+          This colour is too light: white menu text on it would be hard to read. Pick a darker one.
+        </p>
+      ) : null}
+      {!valid ? (
+        <p role="alert" className="text-bad text-sm">
+          Enter a colour code like #1d9669.
+        </p>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={busy || !readable} onClick={() => save(colour.toLowerCase())}>
+          Save colour
+        </Button>
+        {current ? (
+          <Button variant="ghost" disabled={busy} onClick={() => save(null)}>
+            Use the ZAQSA green
+          </Button>
+        ) : null}
+      </div>
+    </Card>
+  );
+}
+
 export function Branding() {
   const { brand, ready, reload } = useBrand();
   const extras = useData<{ files: Record<string, string> }>("/school/branding?extras=1", {
@@ -143,6 +237,7 @@ export function Branding() {
   const grid = "grid gap-6 sm:grid-cols-2";
   return (
     <div className="grid max-w-4xl gap-5">
+      <SchoolColour current={brand.brandColor ?? null} onChanged={changed} />
       <Card className="grid gap-5">
         <CardHeader
           title="Logo and principal’s signature"

@@ -69,6 +69,7 @@ export const GET = handle(async (req: Request) => {
     phone: tenant.phone,
     email: tenant.email,
     udiseCode: tenant.udiseCode,
+    brandColor: tenant.brandColor,
     logo: slot("logo"),
     principalSign: slot("principal-sign"),
     templates: Object.fromEntries(
@@ -112,4 +113,35 @@ export const PUT = handle(async (req: Request) => {
     });
   }
   return NextResponse.json({ ok: true, message: b.data ? "Saved." : "Removed." });
+});
+
+const ColourBody = z.object({
+  // Only #rrggbb: the value goes into a CSS custom property, so nothing else may get through.
+  brandColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Choose a colour like #1d9669.")
+    .nullable(),
+});
+
+/** PATCH: sets the school's own colour (or null for the ZAQSA green). */
+export const PATCH = handle(async (req: Request) => {
+  assertSameOrigin(req);
+  const { tenantId, user } = await requireTenant(["school_owner", "principal"]);
+  const { brandColor } = ColourBody.parse(await req.json());
+  await prisma.$transaction([
+    prisma.tenant.update({
+      where: { id: tenantId },
+      data: { brandColor: brandColor?.toLowerCase() ?? null },
+    }),
+    prisma.auditLog.create({
+      data: {
+        tenantId,
+        userId: user.id,
+        action: "brand.colour",
+        entity: "tenant",
+        entityId: tenantId,
+      },
+    }),
+  ]);
+  return NextResponse.json({ ok: true, mode: "api", message: "School colour saved." });
 });

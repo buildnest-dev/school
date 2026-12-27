@@ -38,7 +38,13 @@ import type { Area, Role } from "@/types";
 import { rupees } from "@/features/shared/format";
 import { useParentPulse } from "@/features/family/use-parent-pulse";
 import { BrandLogo } from "./brand-logo";
-import { SchoolFavicon, SchoolMark, SchoolSidebarBrand, useSchoolIdentity } from "./school-brand";
+import {
+  brandStyle,
+  SchoolFavicon,
+  SchoolMark,
+  SchoolSidebarBrand,
+  useSchoolIdentity,
+} from "./school-brand";
 import { NAV_ICONS } from "./nav-icons";
 
 /** How far the side menu was scrolled, kept while moving between pages. */
@@ -193,7 +199,7 @@ function NavList({
                       "group/nav flex scroll-mb-40 items-center gap-2.5 rounded-xl px-3 py-2 text-white/75 transition-[background-color,color] duration-150 hover:bg-white/[0.08] hover:text-white",
                       large ? "min-h-10 text-[0.86rem]" : "min-h-10 text-[0.84rem]",
                       active &&
-                      "bg-gradient-to-r from-[#1d9669] to-[#26ae7c] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(29,150,105,0.65)] hover:from-[#1d9669] hover:to-[#26ae7c]",
+                      "bg-gradient-to-r from-[var(--brand)] to-[var(--brand-2)] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(29,150,105,0.65)] hover:from-[var(--brand)] hover:to-[var(--brand-2)]",
                     )}
                   >
                     <Icon
@@ -551,7 +557,10 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
   };
 
   return (
-    <div className="app-shell bg-page min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
+    <div
+      className="app-shell bg-page min-h-screen lg:grid lg:grid-cols-[260px_1fr]"
+      style={brandStyle(school?.brandColor)}
+    >
       <SchoolFavicon logo={schoolIdentity?.logo} path={pathname} />
       <a
         href="#app-main"

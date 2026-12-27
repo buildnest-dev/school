@@ -12,6 +12,7 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ studentI
   const { tenantId, user } = await requireTenant([
     "school_owner",
     "principal",
+    "vice_principal",
     "teacher",
     "parent",
     "student",

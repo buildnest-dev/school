@@ -2,7 +2,9 @@
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ErrorState, LoadingBlock } from "@/components/ui/states";
+import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
+import { useAsync } from "@/hooks/use-async";
+import { apiRequest } from "@/lib/api/client";
 import { type Brand, Letterhead, useBrand } from "./brand";
 import { fmtDate, rupees } from "./format";
 import { IdCardSheet } from "./id-card";
@@ -446,6 +448,44 @@ function ReportCardSheet({ id }: { id: string }) {
   );
 }
 
+/** Every student's report card for one class section, one per printed page. */
+function ClassReportCardsSheet({ id }: { id: string }) {
+  const { brand } = useBrand();
+  const cards = useAsync(async () => {
+    const sheet = await apiRequest<{ rows: { studentId: string }[] }>(
+      `/report-cards/classes/${id}`,
+    );
+    // shortcut: one request per student, fine for a class of ~60; add a class endpoint if slow.
+    return Promise.all(
+      sheet.rows.map((r) => apiRequest<ReportCard>(`/report-cards/students/${r.studentId}`)),
+    );
+  }, [id]);
+  if (cards.error) return <ErrorState message={cards.error.message} onRetry={cards.reload} />;
+  if (!cards.data) return <LoadingBlock />;
+  if (cards.data.length === 0) return <EmptyState title="No students in this class" />;
+  return (
+    <>
+      <div className="no-print mb-4 flex flex-wrap items-center gap-2">
+        <Button onClick={() => window.print()}>Print all {cards.data.length} report cards</Button>
+        <Button variant="ghost" onClick={() => window.history.back()}>
+          Back
+        </Button>
+      </div>
+      <div className="grid gap-6">
+        {cards.data.map((r, i) => (
+          <Card
+            key={i}
+            className="print-sheet max-w-4xl bg-white"
+            style={{ breakAfter: i < cards.data!.length - 1 ? "page" : "auto" }}
+          >
+            <ReportCardDoc r={r} brand={brand} />
+          </Card>
+        ))}
+      </div>
+    </>
+  );
+}
+
 /** The report card as a document: details, then one table for each mid-term and final exam. */
 export type ReportCardData = ReportCard;
 export function ReportCardDoc({
@@ -671,6 +711,7 @@ export const SHEETS: Record<string, (p: { id: string }) => React.ReactNode> = {
   certificate: CertificateSheet,
   receipt: ReceiptSheet,
   reportcard: ReportCardSheet,
+  classreports: ClassReportCardsSheet,
   payslip: PayslipSheet,
   familybill: FamilyBillSheet,
   idcard: IdCardSheet,

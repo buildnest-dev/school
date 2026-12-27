@@ -47,15 +47,27 @@ h3 {
   font-synthesis: none;
 }
 
+:root {
+  /* School colour. AppShell overrides these when a school has chosen its own (brandStyle). */
+  --brand: #1d9669;
+  --brand-2: #26ae7c;
+  --brand-deep: #0a3323;
+}
+
 /* Page and sidebar backgrounds used by the app shell. */
 .bg-page {
   background: #f6f7f4;
 }
 .bg-sidebar {
   background:
-    radial-gradient(85% 28% at 50% 0%, rgb(36 142 97 / 0.24), transparent 65%),
+    radial-gradient(85% 28% at 50% 0%, color-mix(in srgb, var(--brand) 24%, transparent), transparent 65%),
     radial-gradient(80% 24% at 100% 100%, rgb(201 154 75 / 0.14), transparent 65%),
-    linear-gradient(180deg, #0a3323 0%, #092b1e 55%, #072116 100%);
+    linear-gradient(
+      180deg,
+      var(--brand-deep) 0%,
+      color-mix(in oklab, var(--brand-deep) 84%, black) 55%,
+      color-mix(in oklab, var(--brand-deep) 64%, black) 100%
+    );
 }
 
 @layer base {

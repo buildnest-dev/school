@@ -55,6 +55,11 @@ export function TeacherClasses() {
         <ErrorState message={c.error.message} onRetry={c.reload} />
       ) : !c.data ? (
         <LoadingBlock />
+      ) : c.data.length === 0 ? (
+        <EmptyState
+          title="No classes assigned yet"
+          hint="Ask the principal to assign your classes and subjects in Classes, subjects & syllabus."
+        />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {c.data.map((x) => (

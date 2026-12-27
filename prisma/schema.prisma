@@ -58,6 +58,8 @@ model Tenant {
   /// Comma-separated feature keys ZAQSA has switched off (src/config/features.ts). Empty = all on.
   disabledFeatures String @default("")
   udiseCode    String? // optional UDISE+ school code
+  /// The school's own colour as #rrggbb, set in Settings; null keeps the ZAQSA green.
+  brandColor   String?
   /// The last admission form number used before ZAQSA (for example last year's). New forms continue from it.
   admissionFormLast Int?
   phone        String?

@@ -105,7 +105,7 @@ export const PUT = handle(async (req: Request, ctx: Ctx) => {
     throw new HttpError(
       409,
       "locked",
-      "These marks are submitted. Ask the principal to reopen them.",
+      "These marks are submitted. Ask the principal to reopen them from Results overview.",
     );
 
   await prisma.$transaction([
