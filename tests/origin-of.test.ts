@@ -21,3 +21,17 @@ it("never builds a reset link to another site in production", () => {
     "https://greenvalley.school.zaqsa.com",
   );
 });
+
+it("treats a development server that really sends mail as live", () => {
+  vi.stubEnv("NODE_ENV", "development");
+  vi.stubEnv("BREVO_API_KEY", "x");
+  vi.stubEnv("APP_ORIGIN", "https://school.zaqsa.com");
+  expect(originOf(req("evil.com"))).toBe("https://school.zaqsa.com");
+});
+
+it("keeps the request's own address on a local server with no mail provider", () => {
+  vi.stubEnv("NODE_ENV", "development");
+  vi.stubEnv("BREVO_API_KEY", "");
+  vi.stubEnv("MAIL_PROVIDER", "");
+  expect(originOf(req("localhost:3000"))).toBe("https://localhost:3000");
+});

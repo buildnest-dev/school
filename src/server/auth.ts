@@ -72,7 +72,12 @@ export async function login(
     if (!code) return "mfa_required";
     const step = verifyCode(decryptSecret(user.totpCipher), code);
     if (step === null || step <= user.totpLastStep) return "mfa_invalid";
-    await prisma.user.update({ where: { id: user.id }, data: { totpLastStep: step } });
+    // Claim the code atomically, so two sign-ins racing with the same code cannot both pass.
+    const claimed = await prisma.user.updateMany({
+      where: { id: user.id, totpLastStep: { lt: step } },
+      data: { totpLastStep: step },
+    });
+    if (claimed.count === 0) return "mfa_invalid";
   }
 
   let tenantId: string | null = null;
@@ -162,6 +167,12 @@ export async function getAuth(): Promise<Auth | null> {
   if (!hostAllows(host, { platform: false, role, slug: m.tenant.slug })) return null;
   // A suspended school's staff are signed out at once; families can still read their records.
   if (m.tenant.status === "suspended" && role !== "parent" && role !== "student") return null;
+  // Families never get in before the school has gone live, even with a session from earlier.
+  if (
+    (role === "parent" || role === "student") &&
+    (m.tenant.status === "provisioned" || !m.tenant.wentLiveAt)
+  )
+    return null;
   // Owners and principals must use the authenticator app once the school's server has this switched
   // on (REQUIRE_PRIVILEGED_MFA=1); until they set it up they can only open the setup screen.
   const mfaSetupRequired =
