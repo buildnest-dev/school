@@ -212,16 +212,25 @@ export async function resendInvite(
 }
 
 /**
- * The address a link in an e-mail should point to. In production it must be one of our own
- * addresses (never a Host header an attacker chose); anywhere else the request's own address is used.
+ * The address a link in an e-mail should point to. On a live site it must be one of our own
+ * addresses (never a Host header an attacker chose); on a local test server the request's own
+ * address is used. A server that really sends mail counts as live, as for the dev outbox.
  */
 export const originOf = (req: Request) => {
   const u = new URL(req.url);
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? u.host;
-  if (process.env.NODE_ENV === "production" && classifyHost(host).kind === "other") {
+  // Check and use the same value: the first entry of a comma-separated header, and only a plain
+  // name with an optional port (classifyHost drops everything after ":", so "x:1@evil.com" passes it).
+  const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? u.host)
+    .split(",")[0]!
+    .trim();
+  const live =
+    process.env.NODE_ENV === "production" ||
+    !!process.env.MAIL_PROVIDER ||
+    !!process.env.BREVO_API_KEY;
+  if (live && (!/^[a-z0-9.-]+(:\d+)?$/i.test(host) || classifyHost(host).kind === "other")) {
     const fallback = process.env.APP_ORIGIN;
     if (fallback) return fallback.replace(/\/$/, "");
     return mainSiteOrigin();
   }
-  return `${u.protocol}//${host.split(",")[0]!.trim()}`;
+  return `${u.protocol}//${host}`;
 };

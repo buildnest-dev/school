@@ -12,6 +12,12 @@ config({ path: ".env.local" });
 config();
 if (process.env.NEON_BRANCH === "production")
   throw new Error("Refusing to seed the production branch: this seed holds demo logins.");
+// The NEON_BRANCH label alone can be wrong (.env.local has named the live database), so any
+// Postgres database also needs an explicit ALLOW_PG_SEED=1.
+if (/^postgres/i.test(process.env.DATABASE_URL ?? "") && process.env.ALLOW_PG_SEED !== "1")
+  throw new Error(
+    "Refusing to seed a Postgres database without ALLOW_PG_SEED=1: this seed holds demo logins.",
+  );
 
 const prisma = new PrismaClient({
   adapter: makeAdapter(process.env.DATABASE_URL || "file:./prisma/dev.db"),

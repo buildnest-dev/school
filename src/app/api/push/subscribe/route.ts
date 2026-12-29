@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireTenant } from "@/server/auth";
+import { HttpError, requireTenant } from "@/server/auth";
 import { prisma } from "@/server/db";
 import { assertSameOrigin, handle, throttle } from "@/server/http";
-import { isPushEndpoint } from "@/server/push";
+import { isPushEndpoint, vapidPublicKey } from "@/server/push";
+
+/** Without the public key the app never subscribes a phone, so a production build stops here first. */
+const pushOff = () => process.env.NODE_ENV === "production" && !vapidPublicKey();
+const off = () => new HttpError(404, "not_found", "Notifications are not switched on.");
 
 const Sub = z.object({
   endpoint: z
@@ -16,6 +20,7 @@ const Sub = z.object({
 
 /** POST: this phone agrees to receive notifications for the signed-in person. */
 export const POST = handle(async (req: Request) => {
+  if (pushOff()) throw off();
   assertSameOrigin(req);
   const { tenantId, user } = await requireTenant();
   await throttle(`push|${user.id}`, 20, 10 * 60_000);
@@ -38,6 +43,7 @@ export const POST = handle(async (req: Request) => {
 
 /** DELETE: this phone stops receiving notifications. */
 export const DELETE = handle(async (req: Request) => {
+  if (pushOff()) throw off();
   assertSameOrigin(req);
   const { user } = await requireTenant();
   const { endpoint } = z.object({ endpoint: z.string().url().max(2000) }).parse(await req.json());
