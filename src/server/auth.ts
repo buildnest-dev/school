@@ -36,16 +36,6 @@ export async function currentHost(): Promise<HostInfo> {
   return classifyHost(h.get("x-forwarded-host") ?? h.get("host"));
 }
 
-/** The session token: the phone app's `Authorization: Bearer` header, else the website's cookie. */
-async function readSessionToken(): Promise<string | null> {
-  const auth = (await headers()).get("authorization");
-  if (auth?.toLowerCase().startsWith("bearer ")) {
-    const bearer = auth.slice(7).trim();
-    if (bearer) return bearer;
-  }
-  return (await cookies()).get(COOKIE)?.value ?? null;
-}
-
 /** Constant-ish time: compare against a dummy hash when the user is unknown so timing does not reveal accounts. */
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
 
@@ -55,14 +45,8 @@ export async function login(
   tenantSlug?: string,
   code?: string,
   remember = false,
-  opts: { mobile?: boolean } = {},
 ): Promise<
-  | { token: string }
-  | null
-  | "mfa_required"
-  | "mfa_invalid"
-  | "school_not_live"
-  | Exclude<StepResult, "ok">
+  true | null | "mfa_required" | "mfa_invalid" | "school_not_live" | Exclude<StepResult, "ok">
 > {
   const user = await prisma.user.findUnique({
     where: { email: email.trim().toLowerCase() },
@@ -70,8 +54,6 @@ export async function login(
   });
   const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok || !user.active) return null;
-  // The phone app is for schools and families; ZAQSA team members sign in on the team site only.
-  if (opts.mobile && user.isPlatformAdmin) return null;
   const host = await currentHost();
   // The wrong address looks exactly like a wrong password, so it reveals nothing about accounts.
   if (user.isPlatformAdmin && !hostAllows(host, { platform: true })) return null;
@@ -118,11 +100,12 @@ export async function login(
     tenantId = m.tenantId;
   }
 
-  return { token: await startSession(user.id, tenantId) };
+  await startSession(user.id, tenantId);
+  return true;
 }
 
-/** Creates the server-side session, sets the host-only cookie and returns the token (for the phone app). */
-export async function startSession(userId: string, tenantId: string | null): Promise<string> {
+/** Creates the server-side session and sets the host-only cookie. */
+export async function startSession(userId: string, tenantId: string | null) {
   const token = randomBytes(32).toString("base64url");
   await prisma.session.create({
     data: {
@@ -140,24 +123,19 @@ export async function startSession(userId: string, tenantId: string | null): Pro
     path: "/",
     maxAge: TTL_MS / 1000,
   });
-  return token;
 }
 
 export async function logout() {
   const jar = await cookies();
-  const token = await readSessionToken();
+  const token = jar.get(COOKIE)?.value;
   if (token) await prisma.session.deleteMany({ where: { tokenHash: sha256(token) } });
   jar.delete(COOKIE);
 }
 
-/** Resolves the signed-in user from the cookie or the phone's token. The tenant always comes from the server-side session. */
+/** Resolves the signed-in user from the cookie. The tenant always comes from the server-side session. */
 export async function getAuth(): Promise<Auth | null> {
-  const token = await readSessionToken();
-  return token ? getAuthForToken(token) : null;
-}
-
-/** The signed-in user for a session token, with every check getAuth makes. */
-export async function getAuthForToken(token: string): Promise<Auth | null> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return null;
   const s = await prisma.session.findUnique({
     where: { tokenHash: sha256(token) },
     include: { user: true },
