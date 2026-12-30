@@ -89,4 +89,5 @@ export const EnquiryBody = z.object({
 });
 
 /** Editing a file that is still open: any part of the enquiry may change. */
-export const EnquiryEdit = EnquiryBody.partial();
+// .partial() keeps the default, which would overwrite the stored source on any edit that omits it.
+export const EnquiryEdit = EnquiryBody.partial().extend({ source: EnquiryBody.shape.source.removeDefault().optional() });
